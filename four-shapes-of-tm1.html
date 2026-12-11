@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png">
+<title>Four shapes of TM1 — falconbi</title>
+<meta name="description" content="Four planning models, all successful, each with a gap in a different place — and what those gaps teach about architecture.">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="falconbi.css">
+<style>
+  .wrap{max-width:760px; margin:0 auto; padding:56px 24px 88px}
+  .kicker{font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--teal); font-weight:600; margin:0 0 14px}
+  h1{font-size:35px; line-height:1.12; font-weight:600; margin:0 0 12px; letter-spacing:-.015em}
+  .dek{font-size:19px; color:var(--ink-muted); margin:0; line-height:1.5}
+  h2{font-size:13px; letter-spacing:.09em; text-transform:uppercase; color:var(--ink-muted); font-weight:600; margin:52px 0 6px}
+  h3{font-size:19px; font-weight:600; margin:30px 0 4px; letter-spacing:-.01em}
+  p.lead{font-size:19px; line-height:1.55; margin:24px 0 0}
+  p{font-size:16px; line-height:1.6; margin:10px 0 0}
+  .byline{font-size:13px; color:var(--ink-muted); margin:12px 0 0; font-family:var(--mono)}
+  .draft{background:#faeeda; border:1px solid #e6cd93; border-radius:10px; padding:12px 16px; margin:24px 0 0}
+  .draft p{margin:0; font-size:14px; color:#7a4e07; line-height:1.5}
+  .cases{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:22px 0 0}
+  .case{border:1px solid var(--border); border-radius:12px; padding:16px 18px; background:#fff}
+  .case .tag{font-size:11px; letter-spacing:.07em; text-transform:uppercase; font-weight:600; margin:0 0 6px; color:var(--teal)}
+  .case h3{font-size:17px; margin:0 0 4px}
+  .case p{font-size:14px; color:var(--ink-muted); margin:0; line-height:1.5}
+  .case.coral .tag{color:#a33f1c}
+  .shape{width:100%; border-collapse:collapse; margin:22px 0 0; font-size:14px}
+  .shape th,.shape td{text-align:left; vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--border)}
+  .shape th{font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-muted); font-weight:600}
+  .shape td:first-child{font-weight:600; white-space:nowrap}
+  .mark{width:14px; height:14px; border-radius:4px; display:inline-block; margin-right:6px; vertical-align:-2px}
+  .mark.teal{background:#0f766e}
+  .mark.amber{background:#b45309}
+  .mark.olive{background:#4d7c0f}
+  .mark.rose{background:#be123c}
+  .quote{border-left:3px solid var(--teal); padding:2px 0 2px 16px; margin:24px 0 0; font-size:18px; line-height:1.5; color:var(--ink)}
+  .callout{background:#f0fdfa; border:1px solid #99f6e4; border-radius:12px; padding:16px 20px; margin:24px 0 0}
+  .callout p{margin:0; font-size:15px; line-height:1.55; color:#134e4a}
+  .callout p:first-child{font-weight:600; margin-bottom:4px}
+  .credit{background:#f7f6f1; border:1px solid var(--border); border-radius:12px; padding:18px 20px; margin:24px 0 0}
+  .credit p{margin:0; font-size:15px; line-height:1.55; color:var(--ink-muted)}
+  .credit p:first-child{font-weight:600; color:var(--ink); margin-bottom:4px}
+  ul.homes{margin:12px 0 0; padding-left:22px}
+  ul.homes li{font-size:16px; line-height:1.55; margin:7px 0 0}
+  ol.questions{margin:18px 0 0; padding-left:22px}
+  ol.questions li{font-size:16px; line-height:1.55; margin:8px 0 0}
+  .close{font-size:18px; line-height:1.5; margin:36px 0 0; padding-top:24px; border-top:1px solid var(--border)}
+  figure{margin:24px 0 0}
+  figure svg{display:block; width:100%; height:auto}
+  figcaption{font-size:12px; color:var(--ink-muted); margin-top:8px; line-height:1.45}
+  .measure{width:100%; border-collapse:collapse; margin:18px 0 0; font-size:13.5px}
+  .measure th,.measure td{text-align:left; padding:8px 9px; border-bottom:1px solid var(--border); vertical-align:top}
+  .measure th{font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-muted); font-weight:600}
+  .measure td.num,.measure th.num{text-align:right; white-space:nowrap}
+  .measure td:first-child{font-weight:600; white-space:nowrap}
+  .measure.tight{font-size:11.5px}
+  .measure.tight th,.measure.tight td{padding:7px 6px}
+  .measure.tight th{font-size:10px}
+  .measure-note{font-size:12px; color:var(--ink-muted); line-height:1.5; margin:8px 0 0}
+  .scroller{overflow-x:auto; margin:18px 0 0}
+  @media (max-width:640px){
+    .wrap{padding:40px 20px 64px}
+    h1{font-size:28px}
+    .cases{grid-template-columns:1fr}
+    .shape{font-size:13px}
+    .shape th,.shape td{padding:8px 8px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="index.html" class="brand">
+    <img src="favicon.png" class="brand-eagle" alt="FalconBI">
+    <span class="brand-word">falcon<b>bi</b></span>
+  </a>
+  <div class="topbar-right">
+    <span class="kicker">falconbi &nbsp;&middot;&nbsp; method</span>
+    <a href="index.html">&larr; articles</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <p class="kicker">falconbi · method</p>
+  <h1>Four Shapes of TM1</h1>
+  <p class="dek">Four planning models, four sensible designs — all successful, each with a gap in a different place. What those gaps teach about architecture.</p>
+  <p class="byline">Draft · organisations anonymised · figures rounded</p>
+
+  <div class="draft">
+    <p>Organisation names are withheld and figures are rounded. The work described was serious, and the people who built it deserve credit for the ambition, not blame for the architecture they inherited.</p>
+  </div>
+
+  <p class="lead">The first thing you notice is not the model. It is the folder.</p>
+
+  <p>Thousands of files. A directory called <code>tunit</code>, left behind by a deployment tool nobody remembers using. Fifty-two copies of <code>base_cube.cub</code>. Three generations of security processes. Binary snapshots named <code>TEMP_PnL</code>, <code>test_2022</code>, <code>Copy of Copy</code>.</p>
+
+  <p>Then you count the actual model: twenty-four cubes, a few hundred views, a thousand or so subsets. The file system has been doing the bookkeeping, and it has been doing it badly.</p>
+
+  <p>Every model in this article looked like that from the outside. Inside, each was a different answer to the same question: <em>where should the intelligence live?</em> And each answer was locally rational — and costly to keep.</p>
+
+  <p>It is worth saying plainly: <strong>all four were successful.</strong> Each was built for a real need, delivered it, and ran a real planning cycle for years. But each succeeded with a gap in a different place — and the gaps, not the failures, are where the lessons are. A model can be genuinely good and still be hard to keep good.</p>
+
+  <hr style="border:none;border-top:1px solid var(--border);margin:48px 0 0">
+
+  <h2>Four shapes at a glance</h2>
+
+  <div class="cases">
+    <div class="case">
+      <p class="tag">Template</p>
+      <h3>A large planning suite</h3>
+      <p>Connected planning in a template: funding, reserves, allocations, capital and projects on one chart and one cost-centre tree.</p>
+    </div>
+    <div class="case coral">
+      <p class="tag">Bespoke</p>
+      <h3>A project-costing model</h3>
+      <p>Built for a small, tight team who use it daily and know it inside out. Project revenue, WIP, margin and shared services, rules-first.</p>
+    </div>
+    <div class="case">
+      <p class="tag">Factory</p>
+      <h3>A production-costing model</h3>
+      <p>A focused model for a specialised need — production, activity costing and transfer pricing — structured and detailed.</p>
+    </div>
+    <div class="case coral">
+      <p class="tag">Framework</p>
+      <h3>A heavily configured planning model</h3>
+      <p>An engineering effort to create abstraction: a reusable runner that solves the general case once, not fifty times.</p>
+    </div>
+  </div>
+
+
+  <p>Read together they are four answers to the same question, and each is the right answer somewhere:</p>
+  <ul class="homes">
+    <li><strong>Template</strong> — connected planning across many functions that must reconcile to one chart.</li>
+    <li><strong>Bespoke</strong> — a small, tight team that lives in the model daily and knows it inside out.</li>
+    <li><strong>Factory</strong> — one specialised process that deserves to be modelled in detail.</li>
+    <li><strong>Framework</strong> — many similar entities or feeds, where abstraction earns its keep.</li>
+  </ul>
+
+  <h2>The four models, measured</h2>
+  <p>Strip out the runtime residue and the libraries, and the four models can be compared on the same terms. Figures are rounded to the nearest ten or fifty; test and temp objects are excluded.</p>
+
+  <h3>What each was doing</h3>
+  <div class="scroller">
+  <table class="measure">
+    <thead><tr><th>Shape</th><th>Model type</th><th>What the model did</th></tr></thead>
+    <tbody>
+      <tr><td>Template</td><td>Multi-year planning</td><td>P&amp;L, balance sheet, cash flow, funding, reserves, allocations, capital and projects</td></tr>
+      <tr><td>Bespoke</td><td>Project costing</td><td>Project revenue and WIP, margin, interest, shared services and staff allocation</td></tr>
+      <tr><td>Factory</td><td>Production costing</td><td>Production volumes and work orders, normal hours, activity cost pools, product cost and overhead recovery</td></tr>
+      <tr><td>Framework</td><td>Framework-driven</td><td>Entity and cost-centre planning, cross-charge, workforce planning and data loads, driven by configuration</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Authored model objects</h3>
+  <div class="scroller">
+  <table class="measure">
+    <thead><tr><th>Shape</th><th class="num">Cubes</th><th class="num">Dimensions</th><th class="num">Views</th><th class="num">Subsets</th><th class="num">Rules</th><th class="num">Processes</th><th class="num">Chores</th><th class="num">Total</th></tr></thead>
+    <tbody>
+      <tr><td>Template</td><td class="num">22</td><td class="num">70</td><td class="num">450</td><td class="num">930</td><td class="num">19</td><td class="num">150</td><td class="num">11</td><td class="num">1,650</td></tr>
+      <tr><td>Bespoke</td><td class="num">19</td><td class="num">60</td><td class="num">120</td><td class="num">220</td><td class="num">17</td><td class="num">30</td><td class="num">3</td><td class="num">460</td></tr>
+      <tr><td>Factory</td><td class="num">21</td><td class="num">70</td><td class="num">340</td><td class="num">440</td><td class="num">18</td><td class="num">160</td><td class="num">7</td><td class="num">1,070</td></tr>
+      <tr><td>Framework</td><td class="num">38</td><td class="num">300</td><td class="num">770</td><td class="num">990</td><td class="num">29</td><td class="num">100</td><td class="num">18</td><td class="num">2,250</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="measure-note">The Framework’s authored total is the largest, but its dimensions generate most of the system layer. The Template’s weight is in presentation — nearly 450 views and over 900 subsets.</p>
+
+  <h3>Tools, runtime and residue</h3>
+  <div class="scroller">
+  <table class="measure">
+    <thead><tr><th>Shape</th><th class="num">Libraries</th><th class="num">.blb</th><th class="num">Stats/apps</th><th class="num">tunit</th><th class="num">Spreadsheets</th><th class="num">System/other</th><th class="num">Files</th><th class="num">Size</th></tr></thead>
+    <tbody>
+      <tr><td>Template</td><td class="num">700</td><td class="num">500</td><td class="num">32</td><td class="num">700</td><td class="num">100</td><td class="num">960</td><td class="num">4,650</td><td class="num">~350 MB</td></tr>
+      <tr><td>Bespoke</td><td class="num">0</td><td class="num">100</td><td class="num">19</td><td class="num">0</td><td class="num">70</td><td class="num">210</td><td class="num">860</td><td class="num">~20 MB</td></tr>
+      <tr><td>Factory</td><td class="num">300</td><td class="num">170</td><td class="num">21</td><td class="num">0</td><td class="num">410</td><td class="num">660</td><td class="num">2,630</td><td class="num">~6 GB</td></tr>
+      <tr><td>Framework</td><td class="num">0</td><td class="num">780</td><td class="num">14</td><td class="num">0</td><td class="num">50</td><td class="num">3,680</td><td class="num">6,780</td><td class="num">~110 MB</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="measure-note">Libraries are third-party toolkits and a documentation tool. “Spreadsheets” means CSV/XLSX stored inside the data folder. The Factory’s size is almost entirely workbooks.</p>
+
+  <h3>Lines of logic</h3>
+  <div class="scroller">
+  <table class="measure tight">
+    <thead><tr><th>Shape</th><th class="num">Public TI</th><th class="num">TI lines</th><th class="num">Library TI</th><th class="num">Rule files</th><th class="num">Rule lines</th><th class="num">Authored logic</th></tr></thead>
+    <tbody>
+      <tr><td>Template</td><td class="num">110</td><td class="num">27,800</td><td class="num">30,400</td><td class="num">66</td><td class="num">6,000</td><td class="num">33,800</td></tr>
+      <tr><td>Bespoke</td><td class="num">20</td><td class="num">4,140</td><td class="num">0</td><td class="num">36</td><td class="num">4,330</td><td class="num">8,460</td></tr>
+      <tr><td>Factory</td><td class="num">150</td><td class="num">35,600</td><td class="num">10,600</td><td class="num">33</td><td class="num">2,680</td><td class="num">38,300</td></tr>
+      <tr><td>Framework</td><td class="num">95</td><td class="num">65,000</td><td class="num">0</td><td class="num">54</td><td class="num">2,370</td><td class="num">67,000</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="measure-note">The Framework’s line count is dominated by its generic runner — most of the public TI lines — with the business logic held in configuration. The Bespoke model is the opposite: almost no TI, and its logic in rules.</p>
+
+  <div class="callout">
+    <p>What the measurements cannot tell you</p>
+    <p>Size is not quality. A small model can hide a key-person dependency; a large one can be disciplined. The numbers show where the weight sits — presentation, metadata, libraries or authored logic — not whether the numbers are right.</p>
+  </div>
+
+  <h2>1. The Template</h2>
+  <p><strong>A large planning suite. Funding, reserves, allocations, capital and projects.</strong></p>
+
+  <p>The idea was connected planning, held in a template: one model to produce the multi-year plan, the annual plan, the funding statement, the allocations, the capital programme and the project reports. A single chart of accounts, a single cost-centre hierarchy, one set of versions, one place where the plan lived.</p>
+
+  <p>For a while, it worked. The statements tied. The activity totals reconciled. A reviewer could trace a charge back to a cost. The guides were written; the modules had owners; the thing ran the cycle.</p>
+
+  <p>Then the exceptions arrived.</p>
+
+  <p>Every activity behaves slightly differently. A capital asset is not a cost centre. A funding schedule is not a P&amp;L line. Project reporting cuts across four modules. Personnel carries its own recovery. The template had one calculation shape, so each exception became a branch, a parameter, a special case, or a whole new region of rules.</p>
+
+  <p>The result was a model that could do everything and explain none of it easily. One module was built and never used, because the number it produced was set outside the model in a spreadsheet. Some processes were superseded, others abandoned. Tooling and documentation moved into the data folder, because the edge cases needed somewhere to live.</p>
+
+  <div class="callout">
+    <p>What it got right</p>
+    <p>The scope is genuinely impressive: one model holding a whole organisation's planning, from the statements through funding, reserves and allocations to capital and projects. And the ambition behind it was the right one — standardise the chart, standardise the cost-centre tree, standardise the versions, so that every module spoke the same language. The statements reconciled because that discipline was real.</p>
+  </div>
+
+  <p><strong>Where it strains:</strong> it standardised the one thing that needed to vary — the <em>calculation shape</em> — and left the thing that should have been standard, approval and evidence, outside the software entirely. A plan became official by being copied into a read-only version, informally.</p>
+
+  <p>The template did not fail for lack of thought — it worked, and it worked at a scale few templates reach. The strain came because a template cannot hold a large organisation’s exceptions without turning them into code.</p>
+
+  <h2>2. The Bespoke</h2>
+  <p><strong>A project-costing model. Project revenue, work in progress, margin, shared services.</strong></p>
+
+  <p>This one is the opposite: small, compact, hand-built, and shaped around a small team that uses it daily and knows it inside out. Nineteen cubes. Four thousand rule lines. Under thirty processes, most of them security and housekeeping. No library, no framework, no configuration layer.</p>
+
+  <p>The logic is in the rules, and the rules are readable. Project revenue, WIP, margin, interest, tax, staff allocation and shared services. You can open a cube, read the formula, and see where the number comes from. For a business with long projects and commitments, that is a genuine achievement.</p>
+
+  <p>It is also the cleanest folder of the four: no duplicate trees, almost no tools, a modest system layer. What clutter there is — test views, old snapshots — is the residue of use, not of architecture.</p>
+
+  <div class="callout">
+    <p>What it got right</p>
+    <p>Craft. Four thousand rule lines that a person can actually read, covering project revenue, WIP, margin and shared services without a framework to hide behind. The rules are skilful and, where it matters, dynamic — driven by the data and its attributes rather than enumerating every case — so the model bends without being rewritten. That is hard to do well, and it was done well.</p>
+  </div>
+
+  <p><strong>Where it strains:</strong> it is bespoke in the most literal sense. Every change is hand-crafted. There is no assertion layer, so correctness depends on someone opening a view and knowing what to expect. Four thousand lines of rules with no checks is a key-person dependency dressed as a model. If the person who wrote it leaves, the next person inherits the formulas but not the reasons.</p>
+
+  <p>Bespoke is not a failure of craft. Its risk is continuity.</p>
+
+  <h2>3. The Factory</h2>
+  <p><strong>A production-costing model. Volumes, activity-based costing, FX and transfer pricing.</strong></p>
+
+  <p>A focused model for a specialised need, and impressively detailed. Volumes by plant, work order, formulation and product. Yields. Batch sizes. Run, cleaning and setup times. Normal hours derived from throughput. Cost pools from the GL, allocated to activities and products by FTE, maintenance spend, machine hours and tonnes.</p>
+
+  <p>The production and ABC rules alone are about 1,600 lines, and they do real work: a full activity-based cost cascade, one direction, from cost centre to pool to activity to product, with annualisation and rolling averages layered on top.</p>
+
+  <p>The scale is real: hundreds of processes, a substantial rules estate, and a model that knows how the process actually works.</p>
+
+  <div class="callout">
+    <p>What it got right</p>
+    <p>Scope and detail. This is not a generic cost allocation; it is a model of a physical process — work orders, batch sizes, run and cleaning times, yields, throughput — carried all the way to a product cost. The team understood their operation deeply enough to encode it, and that is the hardest part of this kind of model.</p>
+  </div>
+
+  <p><strong>Where it strains:</strong> the data plumbing dominates. Hundreds of load processes, stored spreadsheets measured in gigabytes, a logic chain that spans GL, assumptions, production, ABC and cost. The model is operationally fragile: if a load is late or a driver is stale, the cost cascade is confidently wrong. And the special cases accumulate — plant-specific thresholds, exception codes, year selections — because the template grew rather than the structure changed.</p>
+
+  <p>The factory works while the line is running. The risk is the morning it isn’t.</p>
+
+  <h2>4. The Framework</h2>
+  <p><strong>A highly configured planning model. Entities, cost centres, cross-charge, workforce planning.</strong></p>
+
+  <p>An engineering effort to create abstraction, and the broadest in scope of the four. Rather than write a process per job, the team built a reusable framework: configuration describes what to do, and a small set of shared processes executes it.</p>
+
+  <p>It is a legitimate pattern, and a common one. Where many loads and entities behave alike, one runner and a configuration table is better than dozens of near-identical processes. The discipline of a framework is real, and the team that built it understood reuse.</p>
+
+  <p>But somewhere the planning logic moved into the configuration.</p>
+
+  <p>A change is no longer a diff in a process; it is a configuration record. A failure is no longer a named process; it is a bad parameter. Most of the code is the framework, and the business logic is a small number of processes plus a great deal of configuration. To answer “where is this number calculated?” you follow a trail from output to configuration to mapping to source, and hope the mapping is current.</p>
+
+  <div class="callout">
+    <p>What it got right</p>
+    <p>Real engineering initiative. Faced with dozens of near-identical loads, the team did not copy a process fifty times — they solved the general problem once, and built a shared runner to execute it. That is a genuine skill, shared generously across the model, and it is what made coverage of so many entities and feeds practical at all.</p>
+  </div>
+
+  <p><strong>Where it strains:</strong> transparency. Logic as data is not automatically logic as a model. Configuration needs owners, validation, diffs and tests, and here it had too few. The framework is clever; the evidence isn’t.</p>
+
+  <h2>What each got right, and where each strains</h2>
+
+  <table class="shape">
+    <thead>
+      <tr><th>Shape</th><th>What it got right</th><th>Where it strains</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="mark teal"></span>Template</td><td>Scope and the ambition to standardise</td><td>Governance: exceptions became code; approval outside the model; unused modules</td></tr>
+      <tr><td><span class="mark amber"></span>Bespoke</td><td>Craft in the rules; dynamic where it counts</td><td>Continuity: no checks, key-person dependency</td></tr>
+      <tr><td><span class="mark olive"></span>Factory</td><td>Scope and detail of the physical process</td><td>Operability: data plumbing and special cases</td></tr>
+      <tr><td><span class="mark rose"></span>Framework</td><td>Initiative and skill in solving the general case</td><td>Transparency: logic hidden in configuration</td></tr>
+    </tbody>
+  </table>
+
+  <p>Four different shapes. Four successes. Four gaps, each in a different place.</p>
+
+  <h2>The common root</h2>
+
+  <p>Every one of these models put <strong>model, logic, data, presentation, runtime and history in the same folder</strong>, and none had an independent layer that could say: <em>this is the model; this is why the number is right.</em></p>
+
+  <p>So each coped in its own way:</p>
+
+  <ul style="margin:12px 0 0;padding-left:22px">
+    <li style="font-size:16px;line-height:1.55;margin:6px 0 0">the template compensated with branches and libraries;</li>
+    <li style="font-size:16px;line-height:1.55;margin:6px 0 0">the bespoke model compensated with craftsmanship;</li>
+    <li style="font-size:16px;line-height:1.55;margin:6px 0 0">the factory compensated with load processes;</li>
+    <li style="font-size:16px;line-height:1.55;margin:6px 0 0">the framework compensated with configuration.</li>
+  </ul>
+
+  <p>Each solution made local sense. Together they explain why a folder of thousands of files can contain twenty-four cubes, and why “how many files?” is the wrong question.</p>
+
+  <p>The deeper lesson is about accounting. In a file-based model, <strong>size is measured in objects</strong>, so a small model looks clean and a large model looks dirty. The truth is in the ratio of authored logic to generated metadata — and in whether anyone can prove the numbers.</p>
+
+  <figure>
+    <svg viewBox="0 0 680 230" role="img" aria-label="Four boxes labelled template, bespoke, factory and framework, each pointing to a shared boundary. Above the boundary is model and logic; below it is data, presentation, runtime and history.">
+      <rect x="20" y="24" width="130" height="54" rx="8" fill="#f0fdfa" stroke="#0f766e"/>
+      <text x="85" y="48" text-anchor="middle" font-size="13" font-weight="600" fill="#134e4a" font-family="inherit">template</text>
+      <text x="85" y="66" text-anchor="middle" font-size="11" fill="#3f6f69" font-family="inherit">one shape for all</text>
+
+      <rect x="170" y="24" width="130" height="54" rx="8" fill="#faece7" stroke="#c14a24"/>
+      <text x="235" y="48" text-anchor="middle" font-size="13" font-weight="600" fill="#712b13" font-family="inherit">bespoke</text>
+      <text x="235" y="66" text-anchor="middle" font-size="11" fill="#8a4a36" font-family="inherit">hand-built</text>
+
+      <rect x="320" y="24" width="130" height="54" rx="8" fill="#f7f8ea" stroke="#4d7c0f"/>
+      <text x="385" y="48" text-anchor="middle" font-size="13" font-weight="600" fill="#365314" font-family="inherit">factory</text>
+      <text x="385" y="66" text-anchor="middle" font-size="11" fill="#5a6b3a" font-family="inherit">depth and plumbing</text>
+
+      <rect x="470" y="24" width="150" height="54" rx="8" fill="#fdf2f4" stroke="#be123c"/>
+      <text x="545" y="48" text-anchor="middle" font-size="13" font-weight="600" fill="#881337" font-family="inherit">framework</text>
+      <text x="545" y="66" text-anchor="middle" font-size="11" fill="#8a4a5a" font-family="inherit">logic as configuration</text>
+
+      <line x1="85" y1="82" x2="85" y2="118" stroke="#b9b7aa" stroke-width="1.5"/>
+      <line x1="235" y1="82" x2="235" y2="118" stroke="#b9b7aa" stroke-width="1.5"/>
+      <line x1="385" y1="82" x2="385" y2="118" stroke="#b9b7aa" stroke-width="1.5"/>
+      <line x1="545" y1="82" x2="545" y2="118" stroke="#b9b7aa" stroke-width="1.5"/>
+
+      <line x1="20" y1="120" x2="660" y2="120" stroke="#0f766e" stroke-width="2"/>
+      <text x="340" y="113" text-anchor="middle" font-size="11" font-weight="600" fill="#0f766e" font-family="inherit">the boundary worth building</text>
+
+      <rect x="20" y="132" width="640" height="34" rx="6" fill="#f0fdfa" stroke="#99f6e4"/>
+      <text x="340" y="153" text-anchor="middle" font-size="12" fill="#134e4a" font-family="inherit">model · logic · assumptions · assertions</text>
+
+      <rect x="20" y="176" width="640" height="34" rx="6" fill="#f7f6f1" stroke="#d9d7cd"/>
+      <text x="340" y="197" text-anchor="middle" font-size="12" fill="#5f5e5a" font-family="inherit">data · presentation · runtime · history · backups</text>
+    </svg>
+    <figcaption>Each shape is a valid answer to “how should this business plan?”. None is an answer to “how should this model be kept?”.</figcaption>
+  </figure>
+
+  <h2>Credit where it is due</h2>
+
+  <div class="credit">
+    <p>It would be easy, and wrong, to write this as a story about bad tools or bad developers.</p>
+    <p>The planning-suite team built a model that reconciled three statements, funded the plan through reserves and allocations, and tried to hold a whole organisation in one model — an ambition worth admiring, even where it outran the tooling. The project-costing team built project, WIP and shared-service logic in four thousand readable rule lines, and made the rules bend with the data rather than hard-coding every case. The production-costing team modelled a physical process down to run and cleaning time and throughput, and carried it honestly into product cost. And the framework team saw the same problem fifty times, refused to solve it fifty times, and built a shared runner instead.</p>
+    <p>The libraries deserve credit too: the open-source TI libraries that do the unglamorous work, the older toolkits that did the same job a generation earlier, and the documentation tools that made sense of models nobody else could. They are not the mess. They are what people reach for when the architecture leaves a gap.</p>
+    <p>And the developers left their names and dates in the rule headers — a small, human trace of care in a folder that otherwise looks like sediment. That is worth saying out loud.</p>
+  </div>
+
+  <h2>The closing argument</h2>
+
+  <p>If you were rebuilding any of these, the questions are the same:</p>
+  <ol class="questions">
+    <li><strong>What is the model?</strong> A readable source, not a folder of runtime state.</li>
+    <li><strong>Where is the logic?</strong> Explicit steps with declared inputs and outputs — not branches, not parameter rows, not formulas hidden behind a generic runner.</li>
+    <li><strong>Where are the assumptions?</strong> Tables with owners, not cells nobody can audit.</li>
+    <li><strong>How do you know it’s right?</strong> Assertions that run every time, not a reviewer’s memory.</li>
+    <li><strong>What is not the model?</strong> Presentation, caches, backups, logs, binaries and history — and they should not live in the same place.</li>
+  </ol>
+
+  <p class="close">The four shapes are all valid answers to <em>“how should this business plan?”</em> They are all invalid answers to <em>“how should this model be kept?”</em></p>
+
+  <p class="close" style="border-top:none;padding-top:0;margin-top:14px">That is the boundary worth building. Everything else is style.</p>
+
+</main>
+
+</body>
+</html>
