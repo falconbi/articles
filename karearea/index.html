@@ -180,6 +180,8 @@
     <li><strong>The engine works out run order.</strong> Each step declares <code>reads</code> and <code>writes</code>. Kārearea sorts the dependency graph automatically and rejects undeclared cycles unless marked iterative. Because AI authors step SQL, the engine checks every query before running it, refuses undeclared table reads even inside subqueries, disables DuckDB file and network access, and enforces per-step timeouts.</li>
     <li><strong>SQL by default, JavaScript where SQL is less suited.</strong> In the council model, 29 of the 34 calculation steps are plain SQL. For the few problems SQL handles less comfortably — solving 31 mutually charging support departments at once, or stepping loan schedules, reserve interest, and banded payroll tax month by month — a step calls a small JavaScript file instead. Because JavaScript runs on the server (unlike locked-down DuckDB SQL), Kārearea never executes a new or edited <code>.js</code> step automatically: an AI can draft it, and it runs only after a person reviews and approves the change.</li>
   </ul>
+
+  <p>One capability is planned rather than built: <strong>alternative hierarchies</strong>. Today each dimension is one parent-child tree. The roadmap allows named hierarchies over the same members — cost centres by division, region or manager — so analysis can change the roll-up shape without changing leaf data. Slices would remain anchored to the dimension's canonical hierarchy and security boundaries, while small-group protection checks follow the hierarchy displayed.</p>
 </section>
 
 <section id="s2">
