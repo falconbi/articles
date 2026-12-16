@@ -441,8 +441,8 @@
   <p>On a single Linux box, the 120-department model builds from scratch in <strong>2.3 seconds</strong> and runs every module, hierarchy roll-up, 31&times;31 reciprocal support solve, and accounting assertion in <strong>9.7 seconds</strong> (12.0 s end to end, 98 MB DuckDB file). Interactive views return in <strong>58 to 427 ms</strong>.</p>
 
   <figure class="fig shot">
-    <a href="images/council-overview.png" target="_blank" rel="noopener" title="Open full-size Council Overview screenshot">
-      <img src="images/council-overview.png" alt="Kārearea Overview screen for Northvale Regional Council showing 51,446 loaded rows, calculation up to date, and 100 of 100 checks passed." loading="lazy">
+    <a href="images/council-overview.png?v=20261216" target="_blank" rel="noopener" title="Open full-size Council Overview screenshot">
+      <img src="images/council-overview.png?v=20261216" alt="Kārearea Overview screen for Northvale Regional Council showing 51,446 loaded rows, calculation up to date, and 100 of 100 checks passed." loading="lazy">
     </a>
     <figcaption><b>Council Overview.</b> Northvale Regional Council (Representative) on Forecast FY28: 51,446 loaded rows across 34 steps, 59 tables, 50 views and 100 automated checks &mdash; all 100 passing. Click any screenshot to open full size.</figcaption>
   </figure>
@@ -581,8 +581,8 @@
   </ul>
 
   <figure class="fig shot">
-    <a href="images/analysis-pivot.png" target="_blank" rel="noopener" title="Open full-size Analysis Pivot screenshot">
-      <img src="images/analysis-pivot.png" alt="Kārearea Analysis Pivot screen showing PivotTable Fields on the left and the Profit and Loss account hierarchy expanded across FY2028 and FY2029 quarters on the right." loading="lazy">
+    <a href="images/analysis-pivot.png?v=20261216" target="_blank" rel="noopener" title="Open full-size Analysis Pivot screenshot">
+      <img src="images/analysis-pivot.png?v=20261216" alt="Kārearea Analysis Pivot screen showing PivotTable Fields on the left and the Profit and Loss account hierarchy expanded across FY2028 and FY2029 quarters on the right." loading="lazy">
     </a>
     <figcaption><b>Analysis Pivot.</b> Excel-style PivotTable Fields on the left, saved personal or shared layouts below, and the unbalanced Chart of Accounts hierarchy (direct leaves beside expandable cost groups) totalled on the server across FY2028 and FY2029.</figcaption>
   </figure>
@@ -597,8 +597,8 @@
   <p>Staff history and monthly position tables are read-only in grids so users never break history by typing over effective dates. Instead, a <strong>Changes</strong> tab sits directly inside the module strip (Hire, Rehire, Acting, Transfer, Change Pay &amp; Conditions, Exit). Forms store private drafts until submitted, preview the financial impact before saving — such as a new loan's yearly interest schedule or a capital purchase's depreciation — and apply every linked update in one audited approval step.</p>
 
   <figure class="fig shot">
-    <a href="images/workforce-hire-change.png" target="_blank" rel="noopener" title="Open full-size Workforce Hire Someone workflow screenshot">
-      <img src="images/workforce-hire-change.png" alt="Workforce Hire Someone workflow form pre-filling position grade, location, job family and FTE with Save Draft and Send for Approval actions." loading="lazy">
+    <a href="images/workforce-hire-change.png?v=20261216" target="_blank" rel="noopener" title="Open full-size Workforce Hire Someone workflow screenshot">
+      <img src="images/workforce-hire-change.png?v=20261216" alt="Workforce Hire Someone workflow form pre-filling position grade, location, job family and FTE with Save Draft and Send for Approval actions." loading="lazy">
     </a>
     <figcaption><b>Workflow inside the Workforce module.</b> Picking an open position pre-fills grade, location, job family and FTE; managers can save a private draft or submit for two-person approval.</figcaption>
   </figure>
@@ -607,8 +607,8 @@
   <p>Documentation diagrams in EPM projects usually go out of date within weeks. In Kārearea, adding a <code>schema:</code> tab (for example <em>How It's Built</em> under Statements, naming <code>roots: [pl, financial_position, cash_flow]</code>) draws the live calculation graph directly from each step's declared <code>reads</code> and <code>writes</code>. Readers can scope the diagram to one statement, click any step or table to inspect its SQL/JS logic, row counts and assertions, or flip to a <strong>Line Map</strong> showing exactly which accounts land on each cash-flow line.</p>
 
   <figure class="fig shot">
-    <a href="images/statements-how-its-built.png" target="_blank" rel="noopener" title="Open full-size How It's Built model map screenshot">
-      <img src="images/statements-how-its-built.png" alt="Statements How It's Built tab showing the live dependency graph from input tables and calculation steps to Profit and Loss, Balance Sheet and Cash Flows." loading="lazy">
+    <a href="images/statements-how-its-built.png?v=20261216" target="_blank" rel="noopener" title="Open full-size How It's Built model map screenshot">
+      <img src="images/statements-how-its-built.png?v=20261216" alt="Statements How It's Built tab showing the live dependency graph from input tables and calculation steps to Profit and Loss, Balance Sheet and Cash Flows." loading="lazy">
     </a>
     <figcaption><b>How It's Built tab.</b> Generated live from step <code>reads</code> and <code>writes</code> so the diagram can never drift from the running calculation, with scope chips to isolate a single financial statement.</figcaption>
   </figure>
@@ -617,8 +617,8 @@
   <p>Right-clicking any number opens a non-modal <strong>Trace</strong> panel beside the grid without losing context. Totals break into their children; plain SQL formulas substitute live figures directly into the expression (<code>7 &times; 72,000 &divide; 12 &times; (1 + 3%) = 43,260.00</code>) and check that the arithmetic reproduces the cell; and complex domain lines explain themselves in finance language — tracing a Cash Flow cell breaks out each source month's accrual and settlement share, while tracing Rates Revenue walks from post-apportionment group cost less grants and fees down to the department's share.</p>
 
   <figure class="fig shot">
-    <a href="images/cash-flow-trace.png" target="_blank" rel="noopener" title="Open full-size Cash Flows and Trace side panel screenshot">
-      <img src="images/cash-flow-trace.png" alt="Statement of Cash Flows showing Jul-Oct Actual months and Nov-Jun Forecast months across FY2028 4+8, with the Trace side panel explaining February 2028 Paid to staff of (5,263,487)." loading="lazy">
+    <a href="images/cash-flow-trace.png?v=20261216" target="_blank" rel="noopener" title="Open full-size Cash Flows and Trace side panel screenshot">
+      <img src="images/cash-flow-trace.png?v=20261216" alt="Statement of Cash Flows showing Jul-Oct Actual months and Nov-Jun Forecast months across FY2028 4+8, with the Trace side panel explaining February 2028 Paid to staff of (5,263,487)." loading="lazy">
     </a>
     <figcaption><b>Statement of Cash Flows with Trace open.</b> Closed actual months (<code>Jul A</code>&ndash;<code>Oct A</code>) blend seamlessly into forecast months (<code>Nov F</code>&ndash;<code>Jun F</code>) on the left, while Trace on the right breaks February's <code>(5,263,487)</code> staff payment into 85% of February's accrual plus 15% of January's accrual across each pay component.</figcaption>
   </figure>
