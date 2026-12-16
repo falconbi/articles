@@ -81,6 +81,10 @@
   <p>That premise made sense when relational databases scanned rows slowly on spinning disks and humans wrote every formula by hand. Two things changed. First, embedded vectorized columnar engines — specifically <strong>DuckDB</strong> — now aggregate millions of sparse rows in milliseconds inside a normal application process. Second, AI coding agents write and check standard SQL and declarative YAML far more reliably than they write TM1 feeders or vendor-specific formula languages.</p>
   <p>Kārearea replaces the proprietary OLAP server with three plain layers inside a single Docker container: <strong>YAML + SQL specifications in Git</strong>, <strong>SQLite</strong> for user writes and audit, and <strong>DuckDB</strong> for calculation.</p>
 
+  <div class="callout note">
+    <p><b>A note on experience and scope.</b> These comparisons are architectural trade-offs, not a product ranking — TM1, Anaplan and Pigment each have strengths that do not fit neatly into a table row, and different organisations need different things. The author has consulting experience delivering enterprise planning projects, holds certifications in enterprise planning solutions, and has compared a broader set of platforms including Jedox and Workday Adaptive Planning. The question here is not why Kārearea instead of any of them, but whether a different set of choices — plain files, DuckDB and AI-assisted builds — is now viable alongside them.</p>
+  </div>
+
   <div class="tablewrap">
     <table>
       <thead>
