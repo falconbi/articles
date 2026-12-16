@@ -353,7 +353,7 @@
           <td>In-memory MOLAP cubes (<code>.cub</code> binary state)</td>
           <td>Cloud Java in-memory <em>Hyperblock</em></td>
           <td>Cloud sparse columnar in-memory <em>Blocks</em></td>
-          <td><strong>SQLite</strong> (inputs &amp; audit) + <strong>DuckDB</strong> (columnar OLAP)</td>
+          <td><strong>SQLite</strong> (inputs &amp; audit) + <strong>DuckDB</strong> (analytical calculation)</td>
         </tr>
         <tr>
           <td><strong>Sparsity &amp; roll-ups</strong></td>
@@ -367,7 +367,7 @@
           <td>TM1 Rules + TurboIntegrator scripts</td>
           <td>Proprietary single-line Anaplan formulas</td>
           <td>Proprietary Pigment Metric syntax</td>
-          <td><strong>DuckDB SQL</strong> + small <strong>JS modules</strong> (<code>ctx.solve</code>) for linear algebra</td>
+          <td><strong>DuckDB SQL</strong> + small <strong>JavaScript steps</strong> for equations &amp; period loops</td>
         </tr>
         <tr>
           <td><strong>Hierarchy rule</strong></td>
@@ -397,8 +397,8 @@
   <p>Three practical consequences fall out of this design:</p>
   <ul>
     <li><strong>No feeders and no empty intersections.</strong> Only rows that carry data are stored. There is no consolidation marker table to under-feed (silently dropping numbers from parent totals) or over-feed (blowing out memory).</li>
-    <li><strong>The engine works out run order.</strong> Each step declares <code>reads</code> and <code>writes</code>. Kārearea sorts the dependency graph automatically and rejects undeclared cycles unless marked iterative. Because AI authors step SQL, the engine parses every query before running it, refuses undeclared table reads even inside CTEs, disables DuckDB file and network access, and enforces per-step timeouts.</li>
-    <li><strong>Right tool for hard maths.</strong> SQL handles 90% of planning arithmetic cleanly in a single pass. Where SQL is awkward — solving 31 mutually charging support departments or stepping loan interest month by month — a step names a short ES module. Unreviewed JavaScript never runs: any change set touching a <code>.js</code> file is blocked from execution until a person reads the diff and approves it.</li>
+    <li><strong>The engine works out run order.</strong> Each step declares <code>reads</code> and <code>writes</code>. Kārearea sorts the dependency graph automatically and rejects undeclared cycles unless marked iterative. Because AI authors step SQL, the engine checks every query before running it, refuses undeclared table reads even inside subqueries, disables DuckDB file and network access, and enforces per-step timeouts.</li>
+    <li><strong>SQL by default, code where SQL struggles.</strong> In the council model, 29 of the 34 calculation steps are plain SQL. For the few problems SQL handles awkwardly — solving 31 mutually charging support departments at once, or stepping loan schedules, reserve interest, and banded payroll tax month by month — a step calls a small JavaScript file instead. Because JavaScript runs on the server (unlike locked-down DuckDB SQL), Kārearea never executes a new or edited <code>.js</code> step automatically: an AI can draft it, and it runs only after a person reviews and approves the change.</li>
   </ul>
 </section>
 
@@ -434,7 +434,7 @@
   <p>Four lessons stood out from building the full solution:</p>
   <ul>
     <li><strong>Inputs stay positive; accounts apply the sign.</strong> A signed store (revenue positive, expenses negative; assets positive, liabilities negative) lets every hierarchy parent be a plain sum. Asking managers to enter negative expenses invites constant mistakes. Planners now enter positive numbers everywhere; the model applies the sign when posting to statements, and <code>sign: reported</code> prints liabilities positive on the published Balance Sheet while keeping <code>Net Assets = Assets &minus; Liabilities</code> intact.</li>
-    <li><strong>Solving reciprocal overheads and rates without a dependency cycle.</strong> In local government, rates are the residual balancing figure of the plan, shared across activity groups <em>after</em> support services (IT, HR, Finance, Property) share their costs out. Yet apportionment reads the P&amp;L, and the P&amp;L includes rates revenue. Resolving support-share percentages upstream into an exact absorption matrix (<code>A = I &minus; S&#7488;</code> via Gaussian elimination) before the P&amp;L runs eliminated the cycle cleanly: support departments carry zero rates, total council rates do not move by a cent, and equal-and-opposite <em>Overheads Applied</em> and <em>Overheads Recovered</em> lines reconcile the Funding Impact Statement.</li>
+    <li><strong>Solving reciprocal overheads and rates without a dependency cycle.</strong> In local government, rates are the residual balancing figure of the plan, shared across activity groups <em>after</em> support services (IT, HR, Finance, Property) share their costs out. Yet apportionment reads the P&amp;L, and the P&amp;L includes rates revenue. Resolving support-share percentages upstream into an exact absorption matrix (solving the simultaneous equations directly, rather than iterating) before the P&amp;L runs eliminated the cycle cleanly: support departments carry zero rates, total council rates do not move by a cent, and equal-and-opposite <em>Overheads Applied</em> and <em>Overheads Recovered</em> lines reconcile the Funding Impact Statement.</li>
     <li><strong>Imports must be replacement promises.</strong> Silently dropping unknown GL codes or leaving orphan rows from last week's upload corrupts monthly close numbers. Imports now reject unmapped members outright, replace their declared month scope deterministically, warn before clearing existing rows, and record file hashes and row counts.</li>
     <li><strong>Runtime dimensions avoid admin bottlenecks.</strong> Adding a new capital purchase or external loan during the year should not require a model schema change. Marking <code>asset</code> and <code>loan</code> as <code>runtime: true</code> lets a record form create and audit the new dimension member atomically alongside the transaction.</li>
   </ul>
@@ -442,7 +442,7 @@
 
 <section id="s4">
   <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">Multi-user speed: SQLite, queue and DuckDB</h2></div>
-  <p>DuckDB is built for fast analytical scans, not dozens of browser tabs firing concurrent row-level writes at the same file. SQLite is the opposite: rock-solid concurrent ACID row commits, weak at multi-join hierarchy roll-ups. Pairing them behind an in-memory <strong>per-model queue</strong> and a <strong>10 ms save coalescer</strong> turned both weaknesses into strengths.</p>
+  <p>DuckDB is built for fast analytical totals, not dozens of browser tabs saving individual cells to the same file at once. SQLite is the opposite: rock-solid concurrent row saves, weak at multi-level hierarchy roll-ups. Pairing them behind an in-memory <strong>per-model queue</strong> and a <strong>10 ms save batcher</strong> turned both weaknesses into strengths.</p>
 
   <figure class="fig">
     <svg viewBox="0 0 790 236" role="img" aria-label="Multi-user architecture combining SQLite, save coalescing queue, DuckDB and permission-keyed view cache">
@@ -492,7 +492,7 @@
 
   <p>Here is how a save actually travels through the server:</p>
   <ol>
-    <li><strong>Optimistic check &amp; SQLite durability first.</strong> Each edited cell carries the value the user saw on screen; if someone else changed that cell in the meantime, the API refuses the stale overwrite and reports who changed it and when. Accepted rows commit to SQLite in one transaction alongside an append-only audit entry (the input watermark).</li>
+    <li><strong>Check for conflicts and save to SQLite first.</strong> Each edited cell carries the value the user saw on screen; if someone else changed that cell in the meantime, the API refuses the stale overwrite and reports who changed it and when. Accepted rows save to SQLite in one step alongside an append-only audit entry.</li>
     <li><strong>Coalesced DuckDB batching.</strong> Saves that arrive while a calculation is running wait in the model's scheduler. When the queue drains, Kārearea writes all pending rows via DuckDB's bulk staging Appender (which cut a 7,200-row insert from 2,126 ms to 41 ms), unions every touched cost-centre slice, and runs <strong>one combined slice recalculation</strong> (narrowed further on steps declared <code>periods: independent</code> and by incremental ancestor roll-ups).</li>
     <li><strong>Cached reads with atomic invalidation.</strong> View outputs are cached by view, version, context and the user's security slice, then cleared atomically when a recalculation publishes.</li>
   </ol>
