@@ -147,6 +147,13 @@
           <td><strong>Google Sheets add-on</strong> (working); Excel add-in planned on the same API contract</td>
         </tr>
         <tr>
+          <td><strong>Custom HTML reporting</strong></td>
+          <td>TM1 Web and PAW dashboards and reports; bespoke HTML through third-party tooling such as TM1_IDE</td>
+          <td>Native dashboards and reporting; custom HTML capabilities emerging</td>
+          <td>Native boards and dashboards; custom HTML capabilities available, though flexibility is still evolving</td>
+          <td><strong>Governed custom HTML reports (Lenses)</strong> generated through MCP and sandboxed, reading only views allowed for the signed-in user</td>
+        </tr>
+        <tr>
           <td><strong>Transparency, ownership &amp; control</strong></td>
           <td>Rules, processes and dimensions are inspectable in the model; TM1 Git or file export adds versioned files</td>
           <td>Logic is visible and maintained primarily inside the vendor platform</td>
@@ -480,7 +487,7 @@
   <p>Planners will always reach for spreadsheets, and established planning platforms provide their own spreadsheet connections too. Kārearea follows the same everyday pattern: every grid supports direct clipboard paste and zero-wizard CSV templates, and a working <strong>Google Sheets add-on</strong> connects worksheets directly to Kārearea using scoped, hashed personal tokens (with browser-side requests so it works against both cloud HTTPS URLs and a local container). Users pull formatted views with hierarchy indentation and <code>(A)</code>/<code>(F)</code> shading, add their own side formulas or linked Google Slides charts, and save input edits straight back through the normal security, slice, audit and recalculation pipeline. An <strong>Office.js Excel add-in</strong> (paired with Microsoft 365 Entra ID sign-in) and direct Analysis Pivot pulls into Sheets follow on the same contract.</p>
 
   <h3>Governed HTML dashboards and board packs via MCP (<em>Lenses</em>)</h3>
-  <p>When executives or committees want a bespoke visual board paper or branded dashboard, exporting out of a planning tool can make it harder to preserve live governance. Through Kārearea's MCP server, a user can ask an AI to build a custom HTML report — a <strong>Lens</strong> (<code>lenses/*.yaml</code> + <code>lenses/*.html</code>) — while keeping the existing security model intact:</p>
+  <p>When executives or committees want a bespoke visual board paper or branded dashboard, exporting out of a planning tool can make it harder to preserve live governance. Established platforms also provide dashboard and reporting tools, some with custom HTML capabilities. Kārearea's specific experiment is to let an AI write the custom report while keeping the security model in the host: through Kārearea's MCP server, a user can ask an AI to build a custom HTML report — a <strong>Lens</strong> (<code>lenses/*.yaml</code> + <code>lenses/*.html</code>) — with the host enforcing access:</p>
   <ul>
     <li>Each Lens runs inside an isolated browser frame where login cookies and session tokens never enter the custom HTML.</li>
     <li>The report can only ask the host page for the specific views listed in its YAML file, and the host runs every request through the normal Kārearea API <strong>as the signed-in user</strong>.</li>
