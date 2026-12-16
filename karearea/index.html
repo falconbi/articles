@@ -152,16 +152,16 @@
 
   <p>Four practical consequences fall out of this design:</p>
   <ul>
-    <li><strong>No feeders and no empty intersections.</strong> Only rows that carry data are stored, so there is no separate consolidation marker table to maintain. This avoids a common failure mode in rule-based engines — under-feeding (missing a parent total) or over-feeding (using unnecessary memory) — while accepting a different set of trade-offs in exchange.</li>
+    <li><strong>No feeders and no empty intersections.</strong> Only rows that carry data are stored, so there is no separate consolidation marker table to maintain. This avoids a known risk in rule-based engines — under-feeding (missing a parent total) or over-feeding (using unnecessary memory) — while accepting a different set of trade-offs in exchange.</li>
     <li><strong>Unbalanced hierarchies work naturally.</strong> Real Charts of Accounts and organisation trees are rarely balanced — <em>Cash</em> may sit two levels down while <em>Water Infrastructure</em> sits five levels down. Level-based modelling in excellent platforms such as Anaplan and Pigment handles ragged trees by padding shorter branches with filler levels, using leaf-gate flags to avoid double-counting, or building separate tiered reporting dimensions — all workable patterns, just with more modelling steps than a native parent-child tree (see <a href="../Hierarchy%20Patterns/00_ragged_hierarchies_concepts.html">Ragged Hierarchies &mdash; Concepts &amp; Patterns</a>). Like TM1, Kārearea stores each dimension as a plain parent-child list: data and calculations only ever sit on true leaves regardless of depth, an ancestor lookup table totals every parent in one SQL join without double-counting, and grids expand only as deep as each branch actually goes.</li>
     <li><strong>The engine works out run order.</strong> Each step declares <code>reads</code> and <code>writes</code>. Kārearea sorts the dependency graph automatically and rejects undeclared cycles unless marked iterative. Because AI authors step SQL, the engine checks every query before running it, refuses undeclared table reads even inside subqueries, disables DuckDB file and network access, and enforces per-step timeouts.</li>
-    <li><strong>SQL by default, code where SQL struggles.</strong> In the council model, 29 of the 34 calculation steps are plain SQL. For the few problems SQL handles awkwardly — solving 31 mutually charging support departments at once, or stepping loan schedules, reserve interest, and banded payroll tax month by month — a step calls a small JavaScript file instead. Because JavaScript runs on the server (unlike locked-down DuckDB SQL), Kārearea never executes a new or edited <code>.js</code> step automatically: an AI can draft it, and it runs only after a person reviews and approves the change.</li>
+    <li><strong>SQL by default, JavaScript where SQL is less suited.</strong> In the council model, 29 of the 34 calculation steps are plain SQL. For the few problems SQL handles less comfortably — solving 31 mutually charging support departments at once, or stepping loan schedules, reserve interest, and banded payroll tax month by month — a step calls a small JavaScript file instead. Because JavaScript runs on the server (unlike locked-down DuckDB SQL), Kārearea never executes a new or edited <code>.js</code> step automatically: an AI can draft it, and it runs only after a person reviews and approves the change.</li>
   </ul>
 </section>
 
 <section id="s2">
   <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">Where it fits — and where it stops</h2></div>
-  <p>Kārearea runs as a single-node container rather than a distributed cluster. Being honest about its boundaries matters more than pretending one architecture suits every company on earth.</p>
+  <p>Kārearea runs as a single-node container rather than a distributed cluster. Its design suits a particular range of scales and use cases, and being clear about those boundaries is part of the research.</p>
 
   <div class="cards-2">
     <div class="mini-card">
@@ -172,11 +172,11 @@
     <div class="mini-card">
       <span class="kicker-sm">Not Designed For (Yet)</span>
       <h4>Global enterprise scale</h4>
-      <p>Fortune-500 deployments with thousands of simultaneous writers hammering one model 24/7, tens of thousands of cost centres, or billion-cell retail SKU-by-store planning grids. That scale is untested here and is best served today by distributed cloud platforms or large-memory TM1 deployments.</p>
+      <p>Fortune-500 deployments serving thousands of concurrent users around the clock, tens of thousands of cost centres, or billion-cell retail SKU-by-store planning grids. That scale is untested here and is best served today by distributed cloud platforms or large-memory TM1 deployments.</p>
     </div>
   </div>
 
-  <p>For the mid-to-large bracket, however, enterprise SaaS pricing and six-month consulting implementations regularly push finance teams back onto fragile spreadsheet packs. That is the gap Kārearea fills.</p>
+  <p>For the mid-to-large bracket, licensing costs and lengthy implementation cycles can leave finance teams relying heavily on spreadsheets. Kārearea explores whether a lighter, self-hosted option can complement established enterprise platforms in that space.</p>
 </section>
 
 <section id="s3">
@@ -440,13 +440,13 @@
 
 <section id="s9">
   <div class="sec-head"><span class="sec-num">09</span><h2 class="sec-title">Google Sheets, Excel, Lenses and MCP velocity</h2></div>
-  <p>What makes Kārearea viable as an everyday planning system — rather than just a clean engine benchmark — is how light the last mile and Day-2 maintenance become.</p>
+  <p>As well as the calculation engine itself, everyday usability also depends on the last mile and on keeping Day-2 maintenance light.</p>
 
   <h3>Spreadsheets as a live front end</h3>
   <p>Planners will always reach for spreadsheets. Every grid supports direct clipboard paste and zero-wizard CSV templates, and a working <strong>Google Sheets add-on</strong> connects worksheets directly to Kārearea using scoped, hashed personal tokens (with browser-side requests so it works against both cloud HTTPS URLs and a local container). Users pull formatted views with hierarchy indentation and <code>(A)</code>/<code>(F)</code> shading, add their own side formulas or linked Google Slides charts, and save input edits straight back through the normal security, slice, audit and recalculation pipeline. An <strong>Office.js Excel add-in</strong> (paired with Microsoft 365 Entra ID sign-in) and direct Analysis Pivot pulls into Sheets follow on the same contract.</p>
 
   <h3>Governed HTML dashboards and board packs via MCP (<em>Lenses</em>)</h3>
-  <p>When executives or committees want a bespoke visual board paper or branded dashboard, exporting out of the planning tool normally breaks live governance. Through Kārearea's MCP server, a user can ask an AI to build a custom HTML report — a <strong>Lens</strong> (<code>lenses/*.yaml</code> + <code>lenses/*.html</code>) — without opening a security hole:</p>
+  <p>When executives or committees want a bespoke visual board paper or branded dashboard, exporting out of a planning tool can make it harder to preserve live governance. Through Kārearea's MCP server, a user can ask an AI to build a custom HTML report — a <strong>Lens</strong> (<code>lenses/*.yaml</code> + <code>lenses/*.html</code>) — while keeping the existing security model intact:</p>
   <ul>
     <li>Each Lens runs inside an isolated browser frame where login cookies and session tokens never enter the custom HTML.</li>
     <li>The report can only ask the host page for the specific views listed in its YAML file, and the host runs every request through the normal Kārearea API <strong>as the signed-in user</strong>.</li>
@@ -454,7 +454,7 @@
   </ul>
 
   <figure class="fig">
-    <svg viewBox="0 0 790 156" role="img" aria-label="Ten-minute Docker setup and hours-not-months module builds through the MCP change-set loop">
+    <svg viewBox="0 0 790 156" role="img" aria-label="Quick Docker setup and faster module builds through the MCP change-set loop">
       <defs>
         <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M0 0L10 5L0 10z" fill="#57534e"/>
@@ -486,8 +486,8 @@
   </figure>
 
   <h3>Ten minutes to install, hours to build a module</h3>
-  <p>In enterprise EPM, buying the software is followed by a six-month consulting project — and fear of touching the model when the business restructures next quarter. With Kārearea, anyone can pull and start the Docker container on a basic VM in ten minutes, add users (or point four variables at Microsoft 365 OIDC), and back up the entire system by copying one <code>/data</code> folder.</p>
-  <p>From there, connecting an AI assistant to Kārearea's MCP server lets a finance team build a new module or flex an existing allocation in <strong>hours rather than months</strong> — backed by reversing-journal cell audit, "as-at" historical version replay, and plain-text YAML and SQL that the organisation owns outright.</p>
+  <p>Enterprise EPM implementations often involve significant configuration and long delivery timelines, and changing a model after go-live can feel daunting when the business restructures. With Kārearea, a Docker container can be running on a basic VM in minutes, users added (or Microsoft 365 OIDC configured with a few variables), and the whole system backed up by copying one <code>/data</code> folder.</p>
+  <p>From there, connecting an AI assistant to Kārearea's MCP server aims to help a finance team build a new module or adapt an existing allocation in <strong>hours</strong> — backed by reversing-journal cell audit, "as-at" historical version replay, and plain-text YAML and SQL that the organisation owns outright.</p>
 </section>
 
 </div>
