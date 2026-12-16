@@ -77,12 +77,12 @@
 
 <section id="s1">
   <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">How it differs from TM1, Anaplan and Pigment</h2></div>
-  <p>IBM Planning Analytics (TM1), Anaplan, and Pigment belong to different decades, yet all three rest on the same architectural premise: connected planning requires a custom in-memory multidimensional engine, a proprietary formula language, and browser or desktop modelling screens where specialists build cubes and blocks.</p>
-  <p>That premise made sense when relational databases scanned rows slowly on spinning disks and humans wrote every formula by hand. Two things changed. First, embedded vectorized columnar engines — specifically <strong>DuckDB</strong> — now aggregate millions of sparse rows in milliseconds inside a normal application process. Second, AI coding agents write and check standard SQL and declarative YAML far more reliably than they write TM1 feeders or vendor-specific formula languages.</p>
+  <p>IBM Planning Analytics (TM1), Anaplan, and Pigment are all excellent platforms, each shaped by a different era and market. They also share a common architectural approach: connected planning is delivered through a custom multidimensional engine, a specialist formula language, and browser or desktop modelling screens where trained builders create cubes and blocks.</p>
+  <p>That architecture was designed for an earlier set of constraints, when relational databases were slower for large analytical scans and models were authored by hand. Two things have changed. First, embedded vectorized columnar engines — such as <strong>DuckDB</strong> — can now aggregate millions of sparse rows in milliseconds inside an ordinary application process. Second, AI coding agents are becoming effective at writing and checking standard SQL and declarative YAML, which offers a different trade-off from vendor-specific formula languages rather than a replacement for every need.</p>
   <p>Kārearea replaces the proprietary OLAP server with three plain layers inside a single Docker container: <strong>YAML + SQL specifications in Git</strong>, <strong>SQLite</strong> for user writes and audit, and <strong>DuckDB</strong> for calculation.</p>
 
   <div class="callout note">
-    <p><b>A note on experience and scope.</b> These comparisons are architectural trade-offs, not a product ranking — TM1, Anaplan and Pigment each have strengths that do not fit neatly into a table row, and different organisations need different things. The author has consulting experience delivering enterprise planning projects, holds certifications in enterprise planning solutions, and has compared a broader set of platforms including Jedox and Workday Adaptive Planning. The question here is not why Kārearea instead of any of them, but whether a different set of choices — plain files, DuckDB and AI-assisted builds — is now viable alongside them.</p>
+    <p><b>A note on experience and scope.</b> These comparisons are architectural trade-offs, not a product ranking — TM1, Anaplan and Pigment are all excellent platforms with strengths that do not fit neatly into a table row, and different organisations need different things. The author has consulting experience delivering enterprise planning projects, holds certifications in enterprise planning solutions, and has compared a broader set of platforms including Jedox and Workday Adaptive Planning. The question here is not why Kārearea instead of any of them, but whether a different set of choices — plain files, DuckDB and AI-assisted builds — is now viable alongside them.</p>
   </div>
 
   <div class="tablewrap">
@@ -106,10 +106,10 @@
         </tr>
         <tr>
           <td><strong>Sparsity &amp; roll-ups</strong></td>
-          <td>Sparse, but rules require manual <code>FEEDERS</code> to consolidate</td>
-          <td>Cross-product module sizing creates workspace GB cliffs</td>
-          <td>Native sparse blocks; proprietary cloud graph</td>
-          <td><strong>Relational sparsity</strong> — only existing rows exist; zero feeders</td>
+          <td>Sparse cubes; TM1 rules use <code>FEEDERS</code> to maintain consolidation</td>
+          <td>Module sizing across large cross-products can increase workspace use quickly</td>
+          <td>Native sparse blocks; managed cloud graph</td>
+          <td><strong>Relational sparsity</strong> — only existing rows are stored; no feeders required</td>
         </tr>
         <tr>
           <td><strong>Logic language</strong></td>
@@ -128,9 +128,9 @@
         <tr>
           <td><strong>Unbalanced (ragged) trees</strong></td>
           <td>Native parent-child trees of mixed depth</td>
-          <td>Fixed level lists (<code>L1..Ln</code>); needs dummy padding or composite workarounds</td>
-          <td>Level dimensions; needs filler tiers, leaf-gates or mapping pipelines</td>
-          <td><strong>Native parent-child trees</strong> &mdash; branches stop at any depth with zero dummy levels</td>
+          <td>Fixed level lists (<code>L1..Ln</code>); ragged trees use padding, leaf-gates or tiered mapping patterns</td>
+          <td>Level dimensions; ragged trees use filler tiers, leaf-gates or mapping patterns</td>
+          <td><strong>Native parent-child trees</strong> &mdash; branches stop at any depth without filler levels</td>
         </tr>
         <tr>
           <td><strong>Model authoring</strong></td>
@@ -141,9 +141,9 @@
         </tr>
         <tr>
           <td><strong>Deployment &amp; licence</strong></td>
-          <td>Heavy server or IBM cloud; enterprise licensing</td>
-          <td>Multi-tenant SaaS only</td>
-          <td>Multi-tenant SaaS only</td>
+          <td>IBM Cloud or on-premises; licensing terms vary by deployment</td>
+          <td>Vendor-hosted cloud (multi-tenant SaaS)</td>
+          <td>Vendor-hosted cloud (multi-tenant SaaS)</td>
           <td><strong>MIT Licence</strong>; one self-hosted Docker container</td>
         </tr>
       </tbody>
@@ -152,8 +152,8 @@
 
   <p>Four practical consequences fall out of this design:</p>
   <ul>
-    <li><strong>No feeders and no empty intersections.</strong> Only rows that carry data are stored. There is no consolidation marker table to under-feed (silently dropping numbers from parent totals) or over-feed (blowing out memory).</li>
-    <li><strong>Unbalanced hierarchies work without workarounds.</strong> Real Charts of Accounts and organisation trees are rarely balanced — <em>Cash</em> may sit two levels down while <em>Water Infrastructure</em> sits five levels down. Level-based tools like Anaplan and Pigment force builders to pad short branches with dummy filler levels, write leaf-gate flags to prevent double-counting, or build separate tiered reporting dimensions (see <a href="../Hierarchy%20Patterns/00_ragged_hierarchies_concepts.html">Ragged Hierarchies &mdash; Concepts &amp; Patterns</a>). Like TM1, Kārearea stores each dimension as a plain parent-child list: data and calculations only ever sit on true leaves regardless of depth, an ancestor lookup table totals every parent in one SQL join without double-counting, and grids expand only as deep as each branch actually goes.</li>
+    <li><strong>No feeders and no empty intersections.</strong> Only rows that carry data are stored, so there is no separate consolidation marker table to maintain. This avoids a common failure mode in rule-based engines — under-feeding (missing a parent total) or over-feeding (using unnecessary memory) — while accepting a different set of trade-offs in exchange.</li>
+    <li><strong>Unbalanced hierarchies work naturally.</strong> Real Charts of Accounts and organisation trees are rarely balanced — <em>Cash</em> may sit two levels down while <em>Water Infrastructure</em> sits five levels down. Level-based modelling in excellent platforms such as Anaplan and Pigment handles ragged trees by padding shorter branches with filler levels, using leaf-gate flags to avoid double-counting, or building separate tiered reporting dimensions — all workable patterns, just with more modelling steps than a native parent-child tree (see <a href="../Hierarchy%20Patterns/00_ragged_hierarchies_concepts.html">Ragged Hierarchies &mdash; Concepts &amp; Patterns</a>). Like TM1, Kārearea stores each dimension as a plain parent-child list: data and calculations only ever sit on true leaves regardless of depth, an ancestor lookup table totals every parent in one SQL join without double-counting, and grids expand only as deep as each branch actually goes.</li>
     <li><strong>The engine works out run order.</strong> Each step declares <code>reads</code> and <code>writes</code>. Kārearea sorts the dependency graph automatically and rejects undeclared cycles unless marked iterative. Because AI authors step SQL, the engine checks every query before running it, refuses undeclared table reads even inside subqueries, disables DuckDB file and network access, and enforces per-step timeouts.</li>
     <li><strong>SQL by default, code where SQL struggles.</strong> In the council model, 29 of the 34 calculation steps are plain SQL. For the few problems SQL handles awkwardly — solving 31 mutually charging support departments at once, or stepping loan schedules, reserve interest, and banded payroll tax month by month — a step calls a small JavaScript file instead. Because JavaScript runs on the server (unlike locked-down DuckDB SQL), Kārearea never executes a new or edited <code>.js</code> step automatically: an AI can draft it, and it runs only after a person reviews and approves the change.</li>
   </ul>
@@ -172,7 +172,7 @@
     <div class="mini-card">
       <span class="kicker-sm">Not Designed For (Yet)</span>
       <h4>Global enterprise scale</h4>
-      <p>Fortune-500 deployments with thousands of simultaneous writers hammering one model 24/7, tens of thousands of cost centres, or billion-cell retail SKU-by-store planning grids. That scale is untested here and remains the territory of distributed cloud platforms or large-memory TM1 estates.</p>
+      <p>Fortune-500 deployments with thousands of simultaneous writers hammering one model 24/7, tens of thousands of cost centres, or billion-cell retail SKU-by-store planning grids. That scale is untested here and is best served today by distributed cloud platforms or large-memory TM1 deployments.</p>
     </div>
   </div>
 
@@ -315,7 +315,7 @@
 
 <section id="s5">
   <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Multi-dimensional security without cell rules</h2></div>
-  <p>Traditional cube tools encourage <strong>cell-level security</strong> (<code>}CellSecurity_*</code> cubes in TM1 or cell-level boolean access drivers in Anaplan). Evaluating a security rule on every cell coordinate slows down reads, leaves administrators unable to explain why one cell in a grid went grey, and tangles permanent user permissions up with temporary workflow states.</p>
+  <p>Some cube platforms provide <strong>cell-level security</strong> (<code>}CellSecurity_*</code> cubes in TM1 or cell-level boolean access drivers in Anaplan). It is a powerful and flexible option, though evaluating rules at every cell coordinate can add overhead, make it harder to explain why one cell in a grid went grey, and mix permanent user permissions with temporary workflow states. Kārearea takes a different approach.</p>
   <p>Kārearea enforces security strictly in the back-end API from one file, <code>security.yaml</code>, without cell security. Everything people normally reach to cell security for is handled cleanly by four structural rules:</p>
   <ul>
     <li><strong>Multi-dimensional slices that follow relationships.</strong> A user's access can be narrowed across several dimensions at once (for example <code>Environment</code> departments <em>and</em> <code>Travel</code> accounts), where naming a parent group automatically includes the departments beneath it. Even when a detail table does not carry a department column directly — such as staff assignments keyed by person and position — the model declares how it links to positions, and the server filters every grid, dropdown and side drawer automatically.</li>
