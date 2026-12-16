@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do You Need a Cube Engine? Testing Connected Planning on DuckDB and MCP</title>
+<meta name="description" content="Notes from building Kārearea as a research exercise: testing whether DuckDB, SQLite, Git-backed YAML and an MCP can handle three-way connected planning for mid-to-large organisations, and where the boundaries sit compared with TM1, Pigment and Anaplan.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../falconbi.css">
+<style>
+  :root{
+    --ink:#1c1917;
+    --ink-soft:#57534e;
+    --ink-faint:#a8a29e;
+    --paper:#fafaf9;
+    --panel:#ffffff;
+    --rule:#e7e5e4;
+    --rule-soft:#f5f5f4;
+
+    --steel:#0f766e;
+    --steel-light:#f0fdfa;
+    --green:#166534;
+    --green-light:#f0fdf4;
+    --amber:#92400e;
+    --amber-light:#fef3c7;
+    --red:#991b1b;
+    --red-light:#fee2e2;
+    --indigo:#4c1d95;
+    --indigo-light:#ede9fe;
+
+    --maxw:860px;
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'DM Sans',system-ui,sans-serif;
+    font-size:17px;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+
+  /* ---------- Masthead ---------- */
+  .masthead{
+    border-bottom:1px solid var(--rule);
+    background:linear-gradient(180deg,#ffffff 0%, var(--paper) 100%);
+  }
+  .masthead .wrap{padding-top:78px;padding-bottom:52px}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--steel);
+    font-weight:500;
+    margin:0 0 22px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .eyebrow::after{content:"";flex:1;height:1px;background:var(--rule)}
+  h1.title{
+    font-family:'DM Sans',system-ui,sans-serif;
+    font-weight:600;
+    font-size:clamp(2.1rem,5.4vw,3.25rem);
+    line-height:1.08;
+    letter-spacing:-.012em;
+    margin:0 0 22px;
+    color:var(--ink);
+    max-width:none;
+  }
+  h1.title .accent{color:var(--steel)}
+  .standfirst{
+    font-size:1.18rem;
+    line-height:1.55;
+    color:var(--ink-soft);
+    max-width:65ch;
+    margin:0 0 30px;
+  }
+  .meta-row{
+    display:flex;flex-wrap:wrap;gap:10px 26px;
+    font-size:13.5px;color:var(--ink-faint);
+    font-family:'IBM Plex Mono',monospace;
+    padding-top:12px;border-top:1px solid var(--rule-soft);
+    margin-top:0;
+  }
+  .meta-row b{color:var(--ink-soft);font-weight:500}
+
+  .prototype{
+    margin:30px 0 0;
+    background:var(--green-light);
+    border:1px solid #cfe6d8;
+    border-left:4px solid var(--green);
+    border-radius:6px;
+    padding:16px 20px;
+    font-size:15.5px;
+    color:#21422f;
+  }
+  .prototype b{color:var(--green);font-weight:600}
+
+  /* ---------- TOC ---------- */
+  nav.toc{border-bottom:1px solid var(--rule);background:var(--panel);position:static;top:auto;display:block;max-height:none;padding-top:0}
+  nav.toc .wrap{padding-top:34px;padding-bottom:34px}
+  nav.toc h2{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--ink-faint);font-weight:500;margin:0 0 18px;border:none;padding:0;
+  }
+  nav.toc ol{
+    list-style:none;margin:0;padding:0;border:none;
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));
+    gap:2px 28px;
+    counter-reset:toc;
+  }
+  nav.toc li{counter-increment:toc;margin:0}
+  nav.toc a{
+    display:flex;gap:12px;align-items:baseline;
+    text-decoration:none;color:var(--ink-soft);
+    padding:7px 4px;margin:0;border:none;border-radius:4px;
+    font-size:15px;
+    transition:color .15s,background .15s;
+  }
+  nav.toc a::before{
+    content:counter(toc,decimal-leading-zero);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;color:var(--steel);
+    flex:none;width:2ch;
+  }
+  nav.toc a:hover{color:var(--steel);background:var(--steel-light);text-decoration:none}
+
+  /* ---------- Sections ---------- */
+  main{padding-bottom:0}
+  main .wrap{padding-top:8px;padding-bottom:8px}
+  section{padding:44px 0;border-bottom:1px solid var(--rule-soft);scroll-margin-top:4rem}
+  section:last-of-type{border-bottom:none}
+  .sec-head{display:flex;gap:18px;align-items:baseline;margin:0 0 18px}
+  .sec-num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:14px;font-weight:600;color:var(--steel);
+    flex:none;padding-top:5px;
+  }
+  h2.sec-title{
+    font-family:'DM Sans',system-ui,sans-serif;
+    font-weight:600;font-size:clamp(1.5rem,3.4vw,2rem);
+    line-height:1.15;letter-spacing:-.01em;margin:0;padding:0;border:none;color:var(--ink);
+  }
+  h3{
+    font-family:'DM Sans',sans-serif;
+    font-weight:600;font-size:1.14rem;
+    margin:30px 0 10px;color:var(--ink);
+    letter-spacing:-.005em;
+  }
+  p{margin:0 0 16px;color:var(--ink-soft)}
+  strong,b{font-weight:600;color:var(--ink)}
+  code{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.86em;
+    background:#f1f0ec;
+    padding:.1em .38em;border-radius:4px;
+    color:#3a4750;
+  }
+  a{color:var(--steel)}
+  ul,ol{margin:0 0 16px;padding-left:1.3em;color:var(--ink-soft)}
+  li{margin:6px 0}
+  li::marker{color:var(--steel)}
+
+  /* ---------- Tables ---------- */
+  .tablewrap{overflow-x:auto;margin:22px 0;border:1px solid var(--rule);border-radius:8px;background:var(--panel)}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:540px}
+  th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  thead th{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--ink-faint);font-weight:600;
+    background:var(--rule-soft);
+    border-bottom:1.5px solid var(--rule);
+  }
+  tbody tr:hover td{background:#f8f8f7}
+  td code{background:#eef0f2;color:#334155}
+
+  .pill{
+    display:inline-block;font-family:'IBM Plex Mono',monospace;
+    font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;
+    letter-spacing:.02em;white-space:nowrap;
+  }
+  .pill.teal{background:var(--steel-light);color:var(--steel)}
+  .pill.green{background:var(--green-light);color:var(--green)}
+  .pill.amber{background:var(--amber-light);color:var(--amber)}
+  .pill.indigo{background:var(--indigo-light);color:var(--indigo)}
+
+  /* ---------- Code ---------- */
+  pre{
+    background:#1c2530;color:#d7e0e8;
+    font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.6;
+    padding:18px 20px;border-radius:8px;overflow-x:auto;margin:20px 0;
+    border:1px solid #283442;
+  }
+  pre code{background:none;color:inherit;padding:0;font-size:inherit}
+  pre .c{color:#7f8fa0}
+  pre .k{color:#5eead4}
+  pre .g{color:#86efac}
+  pre .a{color:#fcd34d}
+
+  /* ---------- Figures ---------- */
+  .fig{margin:28px 0;text-align:center;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px 14px}
+  .fig svg{max-width:100%;height:auto;display:block;margin:0 auto}
+  figcaption{
+    font-size:13px;color:var(--ink-faint);
+    font-family:'IBM Plex Mono',monospace;letter-spacing:.01em;
+    margin-top:12px;text-align:center;line-height:1.5;
+  }
+  figcaption b{color:var(--ink-soft);font-weight:600}
+
+  .svg-title{font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;fill:var(--ink)}
+  .svg-name{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;fill:var(--ink)}
+  .svg-label{font-family:'DM Sans',sans-serif;font-size:12.5px;fill:var(--ink)}
+  .svg-sub{font-family:'IBM Plex Mono',monospace;font-size:10.5px;fill:var(--ink-soft)}
+  .node-steel{fill:var(--steel-light);stroke:var(--steel);stroke-width:1.5}
+  .node-green{fill:var(--green-light);stroke:var(--green);stroke-width:1.5}
+  .node-amber{fill:var(--amber-light);stroke:var(--amber);stroke-width:1.5}
+  .node-indigo{fill:var(--indigo-light);stroke:var(--indigo);stroke-width:1.5}
+  .node-plain{fill:#ffffff;stroke:var(--ink-soft);stroke-width:1.3}
+  .edge{stroke:var(--ink-soft);stroke-width:1.5;fill:none}
+  .edge-green{stroke:var(--green);stroke-width:1.6;fill:none}
+  .edge-dash{stroke:var(--ink-faint);stroke-width:1.4;fill:none;stroke-dasharray:5 4}
+
+  /* ---------- Callouts ---------- */
+  .callout{
+    border-radius:6px;padding:16px 20px;margin:22px 0;font-size:15.5px;
+    border:1px solid var(--rule);border-left:4px solid var(--ink-soft);
+    background:var(--panel);
+  }
+  .callout.note{background:var(--steel-light);border-color:#ccece8;border-left-color:var(--steel)}
+  .callout.note b{color:var(--steel)}
+  .callout.key{background:var(--amber-light);border-color:#e8d6a8;border-left-color:var(--amber)}
+  .callout.key b{color:var(--amber)}
+  .callout.warn{background:var(--red-light);border-color:#eccac6;border-left-color:var(--red)}
+  .callout.warn b{color:var(--red)}
+  .callout p{margin:0;color:var(--ink-soft)}
+  .callout p + p{margin-top:10px}
+
+  /* ---------- Two-column cards ---------- */
+  .cards-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:20px 0}
+  .mini-card{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px}
+  .mini-card .kicker-sm{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--steel);display:block;margin-bottom:6px}
+  .mini-card h4{font-size:1rem;font-weight:600;margin:0 0 8px;color:var(--ink)}
+  .mini-card p{font-size:14.5px;margin:0;line-height:1.55}
+
+  /* ---------- Footer ---------- */
+  footer{background:#1c2530;color:#aebccb;border-top:3px solid var(--steel);margin-top:36px}
+  footer .wrap{padding-top:44px;padding-bottom:50px}
+  footer h2{
+    font-family:'DM Sans',system-ui,sans-serif;color:#f0f4f8;font-weight:600;
+    font-size:1.25rem;margin:0 0 12px;border:none;padding:0;
+  }
+  footer p{color:#aebccb;font-size:15px;max-width:62ch}
+  footer a{color:#5eead4}
+  .lic{
+    margin-top:22px;padding-top:18px;border-top:1px solid #2c3a48;
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:#8294a4;
+    display:flex;flex-wrap:wrap;gap:8px 22px;
+  }
+
+  @media (max-width:620px){
+    body{font-size:16px}
+    .sec-head{gap:12px}
+    nav.toc ol{grid-template-columns:1fr}
+    .masthead .wrap{padding-top:54px;padding-bottom:40px}
+  }
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <a href="../index.html" class="brand">
+    <img src="../favicon.png" class="brand-eagle" alt="FalconBI">
+    <span class="brand-word">falcon<b>bi</b></span>
+  </a>
+  <div class="topbar-right">
+    <span class="topbar-kicker">Architecture &nbsp;&middot;&nbsp; Connected Planning</span>
+    <a href="../index.html">&larr; articles</a>
+  </div>
+</header>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">Architecture &nbsp;&middot;&nbsp; Research Note</p>
+    <h1 class="title">Do You Need a Cube Engine?<br>Testing Connected Planning on <span class="accent">DuckDB and MCP</span></h1>
+    <p class="standfirst">Kārearea started as a research exercise to test a plain question: with modern embedded analytical SQL and AI-authored model files, can you run connected three-way planning without a proprietary in-memory cube engine? Here is how the architecture compares with TM1, Pigment and Anaplan, what a 120-department council build revealed, and where the boundaries sit.</p>
+    <div class="meta-row">
+      <span><b>Engine</b> DuckDB + SQLite + Node.js</span>
+      <span><b>Envelope</b> Mid-to-large organisations (up to ~500 users)</span>
+      <span><b>Licence</b> MIT (free &amp; open)</span>
+    </div>
+    <div class="prototype">
+      <b>Status — December 2026:</b> Kārearea is passing its automated verification suite across calculation tie-outs, multi-dimensional security, privacy rules, and 100-user load tests. Dedicated testers are running boundary checks and additional large connected models over the next few weeks before the GitHub repository opens publicly under the MIT licence.
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <div class="wrap">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#s1">How it differs from TM1, Anaplan and Pigment</a></li>
+      <li><a href="#s2">Where it fits — and where it stops</a></li>
+      <li><a href="#s3">Findings from a 120-department council build</a></li>
+      <li><a href="#s4">Multi-user speed: SQLite, queue and DuckDB</a></li>
+      <li><a href="#s5">Multi-dimensional security without cell rules</a></li>
+      <li><a href="#s6">Tabs, embedded workflow, model map and trace</a></li>
+      <li><a href="#s7">Versions, snapshots and the A/F blend</a></li>
+      <li><a href="#s8">Three-way statements and actual cash flow</a></li>
+      <li><a href="#s9">Google Sheets, Excel, Lenses and MCP velocity</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+<section id="s1">
+  <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">How it differs from TM1, Anaplan and Pigment</h2></div>
+  <p>IBM Planning Analytics (TM1), Anaplan, and Pigment belong to different decades, yet all three rest on the same architectural premise: connected planning requires a custom in-memory multidimensional engine, a proprietary formula language, and browser or desktop modelling screens where specialists build cubes and blocks.</p>
+  <p>That premise made sense when relational databases scanned rows slowly on spinning disks and humans wrote every formula by hand. Two things changed. First, embedded vectorized columnar engines — specifically <strong>DuckDB</strong> — now aggregate millions of sparse rows in milliseconds inside a normal application process. Second, AI coding agents write and check standard SQL and declarative YAML far more reliably than they write TM1 feeders or vendor-specific formula languages.</p>
+  <p>Kārearea replaces the proprietary OLAP server with three plain layers inside a single Docker container: <strong>YAML + SQL specifications in Git</strong>, <strong>SQLite</strong> for user writes and audit, and <strong>DuckDB</strong> for calculation.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Layer</th>
+          <th>TM1 / Planning Analytics</th>
+          <th>Anaplan</th>
+          <th>Pigment</th>
+          <th>Kārearea</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Compute &amp; storage</strong></td>
+          <td>In-memory MOLAP cubes (<code>.cub</code> binary state)</td>
+          <td>Cloud Java in-memory <em>Hyperblock</em></td>
+          <td>Cloud sparse columnar in-memory <em>Blocks</em></td>
+          <td><strong>SQLite</strong> (inputs &amp; audit) + <strong>DuckDB</strong> (columnar OLAP)</td>
+        </tr>
+        <tr>
+          <td><strong>Sparsity &amp; roll-ups</strong></td>
+          <td>Sparse, but rules require manual <code>FEEDERS</code> to consolidate</td>
+          <td>Cross-product module sizing creates workspace GB cliffs</td>
+          <td>Native sparse blocks; proprietary cloud graph</td>
+          <td><strong>Relational sparsity</strong> — only existing rows exist; zero feeders</td>
+        </tr>
+        <tr>
+          <td><strong>Logic language</strong></td>
+          <td>TM1 Rules + TurboIntegrator scripts</td>
+          <td>Proprietary single-line Anaplan formulas</td>
+          <td>Proprietary Pigment Metric syntax</td>
+          <td><strong>DuckDB SQL</strong> + small <strong>JS modules</strong> (<code>ctx.solve</code>) for linear algebra</td>
+        </tr>
+        <tr>
+          <td><strong>Hierarchy rule</strong></td>
+          <td>Consolidation &amp; <code>C:</code> level rule overrides</td>
+          <td>Line-item summary options</td>
+          <td><code>BY</code> modifiers &amp; aggregators</td>
+          <td><strong>Hierarchies only roll up.</strong> Behaviour sits on the measure</td>
+        </tr>
+        <tr>
+          <td><strong>Model authoring</strong></td>
+          <td>Manual cube, rule and process editors</td>
+          <td>Browser module &amp; UX builders</td>
+          <td>Browser block &amp; board builders</td>
+          <td><strong>No build screens.</strong> AI edits YAML via MCP; assertions verify; human approves</td>
+        </tr>
+        <tr>
+          <td><strong>Deployment &amp; licence</strong></td>
+          <td>Heavy server or IBM cloud; enterprise licensing</td>
+          <td>Multi-tenant SaaS only</td>
+          <td>Multi-tenant SaaS only</td>
+          <td><strong>MIT Licence</strong>; one self-hosted Docker container</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Three practical consequences fall out of this design:</p>
+  <ul>
+    <li><strong>No feeders and no empty intersections.</strong> Only rows that carry data are stored. There is no consolidation marker table to under-feed (silently dropping numbers from parent totals) or over-feed (blowing out memory).</li>
+    <li><strong>The engine works out run order.</strong> Each step declares <code>reads</code> and <code>writes</code>. Kārearea sorts the dependency graph automatically and rejects undeclared cycles unless marked iterative. Because AI authors step SQL, the engine parses every query before running it, refuses undeclared table reads even inside CTEs, disables DuckDB file and network access, and enforces per-step timeouts.</li>
+    <li><strong>Right tool for hard maths.</strong> SQL handles 90% of planning arithmetic cleanly in a single pass. Where SQL is awkward — solving 31 mutually charging support departments or stepping loan interest month by month — a step names a short ES module. Unreviewed JavaScript never runs: any change set touching a <code>.js</code> file is blocked from execution until a person reads the diff and approves it.</li>
+  </ul>
+</section>
+
+<section id="s2">
+  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">Where it fits — and where it stops</h2></div>
+  <p>Kārearea runs as a single-node container rather than a distributed cluster. Being honest about its boundaries matters more than pretending one architecture suits every company on earth.</p>
+
+  <div class="cards-2">
+    <div class="mini-card">
+      <span class="kicker-sm">Designed For</span>
+      <h4>Mid-to-large organisations (~50 to 500 users)</h4>
+      <p>Mid-to-large corporations, regional councils, government agencies and larger non-profits running connected P&amp;L, Balance Sheet, Cash Flow, Workforce, Capital, Debt and Allocations across 1,000–2,000 accounts, 300–600 cost centres, 500–1,000 positions, and a 3-to-8-year monthly horizon.</p>
+    </div>
+    <div class="mini-card">
+      <span class="kicker-sm">Not Designed For (Yet)</span>
+      <h4>Global enterprise scale</h4>
+      <p>Fortune-500 deployments with thousands of simultaneous writers hammering one model 24/7, tens of thousands of cost centres, or billion-cell retail SKU-by-store planning grids. That scale is untested here and remains the territory of distributed cloud platforms or large-memory TM1 estates.</p>
+    </div>
+  </div>
+
+  <p>For the mid-to-large bracket, however, enterprise SaaS pricing and six-month consulting implementations regularly push finance teams back onto fragile spreadsheet packs. That is the gap Kārearea fills.</p>
+</section>
+
+<section id="s3">
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Findings from a 120-department council build</h2></div>
+  <p>A toy OPEX grid flatters any engine. To test whether the design holds together when modules pull against each other, we built <strong>Northvale Regional Council</strong> in two paired editions sharing the exact same logic files: a small exact tester for fast unit assertions, and a deterministically generated representative council with <strong>500 positions, ~456 staff, 120 departments (31 support, 89 programme), 11 activity groups, 233 accounts, and 36 months</strong>.</p>
+  <p>On a single Linux box, the 120-department model builds from scratch in <strong>2.3 seconds</strong> and runs every module, hierarchy roll-up, 31&times;31 reciprocal support solve, and accounting assertion in <strong>9.7 seconds</strong> (12.0 s end to end, 98 MB DuckDB file). Interactive views return in <strong>58 to 427 ms</strong>.</p>
+
+  <div class="callout key">
+    <p><b>Display design is number design.</b> Most bugs uncovered while polishing the council model were not engine bugs — they were places where technically valid storage confused a finance reader or double-counted an unfiltered dimension.</p>
+  </div>
+
+  <p>Four lessons stood out from building the full solution:</p>
+  <ul>
+    <li><strong>Inputs stay positive; accounts apply the sign.</strong> A signed store (revenue positive, expenses negative; assets positive, liabilities negative) lets every hierarchy parent be a plain sum. Asking managers to enter negative expenses invites constant mistakes. Planners now enter positive numbers everywhere; the model applies the sign when posting to statements, and <code>sign: reported</code> prints liabilities positive on the published Balance Sheet while keeping <code>Net Assets = Assets &minus; Liabilities</code> intact.</li>
+    <li><strong>Solving reciprocal overheads and rates without a dependency cycle.</strong> In local government, rates are the residual balancing figure of the plan, shared across activity groups <em>after</em> support services (IT, HR, Finance, Property) share their costs out. Yet apportionment reads the P&amp;L, and the P&amp;L includes rates revenue. Resolving support-share percentages upstream into an exact absorption matrix (<code>A = I &minus; S&#7488;</code> via Gaussian elimination) before the P&amp;L runs eliminated the cycle cleanly: support departments carry zero rates, total council rates do not move by a cent, and equal-and-opposite <em>Overheads Applied</em> and <em>Overheads Recovered</em> lines reconcile the Funding Impact Statement.</li>
+    <li><strong>Imports must be replacement promises.</strong> Silently dropping unknown GL codes or leaving orphan rows from last week's upload corrupts monthly close numbers. Imports now reject unmapped members outright, replace their declared month scope deterministically, warn before clearing existing rows, and record file hashes and row counts.</li>
+    <li><strong>Runtime dimensions avoid admin bottlenecks.</strong> Adding a new capital purchase or external loan during the year should not require a model schema change. Marking <code>asset</code> and <code>loan</code> as <code>runtime: true</code> lets a record form create and audit the new dimension member atomically alongside the transaction.</li>
+  </ul>
+</section>
+
+<section id="s4">
+  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">Multi-user speed: SQLite, queue and DuckDB</h2></div>
+  <p>DuckDB is built for fast analytical scans, not dozens of browser tabs firing concurrent row-level writes at the same file. SQLite is the opposite: rock-solid concurrent ACID row commits, weak at multi-join hierarchy roll-ups. Pairing them behind an in-memory <strong>per-model queue</strong> and a <strong>10 ms save coalescer</strong> turned both weaknesses into strengths.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 790 236" role="img" aria-label="Multi-user architecture combining SQLite, save coalescing queue, DuckDB and permission-keyed view cache">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z" fill="#57534e"/>
+        </marker>
+        <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z" fill="#166534"/>
+        </marker>
+      </defs>
+      <text x="18" y="24" class="svg-title">Transactional writes in SQLite, coalesced slice recalculation in DuckDB</text>
+
+      <rect x="18" y="46" width="166" height="62" rx="7" class="node-plain"/>
+      <text x="101" y="73" text-anchor="middle" class="svg-name">Planners (Web / Sheets)</text>
+      <text x="101" y="92" text-anchor="middle" class="svg-sub">Cell saves &amp; actions</text>
+
+      <rect x="18" y="146" width="166" height="62" rx="7" class="node-plain"/>
+      <text x="101" y="173" text-anchor="middle" class="svg-name">Concurrent Readers</text>
+      <text x="101" y="192" text-anchor="middle" class="svg-sub">Views, pivots &amp; Lenses</text>
+
+      <rect x="222" y="46" width="194" height="62" rx="7" class="node-amber"/>
+      <text x="319" y="73" text-anchor="middle" class="svg-name">Guard &amp; 10 ms Coalescer</text>
+      <text x="319" y="92" text-anchor="middle" class="svg-sub">Slices, locks &amp; stale check</text>
+
+      <rect x="222" y="146" width="194" height="62" rx="7" class="node-steel"/>
+      <text x="319" y="173" text-anchor="middle" class="svg-name">Permission-Keyed Cache</text>
+      <text x="319" y="192" text-anchor="middle" class="svg-sub">View &middot; version &middot; slice</text>
+
+      <rect x="454" y="46" width="148" height="62" rx="7" class="node-green"/>
+      <text x="528" y="73" text-anchor="middle" class="svg-name">SQLite Store</text>
+      <text x="528" y="92" text-anchor="middle" class="svg-sub">Inputs + append audit</text>
+
+      <rect x="636" y="88" width="138" height="78" rx="7" class="node-steel"/>
+      <text x="705" y="122" text-anchor="middle" class="svg-name">DuckDB Engine</text>
+      <text x="705" y="141" text-anchor="middle" class="svg-sub">Appender + slice</text>
+      <text x="705" y="155" text-anchor="middle" class="svg-sub">SQL &amp; roll-ups</text>
+
+      <path d="M184 77H218" class="edge" marker-end="url(#arr)"/>
+      <path d="M416 77H450" class="edge-green" marker-end="url(#arr-g)"/>
+      <path d="M602 77H665V86" class="edge" marker-end="url(#arr)"/>
+      <path d="M184 177H218" class="edge" marker-end="url(#arr)"/>
+      <path d="M416 177H665V168" class="edge-dash" marker-end="url(#arr)"/>
+    </svg>
+    <figcaption><b>Figure 1.</b> SQLite records every save and audit watermark first. Concurrent saves arriving while a run is active coalesce into one shared DuckDB slice recalculation.</figcaption>
+  </figure>
+
+  <p>Here is how a save actually travels through the server:</p>
+  <ol>
+    <li><strong>Optimistic check &amp; SQLite durability first.</strong> Each edited cell carries the value the user saw on screen; if someone else changed that cell in the meantime, the API refuses the stale overwrite and reports who changed it and when. Accepted rows commit to SQLite in one transaction alongside an append-only audit entry (the input watermark).</li>
+    <li><strong>Coalesced DuckDB batching.</strong> Saves that arrive while a calculation is running wait in the model's scheduler. When the queue drains, Kārearea writes all pending rows via DuckDB's bulk staging Appender (which cut a 7,200-row insert from 2,126 ms to 41 ms), unions every touched cost-centre slice, and runs <strong>one combined slice recalculation</strong> (narrowed further on steps declared <code>periods: independent</code> and by incremental ancestor roll-ups).</li>
+    <li><strong>Cached reads with atomic invalidation.</strong> View outputs are cached by view, version, context and the user's security slice, then cleared atomically when a recalculation publishes.</li>
+  </ol>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Active Users</th>
+          <th>Requests (2 min)</th>
+          <th>Saves</th>
+          <th>Errors</th>
+          <th>Lost Updates</th>
+          <th>Read p50 / p95</th>
+          <th>Save + Recalc p50 / p95</th>
+          <th>Throughput</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>25 users</strong></td>
+          <td>933</td>
+          <td>309</td>
+          <td>0</td>
+          <td>0</td>
+          <td>131 / 271 ms</td>
+          <td>3.38 / 4.45 s</td>
+          <td><span class="pill teal">2.5 saves/s</span></td>
+        </tr>
+        <tr>
+          <td><strong>50 users</strong></td>
+          <td>1,728</td>
+          <td>512</td>
+          <td>0</td>
+          <td>0</td>
+          <td>122 / 314 ms</td>
+          <td>4.79 / 6.26 s</td>
+          <td><span class="pill teal">4.1 saves/s</span></td>
+        </tr>
+        <tr>
+          <td><strong>100 users</strong></td>
+          <td>2,910</td>
+          <td>854</td>
+          <td>0</td>
+          <td>0</td>
+          <td><strong>93 / 429 ms</strong></td>
+          <td>7.14 / 9.18 s</td>
+          <td><span class="pill green">6.8 saves/s</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>In that 100-user test, each simulated planner saved roughly every 7 seconds — far heavier than real humans who read a screen and save once a minute — while server memory stayed near <strong>1.2 GB</strong> with <strong>zero errors and zero lost updates</strong>. Notice that save throughput climbed from 2.5 to 6.8 saves per second as concurrency rose, because nearby edits share one recalculation.</p>
+</section>
+
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Multi-dimensional security without cell rules</h2></div>
+  <p>Traditional cube tools encourage <strong>cell-level security</strong> (<code>}CellSecurity_*</code> cubes in TM1 or cell-level boolean access drivers in Anaplan). Evaluating a security rule on every cell coordinate slows down reads, leaves administrators unable to explain why one cell in a grid went grey, and tangles permanent user permissions up with temporary workflow states.</p>
+  <p>Kārearea enforces security strictly in the back-end API from one file, <code>security.yaml</code>, without cell security. Everything people normally reach to cell security for is handled cleanly by four structural rules:</p>
+  <ul>
+    <li><strong>Multi-dimensional <code>AND</code> slices + one-hop <code>access:</code> paths.</strong> A user's role can be sliced across multiple dimensions simultaneously (for example <code>cost_centre: [environment]</code> and <code>account: [travel]</code>), where naming a parent grants its branch. Tables that lack a slice column directly — such as staff <code>assignment</code> rows keyed by person and position — declare a validated one-hop <code>access:</code> path (<code>via: position_month</code>), compiled by the API into a bound <code>EXISTS</code> filter on every read, dropdown and drawer.</li>
+    <li><strong>Version and calendar cut-offs.</strong> Locked versions, approved versions, snapshots, and months at or before <code>actuals_to</code> refuse writes structurally across every route.</li>
+    <li><strong>Slice-period approval locks.</strong> Submitting a budget slice and having an approver sign it off (self-approval is refused whenever another approver exists) locks that slice and period until explicitly returned with an audited reason.</li>
+    <li><strong>Sensitive tables + <code>group_size</code> privacy against subtraction attacks.</strong> In the council model, managers cannot read individual staff pay in <code>workforce_profile</code> row by row. Listing that table under <code>group_size</code> (<code>minimum: 3</code>) lets managers analyse workforce trends in the Analysis pivot while suppressing any cell built from fewer than 3 people, hiding the next-smallest sibling so a single hidden cell cannot be deduced from a total, and checking up to 64 filter and context complement scopes so two slightly different queries cannot be subtracted to expose one employee's salary.</li>
+  </ul>
+</section>
+
+<section id="s6">
+  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">Tabs, embedded workflow, model map and trace</h2></div>
+  <p>Early prototypes treated free-form AI-generated HTML pages as the primary interface. Testing with real modules reversed that choice: daily planning, data entry, and review belong in <strong>consistent, declarative module tabs</strong> rendered from <code>apps/*.yaml</code>, while bespoke HTML pages are reserved for board and executive reporting.</p>
+  <p>Keeping daily work inside a short list of validated tab types (summary/input hierarchical grids, records with drawers, workflow changes, dashboards, and model schemas) gives every module the same keyboard navigation, Excel-style column filters, clipboard paste, and audit undo — and stops AI from inventing one-off UI bugs.</p>
+
+  <h3>Workflow inside the tabs</h3>
+  <p>Temporal event tables (such as staff assignments and monthly position capacity) are read-only in grids so users never corrupt history by overtyping dates. Instead, a <strong>Changes</strong> tab sits directly inside the module strip (Hire, Rehire, Acting, Transfer, Change Pay &amp; Conditions, Exit). Forms store private drafts in SQLite, preview financial consequences before saving — such as a new loan's yearly interest schedule or a capital purchase's depreciation — and commit multi-table updates in one audited approval batch.</p>
+
+  <h3>The model map as a working tab</h3>
+  <p>Documentation diagrams in EPM projects usually go out of date within weeks. In Kārearea, adding a <code>schema:</code> tab (for example <em>How It's Built</em> under Statements, naming <code>roots: [pl, financial_position, cash_flow]</code>) draws the live calculation graph directly from each step's declared <code>reads</code> and <code>writes</code>. Readers can scope the diagram to one statement, click any step or table to inspect its SQL/JS logic, row counts and assertions, or flip to a <strong>Line Map</strong> showing exactly which accounts land on each cash-flow line.</p>
+
+  <h3>Side-panel Trace</h3>
+  <p>Right-clicking any number opens a non-modal <strong>Trace</strong> panel beside the grid without losing context. Totals break into their children; plain SQL formulas substitute live figures directly into the expression (<code>7 &times; 72,000 &divide; 12 &times; (1 + 3%) = 43,260.00</code>) and check that the arithmetic reproduces the cell; and complex domain lines explain themselves in finance language — tracing a Cash Flow cell breaks out each source month's accrual and settlement share, while tracing Rates Revenue walks from post-apportionment group cost less grants and fees down to the department's share.</p>
+</section>
+
+<section id="s7">
+  <div class="sec-head"><span class="sec-num">07</span><h2 class="sec-title">Versions, snapshots and the A/F blend</h2></div>
+  <p>Creating next month's forecast or a what-if scenario is routine finance work, not a model change. Finance creates runtime versions in the app, seeded as an isolated full copy of an existing version's inputs so later tweaks to a budget never silently move a seeded forecast.</p>
+
+  <div class="callout note">
+    <p><b>Locks vs. snapshots.</b> Locking a version stops new user input, yet a later change to model calculation logic will still recalculate a locked version. Taking a <strong>Snapshot</strong> freezes both the inputs <em>and</em> every calculated output table, stamped with the user, timestamp, and exact Git commit of the model logic. It is never recalculated and remains selectable in variance comparisons all year.</p>
+  </div>
+
+  <p>For actuals and rolling forecasts, Kārearea keeps <strong>one <code>actual</code> version across all years</strong> (populated solely by imports) and blends at the tables where actuals land (<code>actuals: true</code> on <code>pl</code>, <code>financial_position</code>, and <code>settlement_flows</code>):</p>
+  <ul>
+    <li>During a forecast run, the engine snapshots actual rows so no calculation step can overwrite them, replaces forecast months up to <code>actuals_to</code> (say October 2027 in a <code>4+8</code> forecast) with actuals, and injects an automatic assertion proving the closed months match <code>actual</code> exactly.</li>
+    <li>Downstream steps such as reciprocal support-cost apportionment then run across the <em>blended</em> numbers, while November's forecast Balance Sheet opens automatically from October's imported actual closing Balance Sheet.</li>
+    <li>Grids mark closed months <code>(A)</code> with read-only shading and a divider at <code>actuals_to</code>, mark open months <code>(F)</code>, and label full-year columns with their split (<code>FY28 4+8</code>).</li>
+  </ul>
+</section>
+
+<section id="s8">
+  <div class="sec-head"><span class="sec-num">08</span><h2 class="sec-title">Three-way statements and actual cash flow</h2></div>
+  <p>Many planning models settle for an indirect cash flow because lagging hundreds of accrual lines into direct cash receipts and payments creates ugly helper cubes. Public-sector and mid-market treasury teams want a <strong>direct Statement of Cash Flows</strong> — cash from rates, grants and customers; cash paid to staff and suppliers — tied to the Balance Sheet every month.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 790 258" role="img" aria-label="Three-way direct cash flow spine across plan settlement profiles and actual bank balance sheet control">
+      <defs>
+        <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z" fill="#57534e"/>
+        </marker>
+      </defs>
+      <text x="18" y="24" class="svg-title">One three-way spine: direct settlement lags in plan, Balance Sheet cash control in actuals</text>
+
+      <rect x="18" y="48" width="186" height="64" rx="7" class="node-plain"/>
+      <text x="111" y="75" text-anchor="middle" class="svg-name">P&amp;L Accruals (pl)</text>
+      <text x="111" y="94" text-anchor="middle" class="svg-sub">Opex, pay, rates &amp; interest</text>
+
+      <rect x="244" y="48" width="212" height="64" rx="7" class="node-steel"/>
+      <text x="350" y="75" text-anchor="middle" class="svg-name">Settlement Layer (settle)</text>
+      <text x="350" y="94" text-anchor="middle" class="svg-sub">Lag 0..3m (or actual coding)</text>
+
+      <rect x="502" y="42" width="270" height="76" rx="7" class="node-green"/>
+      <text x="637" y="69" text-anchor="middle" class="svg-name">Direct Cash Flow (cash_flow)</text>
+      <text x="637" y="88" text-anchor="middle" class="svg-sub">Opening + direct lines</text>
+      <text x="637" y="103" text-anchor="middle" class="svg-sub">+ Unexplained = Closing Cash</text>
+
+      <rect x="244" y="158" width="212" height="64" rx="7" class="node-amber"/>
+      <text x="350" y="185" text-anchor="middle" class="svg-name">Working Capital &amp; Capex/Debt</text>
+      <text x="350" y="204" text-anchor="middle" class="svg-sub">Accrued &minus; cash &rarr; AR / AP</text>
+
+      <rect x="502" y="158" width="270" height="68" rx="7" class="node-indigo"/>
+      <text x="637" y="185" text-anchor="middle" class="svg-name">Balance Sheet (financial_position)</text>
+      <text x="637" y="204" text-anchor="middle" class="svg-sub">Assets &minus; Liabilities = Equity</text>
+
+      <path d="M204 80H240" class="edge" marker-end="url(#a2)"/>
+      <path d="M456 80H498" class="edge" marker-end="url(#a2)"/>
+      <path d="M350 112V154" class="edge" marker-end="url(#a2)"/>
+      <path d="M456 190H498" class="edge" marker-end="url(#a2)"/>
+      <path d="M637 118V154" class="edge" marker-end="url(#a2)"/>
+    </svg>
+    <figcaption><b>Figure 2.</b> Each P&amp;L account names its direct cash line and settlement profile. In actual months, the Balance Sheet cash movement acts as an unforgiving bank control.</figcaption>
+  </figure>
+
+  <p>In forecast months, each account's <code>settlement_profile</code> splits monthly accruals across months <em>t</em> to <em>t+3</em> (for instance, suppliers 20% current month and 80% next month; rates instalments 98% and 2%; payroll 100% current; depreciation non-cash). Cash settled feeds the direct cash line; the unsettled remainder automatically drives Balance Sheet receivables and payables, while opening debtors and creditors unwind smoothly across the first four months. Statement views mark <code>Opening cash</code> and <code>Closing cash</code> as point-in-time balances so annual columns take July opening and June closing rather than summing twelve monthly bank balances.</p>
+
+  <h3>When the source GL has no actual cash flow</h3>
+  <p>Accounting systems like Xero, TechnologyOne, or Business Central export a monthly <strong>Trial Balance</strong> (accrual P&amp;L plus opening and closing Balance Sheet accounts), not a direct cash flow statement. Kārearea handles actual cash flow across closed months without hiding gaps:</p>
+  <ol>
+    <li><strong>One Trial Balance load routes both halves.</strong> Revenue and expense rows route to <code>pl</code>; asset, liability and equity rows route to <code>financial_position</code>.</li>
+    <li><strong>Two ways to code direct actual cash lines.</strong> Teams can load account-level cash settlements (accrual adjusted by the movement on the working-capital account it settles through) and/or load raw bank statement CSVs into <strong>Statements &rarr; Bank Coding</strong>, where longest-pattern description rules map transactions to cash lines and route anything unmatched visibly to <code>Needs coding</code>.</li>
+    <li><strong>The Balance Sheet cash account is the control.</strong> The step <code>cash_flow.yaml</code> compares coded actual cash against the real bank movement on the imported Balance Sheet (<code>Closing Cash &minus; Opening Cash</code>). Any difference above half a cent is never buried in "Other operating" — it prints explicitly on an <strong>Unexplained</strong> cash line (demonstrated in the shipped sample by a deliberate uncoded $5,000 bank fee), while assertions prove that coded lines plus <code>Unexplained</code> equal the Balance Sheet cash movement in every closed month.</li>
+  </ol>
+</section>
+
+<section id="s9">
+  <div class="sec-head"><span class="sec-num">09</span><h2 class="sec-title">Google Sheets, Excel, Lenses and MCP velocity</h2></div>
+  <p>What makes Kārearea viable as an everyday planning system — rather than just a clean engine benchmark — is how light the last mile and Day-2 maintenance become.</p>
+
+  <h3>Spreadsheets as a live front end</h3>
+  <p>Planners will always reach for spreadsheets. Every grid supports direct clipboard paste and zero-wizard CSV templates, and a working <strong>Google Sheets add-on</strong> connects worksheets directly to Kārearea using scoped, hashed personal tokens (with browser-side requests so it works against both cloud HTTPS URLs and a local container). Users pull formatted views with hierarchy indentation and <code>(A)</code>/<code>(F)</code> shading, add their own side formulas or linked Google Slides charts, and save input edits straight back through the normal security, slice, audit and recalculation pipeline. An <strong>Office.js Excel add-in</strong> (paired with Microsoft 365 Entra ID sign-in) and direct Analysis Pivot pulls into Sheets follow on the same contract.</p>
+
+  <h3>Governed HTML dashboards and board packs via MCP (<em>Lenses</em>)</h3>
+  <p>When executives or committees want a bespoke visual board paper or branded dashboard, exporting out of the planning tool normally breaks live governance. Through Kārearea's MCP server, a user can ask an AI to build a custom HTML report — a <strong>Lens</strong> (<code>lenses/*.yaml</code> + <code>lenses/*.html</code>) — without opening a security hole:</p>
+  <ul>
+    <li>Each Lens runs inside a zero-trust sandboxed iframe (<code>allow-scripts</code> only; session cookies and CSRF tokens never enter the frame).</li>
+    <li>The HTML talks strictly through a narrow <code>postMessage</code> bridge. The host refuses any view not declared in the Lens YAML's <code>reads:</code> list and runs every query through the API <strong>as the signed-in user</strong>.</li>
+    <li>Existing login and multi-dimensional slices govern every tile, waterfall and table automatically — a CFO sees the whole organisation, while a division manager opening the exact same AI-built HTML report sees only their own slice.</li>
+  </ul>
+
+  <figure class="fig">
+    <svg viewBox="0 0 790 156" role="img" aria-label="Ten-minute Docker setup and hours-not-months module builds through the MCP change-set loop">
+      <defs>
+        <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z" fill="#57534e"/>
+        </marker>
+      </defs>
+      <text x="18" y="24" class="svg-title">Flexing a model in hours: AI proposes on a Git branch, assertions verify, a person approves</text>
+
+      <rect x="18" y="48" width="168" height="68" rx="7" class="node-plain"/>
+      <text x="102" y="77" text-anchor="middle" class="svg-name">1. Finance Brief</text>
+      <text x="102" y="96" text-anchor="middle" class="svg-sub">Plain words + GL CSV</text>
+
+      <rect x="216" y="48" width="178" height="68" rx="7" class="node-indigo"/>
+      <text x="305" y="77" text-anchor="middle" class="svg-name">2. AI via MCP</text>
+      <text x="305" y="96" text-anchor="middle" class="svg-sub">Git branch YAML / SQL</text>
+
+      <rect x="424" y="48" width="178" height="68" rx="7" class="node-amber"/>
+      <text x="513" y="77" text-anchor="middle" class="svg-name">3. Run &amp; Assertions</text>
+      <text x="513" y="96" text-anchor="middle" class="svg-sub">Impact diff &amp; checks</text>
+
+      <rect x="632" y="48" width="140" height="68" rx="7" class="node-green"/>
+      <text x="702" y="77" text-anchor="middle" class="svg-name">4. Human Review</text>
+      <text x="702" y="96" text-anchor="middle" class="svg-sub">Make live / rollback</text>
+
+      <path d="M186 82H212" class="edge" marker-end="url(#a3)"/>
+      <path d="M394 82H420" class="edge" marker-end="url(#a3)"/>
+      <path d="M602 82H628" class="edge" marker-end="url(#a3)"/>
+    </svg>
+    <figcaption><b>Figure 3.</b> AI never mutates live models in place. Every structural change runs through an isolated Git change set with assertion checks and one-click rollback.</figcaption>
+  </figure>
+
+  <h3>Ten minutes to install, hours to build a module</h3>
+  <p>In enterprise EPM, buying the software is followed by a six-month consulting project — and fear of touching the model when the business restructures next quarter. With Kārearea, anyone can pull and start the Docker container on a basic VM in ten minutes, add users (or point four variables at Microsoft 365 OIDC), and back up the entire system by copying one <code>/data</code> folder.</p>
+  <p>From there, connecting an AI assistant to Kārearea's MCP server lets a finance team build a new module or flex an existing allocation in <strong>hours rather than months</strong> — backed by reversing-journal cell audit, "as-at" historical version replay, and plain-text YAML and SQL that the organisation owns outright.</p>
+</section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Notes on the build</h2>
+    <p>Kārearea is named after the New Zealand falcon. Designed and reviewed by James Lovering (<a href="https://falconbi.github.io">falconbi</a>) and built with Claude and OpenCode as an architectural research project. The repository will be published under the MIT licence once the current round of boundary and assurance testing is complete.</p>
+    <div class="lic">
+      <span>Software: MIT Licence (upcoming public release)</span>
+      <span>Article: CC BY 4.0 &mdash; attribution required</span>
+      <span>&copy; 2026 falconbi</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
