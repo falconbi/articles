@@ -132,11 +132,11 @@
           <td><strong>Native parent-child trees</strong> &mdash; branches stop at any depth without filler levels</td>
         </tr>
         <tr>
-          <td><strong>Model authoring &amp; AI</strong></td>
-          <td>Classic cube, rule and process editors, plus emerging MCP servers (including TM1_IDE) and IBM moves to expand MCP-assisted building &mdash; licence costs and version support still vary and are not always clear</td>
-          <td>Browser-based module and UX builders, with AI/MCP-assisted building emerging &mdash; which versions include it and the pricing are still unclear</td>
-          <td>Browser-based block and board builders, with MCP and AI-assisted building emerging</td>
-          <td><strong>No build screens.</strong> AI edits YAML via MCP; assertions verify; human approves</td>
+          <td><strong>AI-first model authoring</strong></td>
+          <td>Classic cube, rule and process editors; AI/MCP-assisted building emerging through tools such as TM1_IDE and IBM moves &mdash; licence costs and version support still vary and are not always clear</td>
+          <td>Browser-based module and UX builders; AI/MCP-assisted building emerging &mdash; which versions include it and the pricing are still unclear</td>
+          <td>Browser-based block and board builders; MCP and AI-assisted building emerging</td>
+          <td><strong>AI builds, human checks</strong> &mdash; no build screens; AI drafts YAML/SQL via MCP, assertions verify, and a person reviews and approves</td>
         </tr>
         <tr>
           <td><strong>Spreadsheet clients</strong></td>
@@ -224,6 +224,10 @@
         </tr>
       </tbody>
     </table>
+  </div>
+
+  <div class="callout note">
+    <p><b>AI builds, human checks.</b> Kārearea is AI-first by design: the model is expected to be drafted and changed by an AI through MCP, with no click-to-build screens. That makes verification the core control rather than an afterthought. Declarative assertions test each proposed change, data-governance checks prove tie-outs and invariants, Git keeps the diff reviewable, and a person approves before anything goes live. Established platforms are adding AI assistance to mature builder workflows; Kārearea explores what an AI-first starting point looks like when assertions, Git and human review carry the assurance.</p>
   </div>
 
   <p>Two governance strengths stand out in the Kārearea approach. <strong>Assertions</strong> make data quality explicit: calculations are checked against declared tie-outs and invariants, and a failed check is visible rather than tolerated quietly. And because the model is plain YAML and SQL in Git, the organisation has complete transparency and ownership/control: every change is reviewable, diffable, testable before approval and reversible — with no hidden application state.</p>
