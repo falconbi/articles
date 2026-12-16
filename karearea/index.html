@@ -47,7 +47,6 @@
     <div class="meta-row">
       <span><b>Engine</b> DuckDB + SQLite + Node.js</span>
       <span><b>Envelope</b> Mid-to-large organisations (up to ~500 users)</span>
-      <span><b>Licence</b> Free for non-profits, charities &amp; government; commercial licence for others</span>
     </div>
     <div class="prototype">
       <b>Status — December 2026:</b> Kārearea is still early — an advanced research project testing this technology in real-sized planning models and running advanced stress tests. It is passing its automated verification suite across calculation tie-outs, multi-dimensional security, privacy rules, and 100-user load tests. Dedicated testers are running boundary checks and additional large connected models over the next few weeks before the GitHub repository opens publicly.
@@ -82,7 +81,7 @@
   <p>Kārearea replaces the proprietary OLAP server with three plain layers inside a single Docker container: <strong>YAML + SQL specifications in Git</strong>, <strong>SQLite</strong> for user writes and audit, and <strong>DuckDB</strong> for calculation.</p>
 
   <div class="callout note">
-    <p><b>A note on experience and scope.</b> These comparisons are architectural trade-offs, not a product ranking — TM1, Anaplan and Pigment are all excellent platforms with strengths that do not fit neatly into a table row, and different organisations need different things. The author has consulting experience delivering enterprise planning projects, holds certifications in enterprise planning solutions, and has compared a broader set of platforms including Jedox and Workday Adaptive Planning. The question here is not why Kārearea instead of any of them, but whether a different set of choices — plain files, DuckDB and AI-assisted builds — is now viable alongside them. Kārearea itself is early-stage work, shared in that spirit: to invite curiosity, constructive feedback and collaboration, not to suggest any established platform is obsolete.</p>
+    <p><b>A note on scope.</b> These comparisons are architectural trade-offs, not a product ranking — TM1, Anaplan and Pigment are all excellent platforms with strengths that do not fit neatly into a table row, and different organisations need different things. The question here is not why Kārearea instead of any of them, but whether a different set of choices — plain files, DuckDB and AI-assisted builds — is now viable alongside them. Kārearea itself is early-stage work, shared in that spirit: to invite curiosity, constructive feedback and collaboration, not to suggest any established platform is obsolete.</p>
   </div>
 
   <div class="tablewrap">
@@ -186,7 +185,7 @@
           <td>TurboIntegrator processes, file and ODBC imports; actuals blending designed per model</td>
           <td>CloudWorks and file/API integrations; actuals blending configured per model</td>
           <td>Native connectors, file and warehouse imports; actuals blending configured per model</td>
-          <td><strong>CSV/Parquet imports with validation</strong>; trial balance routing and actuals blended into forecasts up to <code>actuals_to</code>, checked by assertions</td>
+          <td><strong>Connectors can be built fairly easily</strong>; current tests cover CSV/Parquet imports with validation, trial balance routing and actuals blended into forecasts up to <code>actuals_to</code>, checked by assertions</td>
         </tr>
         <tr>
           <td><strong>Approvals &amp; workflow</strong></td>
@@ -221,7 +220,7 @@
           <td>IBM Cloud or on-premises; licensing terms vary by deployment</td>
           <td>Vendor-hosted cloud (multi-tenant SaaS)</td>
           <td>Vendor-hosted cloud (multi-tenant SaaS)</td>
-          <td><strong>Free for non-profits, charities and government</strong>; commercial licence for others; one self-hosted Docker container</td>
+          <td><strong>To be determined</strong> &mdash; still a research project</td>
         </tr>
       </tbody>
     </table>
@@ -581,7 +580,7 @@
     <h2>Notes on the build</h2>
     <p>Kārearea is named after the New Zealand falcon. Designed and reviewed by James Lovering (<a href="https://falconbi.github.io">falconbi</a>) and built with Claude and OpenCode as an advanced research project. The repository will be published once the current round of boundary and assurance testing is complete.</p>
     <div class="lic">
-      <span>Software: Free for non-profits, charities and government; commercial licence for others</span>
+      <span>Software: licence to be determined &mdash; still a research project</span>
       <span>Article: CC BY 4.0 &mdash; attribution required</span>
       <span>&copy; 2026 falconbi</span>
     </div>
