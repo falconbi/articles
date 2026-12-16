@@ -43,14 +43,14 @@
   <div class="wrap">
     <p class="eyebrow">Architecture &nbsp;&middot;&nbsp; Advanced Research Project</p>
     <h1 class="title">Kārearea: Do You Need a Cube Engine?<br>Testing Connected Planning on <span class="accent">DuckDB and MCP</span></h1>
-    <p class="standfirst">Kārearea is an advanced research project testing this technology in real-sized planning models, with advanced stress testing. The question is plain: with modern embedded analytical SQL and AI-authored model files, can connected three-way planning work without a proprietary in-memory cube engine? Here is how the architecture compares with TM1, Pigment and Anaplan, what a 120-department council build revealed, and where the boundaries sit.</p>
+    <p class="standfirst">Kārearea is an early-stage advanced research project testing this technology in real-sized planning models, with advanced stress testing. The question is plain: with modern embedded analytical SQL and AI-authored model files, can connected three-way planning work without a proprietary in-memory cube engine? Here is how the architecture compares with TM1, Pigment and Anaplan, what a 120-department council build revealed, and where the boundaries sit.</p>
     <div class="meta-row">
       <span><b>Engine</b> DuckDB + SQLite + Node.js</span>
       <span><b>Envelope</b> Mid-to-large organisations (up to ~500 users)</span>
       <span><b>Licence</b> MIT (free &amp; open)</span>
     </div>
     <div class="prototype">
-      <b>Status — December 2026:</b> Kārearea is an advanced research project testing this technology in real-sized planning models and running advanced stress tests. It is passing its automated verification suite across calculation tie-outs, multi-dimensional security, privacy rules, and 100-user load tests. Dedicated testers are running boundary checks and additional large connected models over the next few weeks before the GitHub repository opens publicly under the MIT licence.
+      <b>Status — December 2026:</b> Kārearea is still early — an advanced research project testing this technology in real-sized planning models and running advanced stress tests. It is passing its automated verification suite across calculation tie-outs, multi-dimensional security, privacy rules, and 100-user load tests. Dedicated testers are running boundary checks and additional large connected models over the next few weeks before the GitHub repository opens publicly under the MIT licence.
     </div>
   </div>
 </header>
@@ -82,7 +82,7 @@
   <p>Kārearea replaces the proprietary OLAP server with three plain layers inside a single Docker container: <strong>YAML + SQL specifications in Git</strong>, <strong>SQLite</strong> for user writes and audit, and <strong>DuckDB</strong> for calculation.</p>
 
   <div class="callout note">
-    <p><b>A note on experience and scope.</b> These comparisons are architectural trade-offs, not a product ranking — TM1, Anaplan and Pigment are all excellent platforms with strengths that do not fit neatly into a table row, and different organisations need different things. The author has consulting experience delivering enterprise planning projects, holds certifications in enterprise planning solutions, and has compared a broader set of platforms including Jedox and Workday Adaptive Planning. The question here is not why Kārearea instead of any of them, but whether a different set of choices — plain files, DuckDB and AI-assisted builds — is now viable alongside them.</p>
+    <p><b>A note on experience and scope.</b> These comparisons are architectural trade-offs, not a product ranking — TM1, Anaplan and Pigment are all excellent platforms with strengths that do not fit neatly into a table row, and different organisations need different things. The author has consulting experience delivering enterprise planning projects, holds certifications in enterprise planning solutions, and has compared a broader set of platforms including Jedox and Workday Adaptive Planning. The question here is not why Kārearea instead of any of them, but whether a different set of choices — plain files, DuckDB and AI-assisted builds — is now viable alongside them. Kārearea itself is early-stage work, shared in that spirit: to invite curiosity, constructive feedback and collaboration, not to suggest any established platform is obsolete.</p>
   </div>
 
   <div class="tablewrap">
