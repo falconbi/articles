@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Sheets add-on — Kārearea</title>
+<meta name="description" content="Pulling Kārearea views and bespoke pivots into Google Sheets, editing input cells and saving them safely back through the Kārearea API.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../falconbi.css">
+<link rel="stylesheet" href="article.css">
+</head>
+
+<body>
+
+<header class="topbar">
+  <a href="../index.html" class="brand">
+    <img src="../favicon.png" class="brand-eagle" alt="FalconBI">
+    <span class="brand-word">falcon<b>bi</b></span>
+  </a>
+  <div class="topbar-right">
+    <span class="topbar-kicker">Kārearea &nbsp;&middot;&nbsp; Google Sheets add-on</span>
+    <a href="../index.html">&larr; articles</a>
+  </div>
+</header>
+
+  <nav class="section-nav" aria-label="Kārearea section">
+    <div class="wrap">
+      <span class="sec-label">Kārearea</span>
+      <a href="index.html">Overview</a>
+      <a href="analysis.html">Analysis</a>
+      <a href="sheets.html" aria-current="page">Sheets</a>
+      <a href="excel.html">Excel</a>
+      <a href="security.html">Security</a>
+      <a href="install.html">Install</a>
+    </div>
+  </nav>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">Kārearea &nbsp;&middot;&nbsp; Google Sheets add-on</p>
+    <h1 class="title">Sheets as a live front end</h1>
+    <p class="standfirst">Pull a formatted Kārearea view into a worksheet, edit the input cells, and send changes back through the same security, audit and recalculation rules as the web app.</p>
+    <div class="meta-row">
+      <span><b>Part of</b> the Kārearea section</span>
+      <span><b>Status</b> Working add-on; pivot mode planned</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <div class="wrap">
+    <h2>On this page</h2>
+    <ol>
+      <li><a href="#s1">What the add-on does</a></li>
+      <li><a href="#s2">Pull a view</a></li>
+      <li><a href="#s3">Editing cells and saving</a></li>
+      <li><a href="#s4">How it is put together</a></li>
+      <li><a href="#s5">Security and limits</a></li>
+      <li><a href="#s6">Bespoke pivots in Sheets (planned)</a></li>
+      <li><a href="#s7">Install and connect</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+<section id="s1">
+  <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">What the add-on does</h2></div>
+<p>The Google Sheets add-on turns a worksheet into a reader and input surface for Kārearea. Users choose a model, version and view (or app tab), optionally narrow the context, and pull the result into the active tab. Input views arrive with their editable cells shaded, and edits can be saved back to the server without bypassing the normal validation and audit.</p>
+<p>Each sheet is a <strong>snapshot</strong> of server-calculated numbers, not a set of live formulas. Refresh pulls the latest values; Save sends only changed input cells and then repaints the sheet so server totals stay consistent.</p>
+</section>
+
+<section id="s2">
+  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">Pull a view</h2></div>
+<p>The sidebar connects to a Kārearea server with a spreadsheet token. It lists the models, versions, app tabs and views the role may read. The pull sends the chosen view, version, context and display options to the API, and the returned grid is written into the sheet with:</p>
+<ul>
+  <li>a title row with the view, version, context and pull time;</li>
+  <li>column headers and the model's number formats;</li>
+  <li>hierarchy indentation and expand/collapse options;</li>
+  <li>frozen header rows and label columns;</li>
+  <li>shaded editable cells for input views, and protected read-only areas.</li>
+</ul>
+<p>The active sheet remembers the linked view in a hidden <code>_karearea</code> worksheet so Refresh can repeat the same request.</p>
+</section>
+
+<section id="s3">
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Editing cells and saving</h2></div>
+<p>In an input view, editable month cells are highlighted. When the user clicks Save changes, Apps Script compares the sheet against the stored baseline and separates changed inputs from refused edits. Read-only changes and non-numeric entries are highlighted and reported without overwriting the user's typing.</p>
+<p>Changed cells are sent with their members, period, measure and value to <code>PUT /api/models/:model/views/:view/cells</code>. The API applies security, locks, validation and audit. On success the add-on pulls the view again so recalculated totals replace the snapshot.</p>
+</section>
+
+<section id="s4">
+  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">How it is put together</h2></div>
+<p>The add-on has two halves with a clear boundary:</p>
+<ul>
+  <li><strong><code>Sidebar.html</code></strong> runs in the user's browser and makes every HTTP call to Kārearea. That lets it work with both a local server such as <code>http://127.0.0.1:3001</code> and an HTTPS server.</li>
+  <li><strong><code>Code.gs</code></strong> runs on Google's servers, reads and writes the spreadsheet, stores connection preferences in <code>UserProperties</code>, and keeps the per-sheet state in <code>_karearea</code>.</li>
+</ul>
+<p>The renderer builds a pure plan of values, formats, colours, editable cells and read-only baselines before writing anything to the sheet. That makes the sheet writer easier to test and keeps the API contract separate from the painting code.</p>
+</section>
+
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Security and limits</h2></div>
+<p>The token is sent to the server with every request, and the server checks the role's slices and table permissions. Sheet protection is a warning-only guard rail for users, not the security system. Labels and aliases are written as plain text and passed through a formula-injection guard so text beginning with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> cannot run as a formula in the sheet.</p>
+<p>The add-on only sees the calculated result the API returns. It never asks for raw detail rows and never filters them in the sheet.</p>
+</section>
+
+<section id="s6">
+  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">Bespoke pivots in Sheets (planned)</h2></div>
+<p>The Analysis pivot will also be pullable into a sheet: the sidebar will let a user choose a table, version, rows, columns, measures, filters and totals (or open a saved pivot layout), then send a read-only pivot request to the API. The result will be painted as formatted values, with the pivot recipe stored in <code>_karearea</code> so Refresh repeats the same analysis. Suppressed small groups will be shown clearly as hidden, never as zero.</p>
+</section>
+
+<section id="s7">
+  <div class="sec-head"><span class="sec-num">07</span><h2 class="sec-title">Install and connect</h2></div>
+<p>Create a spreadsheet token in Kārearea under Settings &rarr; Spreadsheet link, open the Kārearea add-on sidebar in Google Sheets, paste the token, and connect. See <a href="install.html">Install &amp; run</a> for the server side and the add-on setup.</p>
+</section>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Notes on the build</h2>
+    <p>Kārearea is named after the New Zealand falcon. Designed and reviewed by James Lovering (<a href="https://falconbi.github.io">falconbi</a>) and built with Claude and OpenCode as an architectural research project.</p>
+    <div class="lic">
+      <span>Software: Kārearea licence</span>
+      <span>Article: CC BY 4.0 &mdash; attribution required</span>
+      <span>&copy; 2026 falconbi</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

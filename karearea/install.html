@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install and run — Kārearea</title>
+<meta name="description" content="Install Kārearea with Docker, create the first administrator, add users to security.yaml and connect the Google Sheets add-on.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../falconbi.css">
+<link rel="stylesheet" href="article.css">
+</head>
+
+<body>
+
+<header class="topbar">
+  <a href="../index.html" class="brand">
+    <img src="../favicon.png" class="brand-eagle" alt="FalconBI">
+    <span class="brand-word">falcon<b>bi</b></span>
+  </a>
+  <div class="topbar-right">
+    <span class="topbar-kicker">Kārearea &nbsp;&middot;&nbsp; Install and run</span>
+    <a href="../index.html">&larr; articles</a>
+  </div>
+</header>
+
+  <nav class="section-nav" aria-label="Kārearea section">
+    <div class="wrap">
+      <span class="sec-label">Kārearea</span>
+      <a href="index.html">Overview</a>
+      <a href="analysis.html">Analysis</a>
+      <a href="sheets.html">Sheets</a>
+      <a href="excel.html">Excel</a>
+      <a href="security.html">Security</a>
+      <a href="install.html" aria-current="page">Install</a>
+    </div>
+  </nav>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">Kārearea &nbsp;&middot;&nbsp; Install and run</p>
+    <h1 class="title">From Docker to a working model</h1>
+    <p class="standfirst">Kārearea ships as one Docker container. Start it, create the first administrator, add users to the model's security file and open the forecast in a browser.</p>
+    <div class="meta-row">
+      <span><b>Part of</b> the Kārearea section</span>
+      <span><b>Status</b> Working guide</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <div class="wrap">
+    <h2>On this page</h2>
+    <ol>
+      <li><a href="#s1">What you need</a></li>
+      <li><a href="#s2">Quick start with Docker</a></li>
+      <li><a href="#s3">Create the first administrator</a></li>
+      <li><a href="#s4">Add users to security.yaml</a></li>
+      <li><a href="#s5">Data, backups and Microsoft 365 sign-in</a></li>
+      <li><a href="#s6">Connect the Google Sheets add-on</a></li>
+      <li><a href="#s7">Updating and troubleshooting</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+<section id="s1">
+  <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">What you need</h2></div>
+<ul>
+  <li>A computer or small server that stays on while people use Kārearea.</li>
+  <li>About 2 GB of free disk space for the image and data.</li>
+  <li>Docker installed and running, and a web browser.</li>
+</ul>
+<p>The sample is a fictional regional council with 500 positions, 450 people, 120 departments, 233 accounts and three years of budget and forecast.</p>
+</section>
+
+<section id="s2">
+  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">Quick start with Docker</h2></div>
+<p>From the Kārearea folder, build the image and start the container with a persistent data volume:</p>
+<pre><code>docker build -t karearea:latest .
+docker run -d --name karearea -p 3010:3000 -v karearea-data:/data -e KAREAREA_AUTH=builtin karearea:latest</code></pre>
+<p>Open <code>http://localhost:3010</code>. Port 3010 is used on the host because port 3000 is often taken on a desktop; the server listens on 3000 inside the container.</p>
+</section>
+
+<section id="s3">
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Create the first administrator</h2></div>
+<p>With built-in sign-in, an administrator creates each user from the command line. There is no self-registration. The command prints a temporary password once:</p>
+<pre><code>docker exec karearea node dist/cli/users.js add admin@example.org --data /data/state</code></pre>
+<p>Open Kārearea, sign in with that email and temporary password, and choose a new password when asked.</p>
+</section>
+
+<section id="s4">
+  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">Add users to security.yaml</h2></div>
+<p>Signing in is not enough to see a model: the person's email must also be listed in the model's <code>security.yaml</code> with a role and any slices. Kārearea reads roles and slices from that file on every request. Scheduled runs, imports and model changes follow the roles and approvals defined there.</p>
+</section>
+
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Data, backups and Microsoft 365 sign-in</h2></div>
+<p>Everything Kārearea keeps lives in the data folder: the model specs and their git history, the SQLite and DuckDB state, imports and change-set worktrees. Backing up is copying that one folder. Built-in email/password sign-in is controlled by <code>KAREAREA_AUTH=builtin</code>; for Microsoft 365 sign-in, configure the OIDC settings described in the full installation guide.</p>
+</section>
+
+<section id="s6">
+  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">Connect the Google Sheets add-on</h2></div>
+<p>In Kārearea, open Settings &rarr; Spreadsheet link and create a token for the person who will use the sheet. In Google Sheets, open the Kārearea add-on sidebar, paste the server URL and token, and connect. The sidebar can then pull a view into a worksheet, and Refresh will repeat the linked request. See <a href="sheets.html">Google Sheets add-on</a> for what the sheet can do.</p>
+</section>
+
+<section id="s7">
+  <div class="sec-head"><span class="sec-num">07</span><h2 class="sec-title">Updating and troubleshooting</h2></div>
+<p>Keep the data volume when replacing the image so models and state survive the update. Check the container logs with <code>docker logs karearea</code> if the page does not load, and confirm the container is running with <code>docker ps</code>. Error messages name what went wrong and what to try.</p>
+</section>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Notes on the build</h2>
+    <p>Kārearea is named after the New Zealand falcon. Designed and reviewed by James Lovering (<a href="https://falconbi.github.io">falconbi</a>) and built with Claude and OpenCode as an architectural research project.</p>
+    <div class="lic">
+      <span>Software: Kārearea licence</span>
+      <span>Article: CC BY 4.0 &mdash; attribution required</span>
+      <span>&copy; 2026 falconbi</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analysis and pivots — Kārearea</title>
+<meta name="description" content="Kārearea Analysis: an Excel-like pivot over one model table and version, with hierarchy expand/collapse, filters, totals, compare, trace and drill.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../falconbi.css">
+<link rel="stylesheet" href="article.css">
+</head>
+
+<body>
+
+<header class="topbar">
+  <a href="../index.html" class="brand">
+    <img src="../favicon.png" class="brand-eagle" alt="FalconBI">
+    <span class="brand-word">falcon<b>bi</b></span>
+  </a>
+  <div class="topbar-right">
+    <span class="topbar-kicker">Kārearea &nbsp;&middot;&nbsp; Analysis and pivots</span>
+    <a href="../index.html">&larr; articles</a>
+  </div>
+</header>
+
+  <nav class="section-nav" aria-label="Kārearea section">
+    <div class="wrap">
+      <span class="sec-label">Kārearea</span>
+      <a href="index.html">Overview</a>
+      <a href="analysis.html" aria-current="page">Analysis</a>
+      <a href="sheets.html">Sheets</a>
+      <a href="excel.html">Excel</a>
+      <a href="security.html">Security</a>
+      <a href="install.html">Install</a>
+    </div>
+  </nav>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">Kārearea &nbsp;&middot;&nbsp; Analysis and pivots</p>
+    <h1 class="title">Slice and dice without a cube client</h1>
+    <p class="standfirst">The Analysis tab gives planners an Excel-style pivot over a model table and version, calculated by the Kārearea server and protected by the same security rules as every other screen.</p>
+    <div class="meta-row">
+      <span><b>Part of</b> the Kārearea section</span>
+      <span><b>Status</b> Working; enhancements planned</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <div class="wrap">
+    <h2>On this page</h2>
+    <ol>
+      <li><a href="#s1">What Analysis is</a></li>
+      <li><a href="#s2">Fields, axes and totals</a></li>
+      <li><a href="#s3">Filters, subsets and hierarchy</a></li>
+      <li><a href="#s4">Compare, trace and drill</a></li>
+      <li><a href="#s5">Planned enhancements</a></li>
+      <li><a href="#s6">Security and privacy</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+<section id="s1">
+  <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">What Analysis is</h2></div>
+<p>Analysis is a read-only pivot builder. A user picks a table and a version, adds dimensions to rows and columns, adds numeric measures to values, and narrows the result with filters. The server calculates the grid; the browser draws it. It changes no model files and takes no input.</p>
+</section>
+
+<section id="s2">
+  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">Fields, axes and totals</h2></div>
+<p>Up to three dimensions can nest on rows and up to three on columns, alongside up to twelve measures. A parented dimension opens into its hierarchy with expand/collapse controls, indentation and bold subtotals. Choosing a totals mode adds the row total column, column total row, both or none, all computed by the server after filters.</p>
+</section>
+
+<section id="s3">
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Filters, subsets and hierarchy</h2></div>
+<p>Filters can narrow a dimension to members or a named subset. Period is a hierarchy in its own right: fiscal or plan year, then quarter, then month. Personal and model subsets appear in the same picker, with the person's own subsets stored as user content.</p>
+</section>
+
+<section id="s4">
+  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">Compare, trace and drill</h2></div>
+<p>Compare keeps the same pivot and adds Base, Compare, Variance and Var % measures against another version. Trace explains where a figure came from, and drill opens the underlying rows. Both respect the user's slice, and on a protected table drill is refused unless the role is allowed row-level access.</p>
+</section>
+
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Planned enhancements</h2></div>
+<p>The next slice-and-dice features are planned in this order:</p>
+<ul>
+  <li><strong>Attribute filters</strong> — filter by a dimension attribute such as a cost centre's manager, not only by member IDs.</li>
+  <li><strong>Aliases</strong> — display-only field and member names stored with a saved layout and returned as labels.</li>
+  <li><strong>Saved pivot layouts</strong> — reusable personal or shared recipes for fields, filters, aliases, totals and hierarchies.</li>
+  <li><strong>Alternative hierarchies</strong> — named parent trees over the same members, such as cost centres by division or by region.</li>
+  <li><strong>Pivot pulls into Google Sheets</strong> — once the response contract is stable, the sidebar can pull a bespoke or saved pivot into a read-only sheet grid.</li>
+</ul>
+</section>
+
+<section id="s6">
+  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">Security and privacy</h2></div>
+<p>Every pivot request is checked against the role's slices and the model's context, and totals never add back filtered or hidden rows. On a <code>group_size</code> table, small groups are suppressed and complement checks make subtraction attacks fail. The pivot returns only the calculated cells the role is allowed to see.</p>
+</section>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Notes on the build</h2>
+    <p>Kārearea is named after the New Zealand falcon. Designed and reviewed by James Lovering (<a href="https://falconbi.github.io">falconbi</a>) and built with Claude and OpenCode as an architectural research project.</p>
+    <div class="lic">
+      <span>Software: Kārearea licence</span>
+      <span>Article: CC BY 4.0 &mdash; attribution required</span>
+      <span>&copy; 2026 falconbi</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

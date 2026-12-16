@@ -65,6 +65,7 @@
     <span class="brand-word">falcon<b>bi</b></span>
   </a>
   <nav class="topbar-links" aria-label="Site sections">
+    <a href="#karearea">Kārearea</a>
     <a href="#aimcp">AI &amp; MCP</a>
     <a href="#security">Security</a>
     <a href="#deploy">Deploy</a>
@@ -92,6 +93,54 @@
 </div>
 
 <div class="content-shell">
+
+  <section class="topic-area" id="karearea" style="--area-color:var(--teal)">
+    <div class="area-layout">
+      <div class="area-meta">
+        <div class="area-label">Product</div>
+        <h2 class="area-title">Kārearea</h2>
+        <p class="area-desc">A planning engine for councils and non-profits: models in YAML, calculation in DuckDB, review and approval, and spreadsheet clients.</p>
+      </div>
+      <ul class="article-list">
+        <li class="article-item">
+          <div class="article-tags"><span class="tag method">Architecture</span><span class="tag method">SQL &amp; MCP</span></div>
+          <div class="article-body">
+            <h3><a href="karearea/" title="Notes from building Kārearea as a research exercise: testing connected three-way planning on DuckDB, SQLite, Git-backed YAML and an MCP across a 120-department council model, how it differs from TM1, Pigment and Anaplan, and where the boundaries sit.">Kārearea: Do You Need a Cube Engine? Testing Connected Planning on DuckDB and MCP</a></h3>
+          </div>
+        </li>
+        <li class="article-item">
+          <div class="article-tags"><span class="tag method">Analysis</span></div>
+          <div class="article-body">
+            <h3><a href="karearea/analysis.html" title="The Analysis tab: an Excel-like pivot over a model table and version, with hierarchy expand/collapse, filters, totals, compare, trace, drill and planned slice-and-dice features.">Analysis and pivots</a></h3>
+          </div>
+        </li>
+        <li class="article-item">
+          <div class="article-tags"><span class="tag method">Sheets</span></div>
+          <div class="article-body">
+            <h3><a href="karearea/sheets.html" title="Pulling Kārearea views and bespoke pivots into Google Sheets, editing input cells and saving them safely back through the Kārearea API.">Google Sheets add-on</a></h3>
+          </div>
+        </li>
+        <li class="article-item">
+          <div class="article-tags"><span class="tag method">Excel</span></div>
+          <div class="article-body">
+            <h3><a href="karearea/excel.html" title="Planning notes for the Kārearea Excel add-in: Office.js, Microsoft 365 sign-in and the same API contract as the web app and Sheets add-on.">Excel add-in</a></h3>
+          </div>
+        </li>
+        <li class="article-item">
+          <div class="article-tags"><span class="tag method">Security</span></div>
+          <div class="article-body">
+            <h3><a href="karearea/security.html" title="How Kārearea enforces roles, slices, sensitive tables, small-group protection, spreadsheet tokens and audit on the server.">Security in detail</a></h3>
+          </div>
+        </li>
+        <li class="article-item">
+          <div class="article-tags"><span class="tag method">Install</span></div>
+          <div class="article-body">
+            <h3><a href="karearea/install.html" title="Install Kārearea with Docker, create the first administrator, add users to security.yaml and connect the Google Sheets add-on.">Install and run</a></h3>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
 
   <section class="topic-area" id="aimcp" style="--area-color:var(--sienna)">
     <div class="area-layout">
@@ -293,12 +342,6 @@
         <p class="area-desc">How planning models are shaped, what each shape does well, and what it takes to keep them good as they grow.</p>
       </div>
       <ul class="article-list">
-        <li class="article-item">
-          <div class="article-tags"><span class="tag method">Architecture</span><span class="tag method">SQL &amp; MCP</span></div>
-          <div class="article-body">
-            <h3><a href="karearea/" title="Notes from building Kārearea as a research exercise: testing connected three-way planning on DuckDB, SQLite, Git-backed YAML and an MCP across a 120-department council model, how it differs from TM1, Pigment and Anaplan, and where the boundaries sit.">Kārearea: Do You Need a Cube Engine? Testing Connected Planning on DuckDB and MCP</a></h3>
-          </div>
-        </li>
         <li class="article-item">
           <div class="article-tags"><span class="tag tm1">TM1</span><span class="tag method">Architecture</span></div>
           <div class="article-body">

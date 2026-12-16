@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excel add-in — Kārearea</title>
+<meta name="description" content="Planning notes for the Kārearea Excel add-in: Office.js, Microsoft 365 sign-in and the same API contract as the web app and Sheets add-on.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../falconbi.css">
+<link rel="stylesheet" href="article.css">
+</head>
+
+<body>
+
+<header class="topbar">
+  <a href="../index.html" class="brand">
+    <img src="../favicon.png" class="brand-eagle" alt="FalconBI">
+    <span class="brand-word">falcon<b>bi</b></span>
+  </a>
+  <div class="topbar-right">
+    <span class="topbar-kicker">Kārearea &nbsp;&middot;&nbsp; Excel add-in</span>
+    <a href="../index.html">&larr; articles</a>
+  </div>
+</header>
+
+  <nav class="section-nav" aria-label="Kārearea section">
+    <div class="wrap">
+      <span class="sec-label">Kārearea</span>
+      <a href="index.html">Overview</a>
+      <a href="analysis.html">Analysis</a>
+      <a href="sheets.html">Sheets</a>
+      <a href="excel.html" aria-current="page">Excel</a>
+      <a href="security.html">Security</a>
+      <a href="install.html">Install</a>
+    </div>
+  </nav>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">Kārearea &nbsp;&middot;&nbsp; Excel add-in</p>
+    <h1 class="title">Excel as a working front end</h1>
+    <p class="standfirst">The Excel add-in is planned on the same contract as the web app and the Google Sheets add-on: pull calculated views, edit input cells and save through the Kārearea API.</p>
+    <div class="meta-row">
+      <span><b>Part of</b> the Kārearea section</span>
+      <span><b>Status</b> Planned</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <div class="wrap">
+    <h2>On this page</h2>
+    <ol>
+      <li><a href="#s1">Status</a></li>
+      <li><a href="#s2">How it will connect</a></li>
+      <li><a href="#s3">Pulling views</a></li>
+      <li><a href="#s4">Editing and saving</a></li>
+      <li><a href="#s5">Security and limits</a></li>
+      <li><a href="#s6">Roadmap</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+<section id="s1">
+  <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">Status</h2></div>
+<p>The Excel add-in is planned, not built yet. The API and view contract are designed to support it alongside the web app and the Google Sheets add-on, so the same model, version, context, input and security rules apply from either spreadsheet.</p>
+</section>
+
+<section id="s2">
+  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">How it will connect</h2></div>
+<p>The planned route is an <strong>Office.js</strong> add-in paired with <strong>Microsoft 365 Entra ID</strong> sign-in. Like the Sheets add-on, the workbook side would read and write cells, while Kārearea remains the calculation engine and the only place where permissions are decided.</p>
+</section>
+
+<section id="s3">
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Pulling views</h2></div>
+<p>A user will choose a model, version and view, narrow the context if needed, and pull the grid into a worksheet. Views would arrive formatted with hierarchy indentation, number formats, header rows, frozen labels and shaded input cells.</p>
+</section>
+
+<section id="s4">
+  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">Editing and saving</h2></div>
+<p>Input views will support editing the editable cells and a save step that sends only changed cells. The server will apply the same validation, slices, version locks, audit trail and recalculation as every other client, and the workbook will refresh its values from the recalculated view.</p>
+</section>
+
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Security and limits</h2></div>
+<p>Sign-in identifies the user; Kārearea still checks that user's role and slices on every request. The add-in will never hold raw model rows or decide access locally. As with Sheets, a pulled grid is a snapshot of server-calculated values, not live workbook formulas.</p>
+</section>
+
+<section id="s6">
+  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">Roadmap</h2></div>
+<p>Detailed build notes will be added here when the Excel add-in work starts. The Google Sheets add-on is the first spreadsheet client and the reference for the interaction pattern.</p>
+</section>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Notes on the build</h2>
+    <p>Kārearea is named after the New Zealand falcon. Designed and reviewed by James Lovering (<a href="https://falconbi.github.io">falconbi</a>) and built with Claude and OpenCode as an architectural research project.</p>
+    <div class="lic">
+      <span>Software: Kārearea licence</span>
+      <span>Article: CC BY 4.0 &mdash; attribution required</span>
+      <span>&copy; 2026 falconbi</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

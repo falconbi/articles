@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security in detail — Kārearea</title>
+<meta name="description" content="How Kārearea enforces roles, slices, sensitive tables, small-group protection, spreadsheet tokens and audit on the server.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../falconbi.css">
+<link rel="stylesheet" href="article.css">
+</head>
+
+<body>
+
+<header class="topbar">
+  <a href="../index.html" class="brand">
+    <img src="../favicon.png" class="brand-eagle" alt="FalconBI">
+    <span class="brand-word">falcon<b>bi</b></span>
+  </a>
+  <div class="topbar-right">
+    <span class="topbar-kicker">Kārearea &nbsp;&middot;&nbsp; Security in detail</span>
+    <a href="../index.html">&larr; articles</a>
+  </div>
+</header>
+
+  <nav class="section-nav" aria-label="Kārearea section">
+    <div class="wrap">
+      <span class="sec-label">Kārearea</span>
+      <a href="index.html">Overview</a>
+      <a href="analysis.html">Analysis</a>
+      <a href="sheets.html">Sheets</a>
+      <a href="excel.html">Excel</a>
+      <a href="security.html" aria-current="page">Security</a>
+      <a href="install.html">Install</a>
+    </div>
+  </nav>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">Kārearea &nbsp;&middot;&nbsp; Security in detail</p>
+    <h1 class="title">Security that lives on the server</h1>
+    <p class="standfirst">Kārearea does not rely on cell-level security rules or on pages hiding what they should not show. Every read and write is checked in the API against the model's security definition.</p>
+    <div class="meta-row">
+      <span><b>Part of</b> the Kārearea section</span>
+      <span><b>Status</b> Working and tested</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <div class="wrap">
+    <h2>On this page</h2>
+    <ol>
+      <li><a href="#s1">One security model, checked every request</a></li>
+      <li><a href="#s2">Roles and slices</a></li>
+      <li><a href="#s3">Context is not security</a></li>
+      <li><a href="#s4">Sensitive tables and small-group protection</a></li>
+      <li><a href="#s5">Spreadsheets, tokens and the browser boundary</a></li>
+      <li><a href="#s6">Audit, approvals and version locks</a></li>
+      <li><a href="#s7">When Analysis gains new slice-and-dice features</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+<section id="s1">
+  <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">One security model, checked every request</h2></div>
+<p>Security is declared in each model's <code>security.yaml</code>. The server reads roles and slices on every request; the web app, API clients and spreadsheet add-ons all go through the same checks. A page or add-on may hide a button, but hiding is never the control.</p>
+</section>
+
+<section id="s2">
+  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">Roles and slices</h2></div>
+<p>A role decides what a user may read and write. A slice narrows a role to particular members of one or more dimensions, combined with <strong>AND</strong> across dimensions. Naming a parent member includes the members below it in the hierarchy. Where a detail table does not carry a slice dimension directly, the model can declare an <code>access</code> path through a table that does, and the server applies a checked lookup so the slice still holds.</p>
+</section>
+
+<section id="s3">
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Context is not security</h2></div>
+<p>The context bar narrows pickers and views to a company, cost centre or other declared context dimension, but it never replaces the role slice. A chosen context can only reduce what is shown; the user's slice still applies underneath and still wins.</p>
+</section>
+
+<section id="s4">
+  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">Sensitive tables and small-group protection</h2></div>
+<p>Some tables are too sensitive to read row by row for a role. Listing a table in <code>sensitive_tables</code> makes it unreadable to roles not named on it. When the same table is also listed under <code>group_size</code>, an allowed Analysis role may see it only as protected groups: any figure built from fewer than the minimum number of people is hidden, and sibling branches are checked so a hidden group cannot be deduced from a total or by subtracting similar queries. Drill and export follow the same rules.</p>
+</section>
+
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Spreadsheets, tokens and the browser boundary</h2></div>
+<p>Kārearea issues scoped, hashed personal tokens for the Google Sheets add-on. The token is stored in the user's Google <code>UserProperties</code> or pasted into the sidebar, sent as a bearer token on each API call, and checked by the server exactly like a web session. HTTP calls run in the sidebar browser context so local and remote servers both work; Apps Script only reads and writes spreadsheet cells and stores per-sheet view state.</p>
+</section>
+
+<section id="s6">
+  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">Audit, approvals and version locks</h2></div>
+<p>Input changes, imports, model edits and reviews are recorded with who, what and when; the audit log is append-only. Approved or locked versions refuse writes structurally, and approvals cannot be self-approved while another approver exists. These rules apply across the web app and every client.</p>
+</section>
+
+<section id="s7">
+  <div class="sec-head"><span class="sec-num">07</span><h2 class="sec-title">When Analysis gains new slice-and-dice features</h2></div>
+<p>Attribute filters, aliases, alternative hierarchies and saved pivot layouts are display and analysis features, not new security systems. Slices stay defined on the dimension and expand through the canonical hierarchy; choosing a different analysis hierarchy changes grouping and subtotals only, never the allowed members. Small-group complement checks follow the hierarchy actually displayed, so switching hierarchies cannot reveal a hidden group.</p>
+</section>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Notes on the build</h2>
+    <p>Kārearea is named after the New Zealand falcon. Designed and reviewed by James Lovering (<a href="https://falconbi.github.io">falconbi</a>) and built with Claude and OpenCode as an architectural research project.</p>
+    <div class="lic">
+      <span>Software: Kārearea licence</span>
+      <span>Article: CC BY 4.0 &mdash; attribution required</span>
+      <span>&copy; 2026 falconbi</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
