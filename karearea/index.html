@@ -140,6 +140,13 @@
           <td><strong>No build screens.</strong> AI edits YAML via MCP; assertions verify; human approves</td>
         </tr>
         <tr>
+          <td><strong>Spreadsheet clients</strong></td>
+          <td>Native Excel add-in (Planning Analytics for Excel); Google Sheets through third-party add-ons such as TeamOne</td>
+          <td>Native add-ins for Excel and Google Sheets</td>
+          <td>Native connectors for Google Sheets and Excel</td>
+          <td><strong>Google Sheets add-on</strong> (working); Excel add-in planned on the same API contract</td>
+        </tr>
+        <tr>
           <td><strong>Transparency, ownership &amp; control</strong></td>
           <td>Rules, processes and dimensions are inspectable in the model; TM1 Git or file export adds versioned files</td>
           <td>Logic is visible and maintained primarily inside the vendor platform</td>
@@ -470,7 +477,7 @@
   <p>As well as the calculation engine itself, everyday usability also depends on the last mile and on keeping Day-2 maintenance light.</p>
 
   <h3>Spreadsheets as a live front end</h3>
-  <p>Planners will always reach for spreadsheets. Every grid supports direct clipboard paste and zero-wizard CSV templates, and a working <strong>Google Sheets add-on</strong> connects worksheets directly to Kārearea using scoped, hashed personal tokens (with browser-side requests so it works against both cloud HTTPS URLs and a local container). Users pull formatted views with hierarchy indentation and <code>(A)</code>/<code>(F)</code> shading, add their own side formulas or linked Google Slides charts, and save input edits straight back through the normal security, slice, audit and recalculation pipeline. An <strong>Office.js Excel add-in</strong> (paired with Microsoft 365 Entra ID sign-in) and direct Analysis Pivot pulls into Sheets follow on the same contract.</p>
+  <p>Planners will always reach for spreadsheets, and established planning platforms provide their own spreadsheet connections too. Kārearea follows the same everyday pattern: every grid supports direct clipboard paste and zero-wizard CSV templates, and a working <strong>Google Sheets add-on</strong> connects worksheets directly to Kārearea using scoped, hashed personal tokens (with browser-side requests so it works against both cloud HTTPS URLs and a local container). Users pull formatted views with hierarchy indentation and <code>(A)</code>/<code>(F)</code> shading, add their own side formulas or linked Google Slides charts, and save input edits straight back through the normal security, slice, audit and recalculation pipeline. An <strong>Office.js Excel add-in</strong> (paired with Microsoft 365 Entra ID sign-in) and direct Analysis Pivot pulls into Sheets follow on the same contract.</p>
 
   <h3>Governed HTML dashboards and board packs via MCP (<em>Lenses</em>)</h3>
   <p>When executives or committees want a bespoke visual board paper or branded dashboard, exporting out of a planning tool can make it harder to preserve live governance. Through Kārearea's MCP server, a user can ask an AI to build a custom HTML report — a <strong>Lens</strong> (<code>lenses/*.yaml</code> + <code>lenses/*.html</code>) — while keeping the existing security model intact:</p>
