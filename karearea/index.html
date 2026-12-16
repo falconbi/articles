@@ -334,6 +334,8 @@
   </div>
 
   <p>In that 100-user test, each simulated planner saved roughly every 7 seconds — far heavier than real humans who read a screen and save once a minute — while server memory stayed near <strong>1.2 GB</strong> with <strong>zero errors and zero lost updates</strong>. Notice that save throughput climbed from 2.5 to 6.8 saves per second as concurrency rose, because nearby edits share one recalculation.</p>
+
+  <p>For larger or busier installations, moving the SQLite transactional store to <strong>PostgreSQL</strong> is a natural next step. SQLite keeps a single-container install simple and has performed well in these tests; PostgreSQL would add stronger concurrent write capacity, centralised high-availability and backup/replication options, and a clearer path to multi-node deployment. That is a roadmap option rather than a current feature — the 100-user results above are with SQLite.</p>
 </section>
 
 <section id="s5">
