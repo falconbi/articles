@@ -47,10 +47,10 @@
     <div class="meta-row">
       <span><b>Engine</b> DuckDB + SQLite + Node.js</span>
       <span><b>Envelope</b> Mid-to-large organisations (up to ~500 users)</span>
-      <span><b>Licence</b> MIT (free &amp; open)</span>
+      <span><b>Licence</b> Free for non-profits, charities &amp; government; commercial licence for others</span>
     </div>
     <div class="prototype">
-      <b>Status — December 2026:</b> Kārearea is still early — an advanced research project testing this technology in real-sized planning models and running advanced stress tests. It is passing its automated verification suite across calculation tie-outs, multi-dimensional security, privacy rules, and 100-user load tests. Dedicated testers are running boundary checks and additional large connected models over the next few weeks before the GitHub repository opens publicly under the MIT licence.
+      <b>Status — December 2026:</b> Kārearea is still early — an advanced research project testing this technology in real-sized planning models and running advanced stress tests. It is passing its automated verification suite across calculation tie-outs, multi-dimensional security, privacy rules, and 100-user load tests. Dedicated testers are running boundary checks and additional large connected models over the next few weeks before the GitHub repository opens publicly.
     </div>
   </div>
 </header>
@@ -182,6 +182,34 @@
           <td><strong>Declarative assertions</strong> run on every calculation and tie-out; failures surface clearly</td>
         </tr>
         <tr>
+          <td><strong>Data imports &amp; actuals blending</strong></td>
+          <td>TurboIntegrator processes, file and ODBC imports; actuals blending designed per model</td>
+          <td>CloudWorks and file/API integrations; actuals blending configured per model</td>
+          <td>Native connectors, file and warehouse imports; actuals blending configured per model</td>
+          <td><strong>CSV/Parquet imports with validation</strong>; trial balance routing and actuals blended into forecasts up to <code>actuals_to</code>, checked by assertions</td>
+        </tr>
+        <tr>
+          <td><strong>Approvals &amp; workflow</strong></td>
+          <td>Workflow and approval can be built in Planning Analytics Workspace and TurboIntegrator; extent varies by deployment</td>
+          <td>Native workflow, approvals and audit features</td>
+          <td>Native workflow, review and approval features</td>
+          <td><strong>Changes forms</strong> with private drafts, impact preview and two-person approval; slice-period locks with audited reasons</td>
+        </tr>
+        <tr>
+          <td><strong>Localisation &amp; translations</strong></td>
+          <td>Interface and model localisation options depend on deployment and model design</td>
+          <td>Interface and model localisation capabilities vary by model design</td>
+          <td>Interface and model localisation capabilities vary by workspace and model design</td>
+          <td><strong>Localised labels and descriptions</strong> in model YAML; interface language coverage is still evolving</td>
+        </tr>
+        <tr>
+          <td><strong>Scale &amp; performance evidence</strong></td>
+          <td>Mature enterprise deployments with large in-memory models; sizing varies by model</td>
+          <td>Proven large-scale cloud deployments; workspace limits apply</td>
+          <td>Cloud platform serving enterprise models; sizing varies by plan</td>
+          <td><strong>Tested at 500 positions, 120 departments, 233 accounts and 36 months</strong>, with a 100-user stress test; larger scale remains untested</td>
+        </tr>
+        <tr>
           <td><strong>Versioning &amp; Git deployment</strong></td>
           <td>TM1 Git and change-management options exist, but Git-based model deployment is limited without custom tooling such as TM1_IDE, and varies by version and deployment</td>
           <td>Platform ALM and version-history tooling; no native Git model deployment</td>
@@ -193,7 +221,7 @@
           <td>IBM Cloud or on-premises; licensing terms vary by deployment</td>
           <td>Vendor-hosted cloud (multi-tenant SaaS)</td>
           <td>Vendor-hosted cloud (multi-tenant SaaS)</td>
-          <td><strong>MIT Licence</strong>; one self-hosted Docker container</td>
+          <td><strong>Free for non-profits, charities and government</strong>; commercial licence for others; one self-hosted Docker container</td>
         </tr>
       </tbody>
     </table>
@@ -551,9 +579,9 @@
 <footer>
   <div class="wrap">
     <h2>Notes on the build</h2>
-    <p>Kārearea is named after the New Zealand falcon. Designed and reviewed by James Lovering (<a href="https://falconbi.github.io">falconbi</a>) and built with Claude and OpenCode as an advanced research project. The repository will be published under the MIT licence once the current round of boundary and assurance testing is complete.</p>
+    <p>Kārearea is named after the New Zealand falcon. Designed and reviewed by James Lovering (<a href="https://falconbi.github.io">falconbi</a>) and built with Claude and OpenCode as an advanced research project. The repository will be published once the current round of boundary and assurance testing is complete.</p>
     <div class="lic">
-      <span>Software: MIT Licence (upcoming public release)</span>
+      <span>Software: Free for non-profits, charities and government; commercial licence for others</span>
       <span>Article: CC BY 4.0 &mdash; attribution required</span>
       <span>&copy; 2026 falconbi</span>
     </div>
