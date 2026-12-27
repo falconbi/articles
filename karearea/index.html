@@ -31,6 +31,7 @@
     <div class="wrap">
       <span class="sec-label">Kārearea</span>
       <a href="index.html" aria-current="page">Overview</a>
+      <a href="building-with-ai.html">Building with AI</a>
       <a href="analysis.html">Analysis</a>
       <a href="sheets.html">Sheets</a>
       <a href="excel.html">Excel</a>
@@ -532,6 +533,7 @@
   <p>Planners will always reach for spreadsheets, and established planning platforms provide their own spreadsheet connections too. Kārearea follows the same everyday pattern: every grid supports direct clipboard paste and zero-wizard CSV templates, and a working <strong>Google Sheets add-on</strong> connects worksheets directly to Kārearea using scoped, hashed personal tokens (with browser-side requests so it works against both cloud HTTPS URLs and a local container). Users pull formatted views with hierarchy indentation and <code>(A)</code>/<code>(F)</code> shading, add their own side formulas or linked Google Slides charts, and save input edits straight back through the normal security, slice, audit and recalculation pipeline. An <strong>Office.js Excel task pane</strong> runs on the same contract, pulling formatted views, data slices, tidy slices, native PivotTables and saved charts, with save-back, Trace and Refresh all tabs. Direct Analysis Pivot pulls into Sheets share the same contract.</p>
 
   <h3>Governed HTML dashboards and board packs via MCP (<em>Lenses</em>)</h3>
+  <p>For a practical guide to connecting an AI assistant, running a build in a change set and reviewing the result, see <a href="building-with-ai.html">Building with AI in Kārearea</a>.</p>
   <p>When executives or committees want a bespoke visual board paper or branded dashboard, exporting out of a planning tool can make it harder to preserve live governance. Established platforms also provide dashboard and reporting tools, some with custom HTML capabilities. Kārearea's specific experiment is to let an AI write the custom report while keeping the security model in the host: through Kārearea's MCP server, a user can ask an AI to build a custom HTML report — a <strong>Lens</strong> (<code>lenses/*.yaml</code> + <code>lenses/*.html</code>) — with the host enforcing access:</p>
   <ul>
     <li>Each Lens runs inside an isolated browser frame where login cookies and session tokens never enter the custom HTML.</li>
@@ -582,7 +584,7 @@
 <footer>
   <div class="wrap">
     <h2>Notes on the build</h2>
-    <p>Kārearea is named after the New Zealand falcon. Designed and reviewed by James Lovering (<a href="https://falconbi.github.io">falconbi</a>) and built with Claude and OpenCode as an advanced research project. The repository will be published once the current round of boundary and assurance testing is complete.</p>
+    <p>Kārearea is named after the New Zealand falcon. Designed and reviewed by James Lovering (<a href="https://falconbi.github.io/articles/">falconbi</a>) and built with Claude and OpenCode as an advanced research project. The repository will be published once the current round of boundary and assurance testing is complete.</p>
     <div class="lic">
       <span>Software: licence to be determined &mdash; still a research project</span>
       <span>Article: CC BY 4.0 &mdash; attribution required</span>

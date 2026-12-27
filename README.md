@@ -6,11 +6,14 @@ Published via GitHub Pages: **https://falconbi.github.io/articles/**
 
 ## Articles
 
+### Kārearea
+- **[Building with AI in Kārearea](https://falconbi.github.io/articles/karearea/building-with-ai.html)** — how an AI assistant builds or changes a model through MCP: a plain brief, isolated Git change set, automatic checks and human review before anything goes live.
+
 ### Cost Apportionment & Reciprocal Allocation
 - **[Reciprocal apportionment — when cost flows both ways](https://falconbi.github.io/articles/reciprocal-apportionment.html)** — deep dive into mutual service departments, the three allocation methods (direct / step-down / reciprocal), Leontief origins, worked example, and how modern planning systems handle the circular problem.
 - **[Cost apportionment, explained — executive briefing](https://falconbi.github.io/articles/cost-apportionment-executive.html)** — what each service really costs. Five-stage overview, assurance mechanisms, and why the numbers can be trusted — framed for decision-makers.
 - **[Cost Apportionment in Pigment — a five-stage engine](https://falconbi.github.io/articles/cost-apportionment.html)** — full technical reference: dimension model, transaction lists, five-stage chain (including reciprocal settlements), control layer, boards, and data flow in Pigment.
-- **[Activity Based Cost Apportionment in TM1](https://falconbi.github.io/tm1_apportionment/)** — full TM1 implementation: 10-cube data model, five-stage chain (TM1 rules + Python reciprocal iteration), VAL validation gate, and RC reconciliation checks.
+- **[Activity Based Cost Apportionment in TM1](https://falconbi.github.io/articles/tm1-apportionment/)** — full TM1 implementation: 10-cube data model, five-stage chain (TM1 rules + Python reciprocal iteration), VAL validation gate, and RC reconciliation checks.
 
 ### Architecture
 - **[One Big Server? Rethinking TM1 architecture](https://falconbi.github.io/articles/tm1-server-per-module/)** — a discussion, not a recommendation: one TM1 server per module, linked by simple contracts. Why TM1 has been one server, what v12 and AI change, how it could work, and the pros and cons. With diagrams.
@@ -21,10 +24,10 @@ Published via GitHub Pages: **https://falconbi.github.io/articles/**
 - **[Deploying Lenses: a separate path from Git](https://falconbi.github.io/articles/deploying-lenses/)** — why Lenses are a separate deploy path, how compare uses content fingerprints, what blocks a deploy, and how approval, checking and history work.
 
 ### Financial Consolidation
-- **[Financial Consolidation Hierarchy Design in TM1](https://falconbi.github.io/tm1_consolidation_design/)** — design notes covering consolidation dimension structure, ownership hierarchies, minority interest, intercompany eliminations, and the translation stage in Planning Analytics.
+- **[Financial Consolidation Hierarchy Design in TM1](https://falconbi.github.io/articles/consolidation-hierarchy-design/)** — design notes covering consolidation dimension structure, ownership hierarchies, minority interest, intercompany eliminations, and the translation stage in Planning Analytics.
 
 ### Cash Flow
-- **[Forecast Cash Flow & Balance Sheet — Design](https://falconbi.github.io/Cash-Flow-Direct-Method/)** — a posting-engine approach for integrated direct-method cash flow and balance sheet forecasting. Platform-agnostic design with TM1 implementation notes.
+- **[Forecast Cash Flow & Balance Sheet — Design](https://falconbi.github.io/articles/cash-flow-direct-method/)** — a posting-engine approach for integrated direct-method cash flow and balance sheet forecasting. Platform-agnostic design with TM1 implementation notes.
 - **[Does Pigment meet the design?](https://falconbi.github.io/articles/pigment-meets-CF-design.html)** — maps the posting-engine brief requirement-by-requirement against what a Pigment build delivers. Verdict, engine pipeline diagram, account routing architecture, 80/20 complexity profile, and where discovery effort dominates.
 
 ### Pigment Patterns & Hierarchy Design

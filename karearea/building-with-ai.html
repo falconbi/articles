@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building with AI in Kārearea</title>
+<meta name="description" content="How an AI assistant builds or changes a Kārearea model through MCP: a plain model brief, an isolated Git change set, automatic checks, and human review before anything goes live.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../falconbi.css">
+<link rel="stylesheet" href="article.css">
+</head>
+
+<body>
+
+<header class="topbar">
+  <a href="../index.html" class="brand">
+    <img src="../favicon.png" class="brand-eagle" alt="FalconBI">
+    <span class="brand-word">falcon<b>bi</b></span>
+  </a>
+  <div class="topbar-right">
+    <span class="topbar-kicker">Kārearea &nbsp;&middot;&nbsp; Building with AI</span>
+    <a href="../index.html">&larr; articles</a>
+  </div>
+</header>
+
+  <nav class="section-nav" aria-label="Kārearea section">
+    <div class="wrap">
+      <span class="sec-label">Kārearea</span>
+      <a href="index.html">Overview</a>
+      <a href="building-with-ai.html" aria-current="page">Building with AI</a>
+      <a href="analysis.html">Analysis</a>
+      <a href="sheets.html">Sheets</a>
+      <a href="excel.html">Excel</a>
+      <a href="security.html">Security</a>
+      <a href="install.html">Install</a>
+    </div>
+  </nav>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">Kārearea &nbsp;&middot;&nbsp; Building with AI</p>
+    <h1 class="title">Building with AI in <span class="accent">Kārearea</span></h1>
+    <p class="standfirst">Kārearea has no build screens. A model is built or changed by an AI assistant connected through MCP, working in a separate copy, proving the result with checks, and waiting for a person to approve it.</p>
+    <div class="meta-row">
+      <span><b>Part of</b> the Kārearea section</span>
+      <span><b>Status</b> Working guide</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <div class="wrap">
+    <h2>On this page</h2>
+    <ol>
+      <li><a href="#s1">What building with AI means</a></li>
+      <li><a href="#s2">How the AI connects</a></li>
+      <li><a href="#s3">What the AI can build</a></li>
+      <li><a href="#s4">The build loop</a></li>
+      <li><a href="#s5">Why the live model stays safe</a></li>
+      <li><a href="#s6">What the person reviews</a></li>
+      <li><a href="#s7">What you need to start</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+<section id="s1">
+  <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">What building with AI means</h2></div>
+  <p>Kārearea takes a deliberately different approach to building a planning model. There is no rules editor, cube designer or process editor in the browser. A model is a folder of plain YAML and SQL files in Git: dimensions, tables, calculation steps, assertions, versions, security, apps and reports. An AI assistant drafts those files; the engine runs them; people decide whether the result is right.</p>
+  <p>The AI is not a button inside Kārearea. It is an external assistant that can use <strong>MCP</strong> — the Model Context Protocol — such as Claude Code or OpenCode. The assistant chats with you in ordinary language, but its work on Kārearea happens through a controlled server: the Kārearea MCP server. That connection is what lets it read the model, write a proposed change, run the checks and ask for it to be reviewed, without ever editing the live model.</p>
+  <div class="callout note">
+    <p><b>The simple version.</b> You describe the plan. The AI writes a proposed model in a separate copy. Kārearea tests that copy. A person reviews it and chooses whether to make it live.</p>
+  </div>
+  <p>The same route works for a brand-new model, a new module in an existing model, a new report or a correction after go-live. A change is never a conversation only: it is a reviewable Git diff with a test result attached.</p>
+</section>
+
+<section id="s2">
+  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">How the AI connects</h2></div>
+  <p>The AI client launches Kārearea’s MCP server as a local helper process over standard input and output. Kārearea does not offer a public cloud AI endpoint; the helper runs on the machine where the model files and data live, using the same installation and security rules as the web app.</p>
+  <p>A connection is a small entry in the AI client’s project configuration. The important part is the identity passed with <code>--as</code>. That person must already exist in the model’s <code>security.yaml</code>. Their role decides what the assistant can read, and only an administrator can use write tools.</p>
+  <pre><code>{
+  "mcpServers": {
+    "karearea": {
+      "command": "npx",
+      "args": [
+        "tsx", "src/mcp/server.ts",
+        "--models", "models",
+        "--data", "data",
+        "--as", "you@your-org.org"
+      ]
+    }
+  }
+}</code></pre>
+  <p>The helper exposes a small set of read tools and write tools. Read tools can list the spec, read a file, validate, run the model, run assertions, query a table or view and trace a number. Write tools can start a change set, write or delete a spec file, submit the change set for review and abandon it. There is no tool to approve a change or make it live. Kārearea also audits every MCP call: who called which tool, when, against which model, and whether it succeeded.</p>
+  <p>A normal chat website that cannot run or connect to an MCP server cannot call Kārearea directly. The assistant needs an MCP-capable client with access to the server’s files — for example Claude Code or OpenCode running on the machine where Kārearea is installed.</p>
+</section>
+
+<section id="s3">
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">What the AI can build</h2></div>
+  <p>Everything structural in a Kārearea model is a file in the model folder. That makes the build broad but bounded. The AI can draft and revise:</p>
+  <ul>
+    <li><strong>The plan structure:</strong> dimensions and hierarchies, input and calculated tables, measures, roll-ups and periods.</li>
+    <li><strong>The logic:</strong> SQL calculation steps by default, and small JavaScript steps for calculations that loop or solve iteratively.</li>
+    <li><strong>The checks:</strong> assertions that tie totals to known figures and test the rules the model must obey.</li>
+    <li><strong>The interface:</strong> app tabs, views, imports, input screens and Trace explanations.</li>
+    <li><strong>The reports:</strong> Lenses — custom HTML dashboards and board papers that read Kārearea data through the same security rules.</li>
+  </ul>
+  <p>What the AI should not decide alone is the business answer. Which costs belong in a department, how an allocation should be shared, what a forecast assumes, who may see which slice: those are the organisation’s decisions. The model brief records them in plain words, and the AI turns them into files and checks. Where the brief is unclear, the assistant should ask rather than invent a rule and hide it inside the model.</p>
+</section>
+
+<section id="s4">
+  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">The build loop</h2></div>
+  <p>Building with AI is a loop, not a single prompt. The AI proposes, Kārearea checks the proposal, and the person reviews the evidence. A useful build starts with a <strong>model brief</strong>: the plan year, the lists, what each part calculates, who enters what, and figures you already trust, such as last year’s total salary cost or one cost centre’s budget. Those known figures become assertions, so the model can prove itself against numbers the finance team already knows.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 790 190" role="img" aria-label="Build loop: an AI chat calls Kārearea MCP tools, which write to an isolated change-set copy; Kārearea checks that copy; a person reviews and approves it before it becomes live.">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#57534e"/>
+        </marker>
+      </defs>
+      <rect x="8" y="42" width="136" height="76" rx="8" class="node-indigo"/>
+      <text x="76" y="70" text-anchor="middle" class="svg-name">AI chat</text>
+      <text x="76" y="88" text-anchor="middle" class="svg-sub">Claude Code / OpenCode</text>
+      <text x="76" y="104" text-anchor="middle" class="svg-sub">ordinary language</text>
+
+      <line x1="144" y1="80" x2="172" y2="80" class="edge" marker-end="url(#arrow)"/>
+
+      <rect x="176" y="42" width="136" height="76" rx="8" class="node-steel"/>
+      <text x="244" y="70" text-anchor="middle" class="svg-name">MCP tools</text>
+      <text x="244" y="88" text-anchor="middle" class="svg-sub">read, write, validate,</text>
+      <text x="244" y="104" text-anchor="middle" class="svg-sub">run, trace, audit</text>
+
+      <line x1="312" y1="80" x2="340" y2="80" class="edge" marker-end="url(#arrow)"/>
+
+      <rect x="344" y="42" width="136" height="76" rx="8" class="node-amber"/>
+      <text x="412" y="70" text-anchor="middle" class="svg-name">Change-set copy</text>
+      <text x="412" y="88" text-anchor="middle" class="svg-sub">separate Git branch</text>
+      <text x="412" y="104" text-anchor="middle" class="svg-sub">and worktree</text>
+
+      <line x1="480" y1="80" x2="508" y2="80" class="edge" marker-end="url(#arrow)"/>
+
+      <rect x="512" y="42" width="126" height="76" rx="8" class="node-plain"/>
+      <text x="575" y="70" text-anchor="middle" class="svg-name">Checks</text>
+      <text x="575" y="88" text-anchor="middle" class="svg-sub">validate, run,</text>
+      <text x="575" y="104" text-anchor="middle" class="svg-sub">assertions</text>
+
+      <line x1="638" y1="80" x2="660" y2="80" class="edge" marker-end="url(#arrow)"/>
+
+      <rect x="664" y="42" width="118" height="76" rx="8" class="node-green"/>
+      <text x="723" y="70" text-anchor="middle" class="svg-name">Person</text>
+      <text x="723" y="88" text-anchor="middle" class="svg-sub">reviews diff,</text>
+      <text x="723" y="104" text-anchor="middle" class="svg-sub">approves live</text>
+
+      <text x="395" y="156" text-anchor="middle" class="svg-label">The live model is never edited directly. Approval and release happen in the browser, not through MCP.</text>
+    </svg>
+    <figcaption><b>AI proposes, Kārearea checks, a person releases.</b> Every structural change follows the same loop, whether it is a new model or a later change.</figcaption>
+  </figure>
+
+  <p>For a new model, an administrator can create an empty model folder in Git first. The AI then works from the model brief, reads Kārearea’s build guide, starts a change set, writes the model files, and iterates until validation, a full calculation and every assertion pass. For a change to an existing model, the same loop starts from the live files and the requested change.</p>
+  <p>When the AI has finished, it submits the change set. That submission is not a release: it runs the model and all assertions in a fresh calculation and only marks the change set ready if they pass. The AI then gives a short build report: what it built from each part of the brief, the assumptions it made, anything it could not build, and the result of each check.</p>
+</section>
+
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Why the live model stays safe</h2></div>
+  <p>Kārearea is designed so that giving an AI useful tools does not give it the keys to production. The safeguards are structural rather than a polite instruction in a prompt.</p>
+  <div class="cards-2">
+    <div class="mini-card">
+      <span class="kicker-sm">Separate copy</span>
+      <h4>Change sets are Git branches</h4>
+      <p>Every write happens in its own branch and worktree. The live working tree is untouched while the AI drafts, tests and corrects the model.</p>
+    </div>
+    <div class="mini-card">
+      <span class="kicker-sm">No release tool</span>
+      <h4>Approval is not an MCP tool</h4>
+      <p>The MCP can submit a change set, but only a person in the browser can approve it, make it live or roll it back.</p>
+    </div>
+    <div class="mini-card">
+      <span class="kicker-sm">JavaScript gate</span>
+      <h4>New code waits for review</h4>
+      <p>SQL steps are checked before running. A new or edited JavaScript step is never run automatically: a person reads it and records that review before checks run.</p>
+    </div>
+    <div class="mini-card">
+      <span class="kicker-sm">Same security</span>
+      <h4>The agent is a named user</h4>
+      <p>The identity passed to the MCP server uses the same roles, slices, sensitive tables and audit as every browser request.</p>
+    </div>
+  </div>
+  <p>An approval also requires the change set’s checks to pass on its current commit, the live repository to be in a state that can merge cleanly, and the merged result to be checked again if the live spec has moved. Making a change live is recorded as a release with the approver, time and previous commit, so it can be rolled back as one step. Nothing is lost when an assistant is wrong: the change set can be corrected, abandoned or rejected without touching live numbers.</p>
+</section>
+
+<section id="s6">
+  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">What the person reviews</h2></div>
+  <p>The review is not “do you trust the AI?”. It is a set of things a finance lead can actually check. In Kārearea’s <strong>Review changes</strong> screen, the reviewer sees the change file by file, the checks and their values, and the impact: the totals before and after, by fiscal year and version.</p>
+  <ul>
+    <li><strong>Every check passes.</strong> Assertions built from known figures and model rules must agree; a failed check names the figure that is wrong.</li>
+    <li><strong>Known figures match.</strong> Compare the model with last year’s actuals or a trusted report, and use Trace to see how a total was built from its inputs and formula.</li>
+    <li><strong>The assumptions are right.</strong> Read the AI’s build report and confirm or correct every assumption it made where the brief was silent.</li>
+    <li><strong>The roles behave.</strong> Try the screens as each kind of user in the brief: they should see what they need, not see what they should not, and be able to enter what is theirs to enter.</li>
+    <li><strong>Then approve — or ask for a fix.</strong> A correction goes back into the same change set, runs the checks again, and returns for review.</li>
+  </ul>
+  <p>The point of the brief and the build report is that the reviewer does not need to read YAML or SQL to judge the result. They need to recognise the business rules, check the figures they already know, and decide whether the model is fit to use.</p>
+</section>
+
+<section id="s7">
+  <div class="sec-head"><span class="sec-num">07</span><h2 class="sec-title">What you need to start</h2></div>
+  <p>You need a running Kārearea installation (<a href="install.html">Install and run</a>), a Git repository holding the models folder, and an administrator who can use an MCP-capable AI client on the same machine or with access to those files. The organisation also needs a finance lead who can fill in the model brief and review the result.</p>
+  <p>The client kit supplies a model brief template as a document or spreadsheet, and a build-and-check guide for the administrator and finance lead. For an empty model, the administrator can create the smallest valid model, save it in Git and print the MCP settings for the AI client with one command:</p>
+  <pre><code>npm run new-model -- --models models --name your_model --admin you@your-org.org</code></pre>
+  <p>Then give the assistant the brief and ask it to work in a change set, use the build guide, turn the known figures into assertions, ask when something is unclear, and report back when validation and every check pass. From there the loop is the same for every change: describe, draft in a copy, check, review and approve.</p>
+  <div class="callout key">
+    <p><b>What it is not.</b> It is not an AI that decides your planning rules, and it is not a hosted AI service bundled with Kārearea. The assistant is external, the tools are constrained, the copy is separate, and a person remains accountable for what goes live.</p>
+  </div>
+  <p>For why Kārearea is built this way, read the <a href="index.html">Kārearea overview</a>; for the wider explanation of MCP in planning, see <a href="../mcp-for-fpa/">MCP for FP&amp;A</a>.</p>
+</section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Notes on the build</h2>
+    <p>Kārearea is named after the New Zealand falcon. Designed and reviewed by James Lovering (<a href="https://falconbi.github.io/articles/">falconbi</a>) and built with Claude and OpenCode as an advanced research project.</p>
+    <div class="lic">
+      <span>Software: licence to be determined &mdash; still a research project</span>
+      <span>Article: CC BY 4.0 &mdash; attribution required</span>
+      <span>&copy; 2026 falconbi</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
