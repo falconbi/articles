@@ -32,6 +32,7 @@
       <span class="sec-label">Kārearea</span>
       <a href="index.html">Overview</a>
       <a href="building-with-ai.html" aria-current="page">Building with AI</a>
+      <a href="files.html">Files</a>
       <a href="analysis.html">Analysis</a>
       <a href="sheets.html">Sheets</a>
       <a href="excel.html">Excel</a>
@@ -89,7 +90,7 @@
   <p>This guide uses a few words from software development — files, Git, GitHub, DevOps. You do not need to be a programmer to build or review a Kārearea model, but these ideas explain why the approach is safer than editing a live model in place.</p>
 
   <h3>Plain files, not a locked black box</h3>
-  <p>A Kārearea model is not hidden inside a proprietary database or a binary cube. It is a folder of ordinary text files: <strong>YAML</strong> for the model’s structure and settings, and <strong>SQL</strong> for most calculations. YAML is a readable outline format — a little like a tidy set of indented notes — and SQL is the standard language for asking a database to filter, join and total data. Because the model is made of text, a person can read it, a computer can compare two versions line by line, and a version-control system can keep its history.</p>
+  <p>A Kārearea model is not hidden inside a proprietary database or a binary cube. It is a folder of ordinary text files: <strong>YAML</strong> for the model’s structure and settings, and <strong>SQL</strong> for most calculations. YAML is a readable outline format — a little like a tidy set of indented notes — and SQL is the standard language for asking a database to filter, join and total data. Because the model is made of text, a person can read it, a computer can compare two versions line by line, and a version-control system can keep its history. For a folder-by-folder tour, see <a href="files.html">Kārearea files</a>.</p>
 
   <h3>What Git is and how Kārearea uses it</h3>
   <p><strong>Git</strong> is a version-control system: it records snapshots of a folder as it changes. It lets you see what changed, who changed it, when, why, and go back to an earlier snapshot if something goes wrong. Kārearea uses Git in three practical ways:</p>

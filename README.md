@@ -8,6 +8,7 @@ Published via GitHub Pages: **https://falconbi.github.io/articles/**
 
 ### Kārearea
 - **[Building with AI in Kārearea](https://falconbi.github.io/articles/karearea/building-with-ai.html)** — how an AI assistant builds or changes a model through MCP: a plain brief, isolated Git change set, automatic checks and human review before anything goes live.
+- **[Kārearea files — Draft](https://falconbi.github.io/articles/karearea/files.html)** — what a model folder contains and what “based on readable files” means: dimensions, tables, steps, assertions, views, apps, imports and reports.
 
 ### Cost Apportionment & Reciprocal Allocation
 - **[Reciprocal apportionment — when cost flows both ways](https://falconbi.github.io/articles/reciprocal-apportionment.html)** — deep dive into mutual service departments, the three allocation methods (direct / step-down / reciprocal), Leontief origins, worked example, and how modern planning systems handle the circular problem.

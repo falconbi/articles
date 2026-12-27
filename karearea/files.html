@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draft — Kārearea files</title>
+<meta name="description" content="What a Kārearea model folder contains and what it means to say the model is based on plain, readable files: model, versions, security, dimensions, tables, steps, assertions, views, apps, imports and reports.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../falconbi.css">
+<link rel="stylesheet" href="article.css">
+</head>
+
+<body>
+
+<header class="topbar">
+  <a href="../index.html" class="brand">
+    <img src="../favicon.png" class="brand-eagle" alt="FalconBI">
+    <span class="brand-word">falcon<b>bi</b></span>
+  </a>
+  <div class="topbar-right">
+    <span class="topbar-kicker">Kārearea &nbsp;&middot;&nbsp; Kārearea files &nbsp;&middot;&nbsp; Draft</span>
+    <a href="../index.html">&larr; articles</a>
+  </div>
+</header>
+
+  <nav class="section-nav" aria-label="Kārearea section">
+    <div class="wrap">
+      <span class="sec-label">Kārearea</span>
+      <a href="index.html">Overview</a>
+      <a href="building-with-ai.html">Building with AI</a>
+      <a href="files.html" aria-current="page">Files</a>
+      <a href="analysis.html">Analysis</a>
+      <a href="sheets.html">Sheets</a>
+      <a href="excel.html">Excel</a>
+      <a href="security.html">Security</a>
+      <a href="install.html">Install</a>
+    </div>
+  </nav>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">Kārearea &nbsp;&middot;&nbsp; Kārearea files &nbsp;&middot;&nbsp; Draft</p>
+    <h1 class="title">Draft — Kārearea files</h1>
+    <p class="standfirst">A Kārearea model is not a black-box cube. It is a folder of ordinary, readable text files kept in Git. This guide walks through that folder and explains what “based on files” actually means.</p>
+    <div class="meta-row">
+      <span><b>Part of</b> the Kārearea section</span>
+      <span><b>Status</b> Draft &mdash; explanatory notes</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <div class="wrap">
+    <h2>On this page</h2>
+    <ol>
+      <li><a href="#s1">What “based on files” means</a></li>
+      <li><a href="#s2">A model folder at a glance</a></li>
+      <li><a href="#s3">The core files</a></li>
+      <li><a href="#s4">Screens, imports and reports</a></li>
+      <li><a href="#s5">What a few files look like</a></li>
+      <li><a href="#s6">What lives outside the folder</a></li>
+      <li><a href="#s7">Why readable files matter</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+<section id="s1">
+  <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">What “based on files” means</h2></div>
+  <div class="callout note">
+    <p><b>Draft note.</b> This is an explanatory draft. The folder layout follows the current Kārearea spec and sample models; optional folders vary by model.</p>
+  </div>
+  <p>When we say a Kārearea model is based on files, we mean the definition of the model lives in a folder of plain text, not inside a proprietary database or a binary cube. The folder holds the dimensions, tables, calculation steps, checks, screens and settings as ordinary files. A person can open them in a text editor; a computer can compare two versions line by line; and Git can keep the history.</p>
+  <p>The files use a small set of readable formats. <strong>YAML</strong> is an indented outline of settings and lists. <strong>SQL</strong> is a query that says which rows to read, join and total. <strong>CSV</strong> is a plain table of sample or imported data. <strong>JavaScript</strong> appears only for the small number of calculations that SQL handles awkwardly, such as a reciprocal allocation or a month-by-month loop. Optional report pages use ordinary <strong>HTML</strong>.</p>
+  <p>“Readable” does not mean every finance user has to read YAML. Most people still work in grids, statements and charts. It means nothing in the model is hidden from the people who own it: a reviewer can inspect the exact rule, an auditor can follow it to the file, and a technical colleague or an AI assistant can read the same source the engine runs.</p>
+</section>
+
+<section id="s2">
+  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">A model folder at a glance</h2></div>
+  <p>Each model is one folder under <code>models/</code>, named with lower_snake_case. Here is the small <code>opex_budget</code> example used in the Kārearea lessons:</p>
+<pre><code>models/opex_budget/
+  model.yaml              model name, calendar, formats, branding
+  versions.yaml           budget, forecast, actual or scenario versions
+  security.yaml           roles, users, slices, sensitive tables
+  subsets.yaml            named member lists used by views and Analysis
+  dimensions/
+    account.yaml
+    cost_centre.yaml
+  tables/
+    inputs.yaml           input, mapping and loaded tables
+    calculated.yaml       calculated table definitions
+  steps/
+    salary_cost.yaml
+    opex_total.yaml
+    apportion.yaml
+    apportion.js          small JavaScript step where SQL is awkward
+  assertions/
+    opex.yaml
+    apportion.yaml
+  views/
+    opex_by_cc.yaml
+    opex_by_account.yaml
+    ...
+  apps/
+    budget_entry.yaml
+    rates_and_shares.yaml
+  imports/
+    xero_gl.yaml
+  sample/
+    opex.csv
+    staffing.csv
+    xero_gl_fy28_q1.csv
+  lenses/
+    budget_overview.yaml
+    budget_overview.html
+  branding/
+    logo.svg
+  README.md</code></pre>
+  <p>Larger models add the same kinds of files plus optional folders such as <code>balances/</code> for opening and closing balance definitions, <code>actions/</code> for defined workflows, or <code>change_types/</code> for workforce changes. The loader reads <code>tables/</code>, <code>steps/</code> and <code>views/</code> one level deep, so related files are grouped by a name prefix (for example <code>wf_</code> or <code>loan_</code>) rather than by subfolders.</p>
+  <p>Two things you will not find in <code>dimensions/</code> are <code>period</code> and <code>version</code>. They are built in: Kārearea generates the period hierarchy from the calendar in <code>model.yaml</code>, and every table carries a version automatically from <code>versions.yaml</code>.</p>
+</section>
+
+<section id="s3">
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">The core files</h2></div>
+  <p>These files define what the model is and how it calculates.</p>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>File or folder</th><th>What it holds</th><th>Why it is useful to read</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>model.yaml</code></td>
+          <td>The model name and label, calendar and horizon, number formats, branding, optional context dimensions, modules, Home panels and version periods.</td>
+          <td>One page that tells a reader what period the plan covers and how its numbers are meant to display.</td>
+        </tr>
+        <tr>
+          <td><code>versions.yaml</code></td>
+          <td>The versions: <code>actual</code>, <code>budget</code>, <code>forecast</code>, <code>scenario</code> or snapshots; status; seed version; last actual month.</td>
+          <td>Shows how the plan is versioned and where actuals stop and forecast begins.</td>
+        </tr>
+        <tr>
+          <td><code>security.yaml</code></td>
+          <td>Roles and what they read, write and approve; users and their slices; sensitive tables and small-group protection; audit setting.</td>
+          <td>Security is visible and reviewable instead of being a click-by-click setting. Kārearea enforces it on the server.</td>
+        </tr>
+        <tr>
+          <td><code>dimensions/*.yaml</code></td>
+          <td>One file per dimension: member ids and labels, parent links, optional attributes and alternative hierarchies.</td>
+          <td>You can see the chart of accounts, cost-centre tree or entity structure as a plain parent-child list.</td>
+        </tr>
+        <tr>
+          <td><code>tables/*.yaml</code></td>
+          <td>Input, mapping and calculated tables: natural key, columns, types, roll-ups, validation limits, sample or loaded data and actuals setting.</td>
+          <td>Defines exactly what a row means, which dimension it belongs to and how totals roll up.</td>
+        </tr>
+        <tr>
+          <td><code>steps/*.yaml</code><br><code>steps/*.js</code></td>
+          <td>Calculation steps. Each declares what it <code>reads</code> and <code>writes</code>, then gives SQL or names a small JavaScript file. The engine works out the run order.</td>
+          <td>The formula for any calculated table is in an ordered, inspectable query. No hidden calculation sits in a binary file.</td>
+        </tr>
+        <tr>
+          <td><code>assertions/*.yaml</code></td>
+          <td>Checks that must hold after a calculation: SQL queries with an expected value or maximum difference.</td>
+          <td>Data-quality rules and known-figure checks are explicit and run on every calculation.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Kārearea validates the folder before it calculates anything. The loader checks the shape of every YAML file against a schema, then checks meaning — that dimension parents exist, that a step reads and writes tables that exist, that every table has one writer, that permissions reference real roles and members. Errors name the file, the path and a suggestion. A model that does not pass validation does not run.</p>
+</section>
+
+<section id="s4">
+  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">Screens, imports and reports</h2></div>
+  <p>The rest of the folder describes how people interact with the model and what data comes into it.</p>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>File or folder</th><th>What it holds</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>subsets.yaml</code></td><td>Named member lists used by views, filters and Analysis — for example <code>all_ccs</code>, or a list of support cost centres.</td></tr>
+        <tr><td><code>views/*.yaml</code></td><td>Saved layouts over a table: rows, columns, measures, filters, totals, version picker and number formatting. Statements, dashboards and input grids all read from these.</td></tr>
+        <tr><td><code>apps/*.yaml</code></td><td>The app pages and tabs people open in the sidebar, with their summary views, input grids and which roles may see them.</td></tr>
+        <tr><td><code>imports/*.yaml</code></td><td>How an uploaded file becomes rows in a table: target table and version, which file columns map to which model fields, transforms, and whether the file replaces months or rows.</td></tr>
+        <tr><td><code>balances/*.yaml</code></td><td>Opening and closing balance definitions for models that carry balances forward month to month, such as the balance sheet.</td></tr>
+        <tr><td><code>lenses/*.yaml</code><br><code>lenses/*.html</code></td><td>Optional custom report pages. The YAML declares the views, tables and actions the page may use; the HTML holds the page itself. The host still enforces security.</td></tr>
+        <tr><td><code>sample/*.csv</code></td><td>Example data loaded into input tables, used for demonstration, tests and known-figure checks.</td></tr>
+        <tr><td><code>actions/*.yaml</code><br><code>change_types/*.yaml</code></td><td>Optional workflow definitions for models that offer actions or HR changes through the app.</td></tr>
+        <tr><td><code>branding/</code><br><code>README.md</code></td><td>Logo and brand assets, and notes that explain the model to the next person who opens the folder.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">What a few files look like</h2></div>
+  <p>You do not need to memorise syntax to see the idea. These short excerpts from the <code>opex_budget</code> example show how readable the pieces are.</p>
+  <p>A dimension is a parent-child list:</p>
+<pre><code>dimension: cost_centre
+members:
+  - { id: org,        name: Organisation,     parent: null }
+  - { id: programmes, name: Programmes,       parent: org }
+  - { id: cc_110,     name: Field services,   parent: programmes }
+  - { id: cc_210,     name: Finance,          parent: support }</code></pre>
+  <p>A calculation step says what it reads, what it writes and how:</p>
+<pre><code>step: opex_total
+description: Entered non-salary costs plus calculated salary costs.
+reads: [opex_input, opex_calc]
+writes: opex_all
+sql: |
+  SELECT version, cost_centre, account, period, amount
+  FROM opex_input WHERE account <> 'salaries'
+  UNION ALL
+  SELECT version, cost_centre, account, period, amount
+  FROM opex_calc</code></pre>
+  <p>An assertion is a check with a clear pass condition:</p>
+<pre><code>assertions:
+  - name: no_negative_salaries
+    sql: SELECT COUNT(*) FROM opex_all WHERE account = 'salaries' AND amount &lt; 0
+    expect: 0</code></pre>
+  <p>A view puts a table on screen for people:</p>
+<pre><code>view: opex_by_cc
+label: Operating Costs by Cost Centre
+table: opex_all
+rows:
+  - { dimension: cost_centre, subset: all_ccs, expand: 1 }
+measures: [amount]
+columns:
+  time:
+    years: { from: 0, to: 2 }
+    detail: [plan_year]</code></pre>
+  <p>Those files are also what Git and an AI assistant read and change. An AI proposal is a set of file differences, not a mysterious change inside a database. That is why Kārearea can show a reviewer exactly what changed and can test the proposal before it replaces the live model.</p>
+</section>
+
+<section id="s6">
+  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">What lives outside the folder</h2></div>
+  <p>The model folder is the source of the model’s structure and logic. Runtime data lives separately in Kārearea’s data folder:</p>
+  <ul>
+    <li><strong>Saved inputs and imports</strong> — what users typed or loaded, kept in SQLite and audited row by row.</li>
+    <li><strong>Calculation results</strong> — the calculated tables Kārearea builds in DuckDB from the model files and saved inputs.</li>
+    <li><strong>Users, sessions, preferences, change sets and audit history</strong> — application state and workflow records.</li>
+  </ul>
+  <p>That database state is not where the model’s rules live. If the calculated DuckDB tables are deleted, Kārearea rebuilds them from the model folder and the saved inputs. If a business rule changes — a new calculation, a new cost centre, a new check — that is a change to the model files, reviewed like any other change.</p>
+  <p>Git sits beside the model folder and records its history. It is the reason a diff can show one changed line in a SQL step, why an approved change set can be merged or rolled back as one action, and why an older version of the logic can be inspected later. The runtime database cannot quietly rewrite that history.</p>
+</section>
+
+<section id="s7">
+  <div class="sec-head"><span class="sec-num">07</span><h2 class="sec-title">Why readable files matter</h2></div>
+  <div class="cards-2">
+    <div class="mini-card">
+      <span class="kicker-sm">Review</span>
+      <h4>A change is a diff, not a mystery</h4>
+      <p>A reviewer can read the exact lines added, changed or removed, alongside the checks and impact. Nothing important hides in a file format only one tool can open.</p>
+    </div>
+    <div class="mini-card">
+      <span class="kicker-sm">Audit</span>
+      <h4>Every calculation has a source commit</h4>
+      <p>Kārearea records the Git commit that produced a run. A number can be traced back through its formula to the text that defined it.</p>
+    </div>
+    <div class="mini-card">
+      <span class="kicker-sm">Ownership</span>
+      <h4>Your model is portable text</h4>
+      <p>A folder can be copied, backed up, read in any editor and versioned with standard tools. It is not locked inside a vendor’s binary repository.</p>
+    </div>
+    <div class="mini-card">
+      <span class="kicker-sm">AI and automation</span>
+      <h4>Readable by people and assistants</h4>
+      <p>An AI can draft YAML and SQL and the loader can validate it, while checks and human approval keep the result under control. The same files remain readable to a person.</p>
+    </div>
+  </div>
+  <p>Readable files do not remove the need for a good model design or for checking the numbers. They change the starting point: the logic is visible, reviewable and owned by the organisation instead of hidden inside a cube. For how Kārearea’s MCP build workflow uses these files, see <a href="building-with-ai.html">Building with AI in Kārearea</a> (draft).</p>
+</section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Notes on the build</h2>
+    <p>Kārearea is named after the New Zealand falcon. Designed and reviewed by James Lovering (<a href="https://falconbi.github.io/articles/">falconbi</a>) and built with Claude and OpenCode as an advanced research project.</p>
+    <div class="lic">
+      <span>Software: licence to be determined &mdash; still a research project</span>
+      <span>Article: CC BY 4.0 &mdash; attribution required</span>
+      <span>&copy; 2026 falconbi</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
