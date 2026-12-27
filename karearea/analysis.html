@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Analysis and pivots — Kārearea</title>
-<meta name="description" content="Kārearea Analysis: an Excel-like pivot over one model table and version, with hierarchy expand/collapse, filters, totals, compare, trace and drill.">
+<meta name="description" content="Kārearea Analysis: an Excel-like pivot over one model table and version, with shelves, hierarchy expand/collapse, filters, totals, compare, charts, trace and drill.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,10 +43,10 @@
   <div class="wrap">
     <p class="eyebrow">Kārearea &nbsp;&middot;&nbsp; Analysis and pivots</p>
     <h1 class="title">Slice and dice without a cube client</h1>
-    <p class="standfirst">The Analysis tab gives planners an Excel-style pivot over a model table and version, calculated by the Kārearea server and protected by the same security rules as every other screen.</p>
+    <p class="standfirst">Analysis is an Excel-style pivot over a model table and version, calculated by the Kārearea server and protected by the same security and slice rules as every other screen.</p>
     <div class="meta-row">
       <span><b>Part of</b> the Kārearea section</span>
-      <span><b>Status</b> Working; enhancements planned</span>
+      <span><b>Status</b> Working; enhancements continue</span>
     </div>
   </div>
 </header>
@@ -56,10 +56,10 @@
     <h2>On this page</h2>
     <ol>
       <li><a href="#s1">What Analysis is</a></li>
-      <li><a href="#s2">Fields, axes and totals</a></li>
-      <li><a href="#s3">Filters, subsets and hierarchy</a></li>
-      <li><a href="#s4">Compare, trace and drill</a></li>
-      <li><a href="#s5">Planned enhancements</a></li>
+      <li><a href="#s2">Building a view</a></li>
+      <li><a href="#s3">Filters, subsets and time</a></li>
+      <li><a href="#s4">Compare, charts and saved views</a></li>
+      <li><a href="#s5">Trace, drill and citation</a></li>
       <li><a href="#s6">Security and privacy</a></li>
     </ol>
   </div>
@@ -69,39 +69,81 @@
 <div class="wrap">
 <section id="s1">
   <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">What Analysis is</h2></div>
-<p>Analysis is a read-only pivot builder. A user picks a table and a version, adds dimensions to rows and columns, adds numeric measures to values, and narrows the result with filters. The server calculates the grid; the browser draws it. It changes no model files and takes no input.</p>
+  <p>Analysis is a read-only pivot builder for exploring one model table in one version. A user chooses a table, places dimensions on rows and columns, adds numeric measures, and narrows the result with filters. The server does the aggregation; the browser draws the grid or chart. Nothing is written by Analysis, and no model logic is evaluated in the browser.</p>
+  <figure class="fig shot">
+    <a href="images/analysis-pivot.png?v=20261228" target="_blank" rel="noopener" title="Open full-size Analysis Pivot screenshot">
+      <img src="images/analysis-pivot.png?v=20261228" alt="Kārearea Analysis pivot showing shelves above a hierarchical Profit and Loss grid with periods across columns." loading="lazy">
+    </a>
+    <figcaption><b>Analysis pivot.</b> Compact Context, Columns and Rows shelves above the hierarchy grid; the Saved and Fields panel stays available at the left without crowding the numbers.</figcaption>
+  </figure>
+  <p>Because the view reads the same tables and versions as every other Kārearea screen, a figure seen here is the same figure the statements, worksheets and Trace use. A user can pivot a calculated table without importing it somewhere else first.</p>
 </section>
 
 <section id="s2">
-  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">Fields, axes and totals</h2></div>
-<p>Up to three dimensions can nest on rows and up to three on columns, alongside up to twelve measures. A parented dimension opens into its hierarchy with expand/collapse controls, indentation and bold subtotals. Choosing a totals mode adds the row total column, column total row, both or none, all computed by the server after filters.</p>
+  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">Building a view</h2></div>
+  <p>Three compact shelves sit above the grid: Context holds every dimension not on an axis, Columns and Rows carry the displayed dimensions, and Measures carries one or more numeric values. Dimensions can be moved between shelves by drag and drop or from each dimension’s popover, and can be reordered inside Rows or Columns. Up to three dimensions nest on each axis, with up to twelve measures.</p>
+  <p>Hierarchies open inside a field: Period runs year, quarter and month, and a parented account or cost-centre tree shows parent subtotals above or below its children. Expand and collapse works with the +/- controls, the keyboard and the grid context menu. Totals are opt-in — no total column or row by default — and can be added as row totals, column totals, both or none. Hide zero rows, display scale (units, thousands, millions), swap axes and compact column width are display options; they never change the stored figure.</p>
+  <figure class="fig shot">
+    <a href="images/analysis-chart-split.png" target="_blank" rel="noopener" title="Open full-size Analysis chart and split view screenshot">
+      <img src="images/analysis-chart-split.png" alt="Kārearea Analysis in Split view with a monthly chart above the pivot grid and chart type and measure controls in the toolbar." loading="lazy">
+    </a>
+    <figcaption><b>Grid, split or chart.</b> The same pivot can be shown as a table, a chart, or both at once; the chart follows the current shelves, filters, compare version and display scale.</figcaption>
+  </figure>
 </section>
 
 <section id="s3">
-  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Filters, subsets and hierarchy</h2></div>
-<p>Filters can narrow a dimension to members or a named subset. Period is a hierarchy in its own right: fiscal or plan year, then quarter, then month. Personal and model subsets appear in the same picker, with the person's own subsets stored as user content.</p>
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Filters, subsets and time</h2></div>
+  <p>Each dimension filter can pick a member, a parent branch, a named subset, or an attribute condition such as “Cost centre where Manager is Ana”. Filters apply on the server after the user’s role and slice, never as a browser-side row hide, and totals are recalculated from the filtered result. The Period filter offers a single month, quarter or fiscal year, a range, quick presets such as Plan FY, Prior FY, YTD actuals and Next 12 months, and time-intelligence modes including YTD, Prior YTD, Prior period and Rolling 12 months, anchored to the chosen version’s actual cutoff.</p>
+  <p>Model subsets and personal subsets live in the same searchable picker. A personal subset can be built in the side panel by ticking a hierarchy tree, pasting codes or names, or copying the current selection, then saved for later. Subsets on Rows or Columns choose what is displayed; a subset used as a filter restricts the data. On a protected table, a filter subset must be one whole branch so the restriction cannot isolate a small group.</p>
+  <p>Filters appear as readable pills above the grid. Removing a pill rebuilds the request immediately; changing an in-grid filter is an Analysis query, not an edit to the model.</p>
+  <figure class="fig shot">
+    <a href="images/analysis-filters-subsets.png" target="_blank" rel="noopener" title="Open full-size Analysis filters and subsets screenshot">
+      <img src="images/analysis-filters-subsets.png" alt="Kārearea Analysis Period member picker with quick presets, search, a period hierarchy and named subset controls." loading="lazy">
+    </a>
+    <figcaption><b>Choosing and saving members.</b> The Period picker combines quick ranges, search and the period tree, and can save the ticked members or pasted codes as a named subset.</figcaption>
+  </figure>
 </section>
 
 <section id="s4">
-  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">Compare, trace and drill</h2></div>
-<p>Compare keeps the same pivot and adds Base, Compare, Variance and Var % measures against another version. Trace explains where a figure came from, and drill opens the underlying rows. Both respect the user's slice, and on a protected table drill is refused unless the role is allowed row-level access.</p>
+  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">Compare, charts and saved views</h2></div>
+  <p>Compare adds a second version to the same pivot, showing the real base and comparison values alongside Variance and Variance %. Two compare versions can be displayed at once, either in a compact layout grouping each version’s measures or a fuller layout with variance percentages. Compare reads both versions under the same security, slice, filter and small-group rules; if one side is suppressed, the variance is hidden rather than leaking through.</p>
+  <figure class="fig shot">
+    <a href="images/analysis-compare.png" target="_blank" rel="noopener" title="Open full-size Analysis Compare screenshot">
+      <img src="images/analysis-compare.png" alt="Kārearea Analysis comparing Forecast FY28 with Budget FY28 by cost centre and quarter, with base, compare, variance and variance percentage columns." loading="lazy">
+    </a>
+    <figcaption><b>Comparing two versions.</b> Forecast FY28 against Budget FY28 for each cost centre and quarter, with Base, Compare, Variance and Var % side by side.</figcaption>
+  </figure>
+  <p>The chart view turns the current pivot into a line, column, stacked column, area, horizontal bar, waterfall or combo chart, depending on the measure and compare setup. A user can choose the measure, category level and series limit, show Base, Compare, Variance or Var %, and download the chart as a PNG. Split view keeps the chart and grid in one screen so changing a shelf updates both.</p>
+  <figure class="fig shot">
+    <a href="images/analysis-chart.png" target="_blank" rel="noopener" title="Open full-size Analysis Chart view screenshot">
+      <img src="images/analysis-chart.png" alt="Kārearea Analysis Chart view showing a clustered column chart of amount by cost centre across periods, with measure, period and series controls above it." loading="lazy">
+    </a>
+    <figcaption><b>Chart view.</b> The pivot drawn as a clustered column chart, with the measure, period grain and series count chosen from the toolbar.</figcaption>
+  </figure>
+  <p>Saved views retain the fields, filters, subsets, totals, scale, compare choice and chart settings. They can be personal or shared, organised into folders and tags, and starred as favourites. Saving over someone else’s shared view opens a copy dialog rather than silently overwriting it. A copy link reopens the saved view or an unsaved definition, and always rebuilds it under the opener’s own permissions.</p>
+  <figure class="fig shot portrait">
+    <a href="images/analysis-saved-views.png" target="_blank" rel="noopener" title="Open full-size Analysis saved views panel screenshot">
+      <img src="images/analysis-saved-views.png" alt="Kārearea PivotTable Fields panel showing Saved analyses controls with Save, Save as, search, folder and tag filters above the dimensions and shelves." loading="lazy">
+    </a>
+    <figcaption><b>Saved analyses.</b> Save, search, filter by folder or tag, and build personal or shared views from the PivotTable Fields panel.</figcaption>
+  </figure>
 </section>
 
 <section id="s5">
-  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Planned enhancements</h2></div>
-<p>The next slice-and-dice features are planned in this order:</p>
-<ul>
-  <li><strong>Attribute filters</strong> — filter by a dimension attribute such as a cost centre's manager, not only by member IDs.</li>
-  <li><strong>Aliases</strong> — display-only field and member names stored with a saved layout and returned as labels.</li>
-  <li><strong>Saved pivot layouts</strong> — reusable personal or shared recipes for fields, filters, aliases, totals and hierarchies.</li>
-  <li><strong>Alternative hierarchies</strong> — named parent trees over the same members, such as cost centres by division or by region.</li>
-  <li><strong>Pivot pulls into Google Sheets</strong> — once the response contract is stable, the sidebar can pull a bespoke or saved pivot into a read-only sheet grid.</li>
-</ul>
+  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Trace, drill and citation</h2></div>
+  <p>Double-clicking a value or pressing Enter opens the rows behind it in a non-modal drill panel. Right-clicking a value opens the Trace panel without losing the pivot behind it: Definition, Aggregate, Rows, Calculation and Audit explain how the cell was produced, with live substitution of figures where the source is a SQL expression and links to the underlying audit entries.</p>
+  <figure class="fig shot">
+    <a href="images/analysis-trace.png" target="_blank" rel="noopener" title="Open full-size Analysis Trace panel screenshot">
+      <img src="images/analysis-trace.png" alt="Kārearea Analysis with a Trace side panel explaining a selected pivot value through definition, aggregate, calculation and audit sections." loading="lazy">
+    </a>
+    <figcaption><b>Trace without leaving Analysis.</b> The side panel explains the selected cell from its source definition through to the audit trail, while the pivot remains visible for the next question.</figcaption>
+  </figure>
+  <p>Copy citation captures the model, table, versions, context, filters, totals, scale, calculation time and any stale or failed-run warning, together with the cell’s visible value when it is not suppressed. Export writes the visible grid to CSV with the same protection rules. Neither action bypasses the slice or group-size checks.</p>
 </section>
 
 <section id="s6">
   <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">Security and privacy</h2></div>
-<p>Every pivot request is checked against the role's slices and the model's context, and totals never add back filtered or hidden rows. On a <code>group_size</code> table, small groups are suppressed and complement checks make subtraction attacks fail. The pivot returns only the calculated cells the role is allowed to see.</p>
+  <p>Every pivot request is checked against the user’s role, slices and model context, and the server returns only the cells that role may see. A table marked for small-group protection is never exposed row by row: small groups are suppressed, the next-smallest sibling is hidden, and complement scopes are checked so a filter and a slightly wider query cannot be subtracted to expose one person. Charts and exports use the same protected result as the grid. Analysis is read-only; it cannot alter a model or bypass version and period locks.</p>
 </section>
 </div>
 </main>
