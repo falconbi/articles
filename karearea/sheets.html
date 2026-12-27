@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Google Sheets add-on — Kārearea</title>
-<meta name="description" content="Kārearea for Google Sheets: pull formatted views, data slices or tidy slices, create native pivot sheets, edit input cells and save changes through the Kārearea API.">
+<meta name="description" content="Kārearea for Google Sheets: pull formatted views or data tables, create native pivot sheets, edit input cells and save changes through the Kārearea API.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,7 +43,7 @@
   <div class="wrap">
     <p class="eyebrow">Kārearea &nbsp;&middot;&nbsp; Google Sheets add-on</p>
     <h1 class="title">Sheets as a live front end</h1>
-    <p class="standfirst">Pull a formatted view, a data slice or a tidy slice into Google Sheets, create native pivot sheets from a tidy slice, edit input cells and send changes back through the same security, audit and recalculation rules as the web app.</p>
+    <p class="standfirst">Pull a formatted view or a data table into Google Sheets, create native pivot sheets from a data table, edit input cells and send changes back through the same security, audit and recalculation rules as the web app.</p>
     <div class="meta-row">
       <span><b>Part of</b> the Kārearea section</span>
       <span><b>Status</b> Working add-on</span>
@@ -57,7 +57,7 @@
     <ol>
       <li><a href="#s1">What the add-on does</a></li>
       <li><a href="#s2">Pull a formatted view</a></li>
-      <li><a href="#s3">Data slices and tidy slices</a></li>
+      <li><a href="#s3">Data tables</a></li>
       <li><a href="#s4">Editing cells and saving</a></li>
       <li><a href="#s5">Trace and refresh all tabs</a></li>
       <li><a href="#s6">How it is put together</a></li>
@@ -94,14 +94,14 @@
 </section>
 
 <section id="s3">
-  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Data slices and tidy slices</h2></div>
-  <p>Not every workbook wants a formatted report. The <strong>Pull as</strong> control also offers a <strong>Data slice</strong> — a wide, read-only table with one row per leaf member and measure and one column per period, ready for report tabs to link to — and a <strong>Tidy slice</strong> — a long-format table with member, measure, period and value columns that behaves like a small database extract. Both use full units and write no title, filter block or formatting.</p>
-  <p>From a tidy slice, <strong>Create Pivot sheet</strong> builds a native Google Sheets pivot table on a new tab, sourced from the pulled range. When the tidy slice is refreshed, the native pivot updates with it. A saved Analysis chart can also be pulled as a small category-by-series value table with a native Sheets chart on top, while Save and Trace are disabled because it is a read-only presentation.</p>
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Data tables</h2></div>
+  <p>Not every workbook wants a formatted report. The <strong>Data table</strong> option writes plain calculated rows for reports and pivots — either a wide table with one row per leaf member and measure and one column per period for report tabs to link to, or a long-format table with member, measure, period and value columns that behaves like a small database extract. Both use full units and write no title, filter block or formatting.</p>
+  <p>From the long-format table, <strong>Create Pivot sheet</strong> builds a native Google Sheets pivot table on a new tab, sourced from the pulled range. When the data table is refreshed, the native pivot updates with it. A saved Analysis chart can also be pulled as a small category-by-series value table with a native Sheets chart on top, while Save and Trace are disabled because it is a read-only presentation.</p>
   <figure class="fig shot">
-    <a href="images/sheets-Data-slice.png" target="_blank" rel="noopener" title="Open full-size tidy slice and native pivot sheet screenshot">
-      <img src="images/sheets-Data-slice.png" alt="Google Sheet with a Kārearea tidy slice and a native Google Sheets pivot table created from it." loading="lazy">
+    <a href="images/sheets-Data-slice.png" target="_blank" rel="noopener" title="Open full-size data table and native pivot sheet screenshot">
+      <img src="images/sheets-Data-slice.png" alt="Google Sheet with a Kārearea data table and a native Google Sheets pivot table created from it." loading="lazy">
     </a>
-    <figcaption><b>Tidy slice to native pivot.</b> Kārearea supplies clean leaf-level rows; Google Sheets builds the pivot and keeps it linked to the pulled range.</figcaption>
+    <figcaption><b>Data table to native pivot.</b> Kārearea supplies clean leaf-level rows; Google Sheets builds the pivot and keeps it linked to the pulled range.</figcaption>
   </figure>
 </section>
 

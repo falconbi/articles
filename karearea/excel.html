@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Excel add-in — Kārearea</title>
-<meta name="description" content="Planning notes for the Kārearea Excel add-in: Office.js, Microsoft 365 sign-in and the same API contract as the web app and Sheets add-on.">
+<meta name="description" content="Kārearea for Excel: an Office.js task pane that pulls formatted views and data tables, saves input cells and traces values through the Kārearea API.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,10 +43,10 @@
   <div class="wrap">
     <p class="eyebrow">Kārearea &nbsp;&middot;&nbsp; Excel add-in</p>
     <h1 class="title">Excel as a working front end</h1>
-    <p class="standfirst">The Excel add-in is planned on the same contract as the web app and the Google Sheets add-on: pull calculated views, edit input cells and save through the Kārearea API.</p>
+    <p class="standfirst">The Kārearea task pane runs inside Excel on Windows, Mac and the web. Pull calculated views or data tables, shape the workbook around them, edit input cells and save through the same API, security and audit as every other Kārearea client.</p>
     <div class="meta-row">
       <span><b>Part of</b> the Kārearea section</span>
-      <span><b>Status</b> Planned</span>
+      <span><b>Status</b> Working task pane; sideload or deploy via manifest</span>
     </div>
   </div>
 </header>
@@ -55,12 +55,14 @@
   <div class="wrap">
     <h2>On this page</h2>
     <ol>
-      <li><a href="#s1">Status</a></li>
-      <li><a href="#s2">How it will connect</a></li>
-      <li><a href="#s3">Pulling views</a></li>
+      <li><a href="#s1">What the add-in does</a></li>
+      <li><a href="#s2">Pull a formatted view</a></li>
+      <li><a href="#s3">Data tables and charts</a></li>
       <li><a href="#s4">Editing and saving</a></li>
-      <li><a href="#s5">Security and limits</a></li>
-      <li><a href="#s6">Roadmap</a></li>
+      <li><a href="#s5">Trace and refresh all tabs</a></li>
+      <li><a href="#s6">How it is put together</a></li>
+      <li><a href="#s7">Security and limits</a></li>
+      <li><a href="#s8">Serve and install</a></li>
     </ol>
   </div>
 </nav>
@@ -68,33 +70,67 @@
 <main>
 <div class="wrap">
 <section id="s1">
-  <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">Status</h2></div>
-<p>The Excel add-in is planned, not built yet. The API and view contract are designed to support it alongside the web app and the Google Sheets add-on, so the same model, version, context, input and security rules apply from either spreadsheet.</p>
+  <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">What the add-in does</h2></div>
+  <p>The Excel add-in is an Office.js task pane served by Kārearea itself. It reuses the same personal spreadsheet tokens as the Google Sheets add-on and talks to the normal Kārearea API, so the workbook is only the front end: Kārearea remains the calculation engine and the only place where roles, slices, locks and audit are enforced.</p>
+  <p>Users can pull a formatted Kārearea view or saved Analysis into the active worksheet, pull data tables for their own formulas and native PivotTables, or pull a saved Analysis chart. They can refresh linked sheets, trace a selected cell back to its definition and save editable input cells without leaving Excel.</p>
+  <figure class="fig shot narrow">
+    <a href="images/excel-task-pane.png" target="_blank" rel="noopener" title="Open full-size Excel task pane screenshot">
+      <img src="images/excel-task-pane.png" alt="Kārearea Excel task pane showing model, version, pull mode, view and formatting controls beside a worksheet." loading="lazy">
+    </a>
+    <figcaption><b>The task pane.</b> Choose the model, version, compare version, scale and pull mode, then write into the active sheet.</figcaption>
+  </figure>
 </section>
 
 <section id="s2">
-  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">How it will connect</h2></div>
-<p>The planned route is an <strong>Office.js</strong> add-in paired with <strong>Microsoft 365 Entra ID</strong> sign-in. Like the Sheets add-on, the workbook side would read and write cells, while Kārearea remains the calculation engine and the only place where permissions are decided.</p>
+  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">Pull a formatted view</h2></div>
+  <p>In formatted view mode, the task pane pulls a built-in app tab or view, a statement or a saved Analysis with optional compare version, display scale and formatting. The sheet receives a title row, an interactive filter block above the table, indented hierarchy rows with native Excel outline groups, column groups for periods, frozen headers and Kārearea number formats. Actual and forecast months are shaded separately, and only input cells remain editable while the rest of the pulled range is protected.</p>
+  <figure class="fig shot">
+    <a href="images/excel-pulled-view.png" target="_blank" rel="noopener" title="Open full-size formatted view in Excel screenshot">
+      <img src="images/excel-pulled-view.png" alt="Excel worksheet with a Kārearea formatted view showing filter controls, hierarchy outlines, number formats and shaded input cells." loading="lazy">
+    </a>
+    <figcaption><b>A formatted view in Excel.</b> Filter dropdowns sit above the table, hierarchy levels are native Excel groups, and input cells are the only editable cells.</figcaption>
+  </figure>
+  <p>A VeryHidden state sheet stores the linked view, version, compare version, scale, formatting, context, filter maps and baseline values, chunked safely below Excel’s cell limit. Hidden option ranges drive the in-sheet filter dropdowns through native Data Validation.</p>
 </section>
 
 <section id="s3">
-  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Pulling views</h2></div>
-<p>A user will choose a model, version and view, narrow the context if needed, and pull the grid into a worksheet. Views would arrive formatted with hierarchy indentation, number formats, header rows, frozen labels and shaded input cells.</p>
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Data tables and charts</h2></div>
+  <p>The <strong>Pull as</strong> selector offers the formatted view above, data-table layouts and a saved chart. A <strong>Data table</strong> writes leaf-level rows — either a wide table with period columns for report formulas to link to, or long-form member, measure and period rows for a native Excel PivotTable. A <strong>Saved chart</strong> pull writes the chart’s category-by-series values and inserts a native Excel line, column, stacked column or horizontal bar chart.</p>
+  <figure class="fig shot">
+    <a href="images/excel-data-table.png" target="_blank" rel="noopener" title="Open full-size Excel data table and PivotTable screenshot">
+      <img src="images/excel-data-table.png" alt="Excel worksheet with a Kārearea data table and a native Excel PivotTable created from the pulled range." loading="lazy">
+    </a>
+    <figcaption><b>Data table to Excel PivotTable.</b> Kārearea supplies clean leaf-level rows; Excel builds the PivotTable and its native grouping from that range.</figcaption>
+  </figure>
+  <p>Data tables and chart pulls write full-unit values with no filter block or formatting and are protected read-only. Refreshing the linked table replaces its values; formulas the user builds on other sheets remain untouched.</p>
 </section>
 
 <section id="s4">
   <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">Editing and saving</h2></div>
-<p>Input views will support editing the editable cells and a save step that sends only changed cells. The server will apply the same validation, slices, version locks, audit trail and recalculation as every other client, and the workbook will refresh its values from the recalculated view.</p>
+  <p>Input views shade their editable cells. <strong>Save changes</strong> compares the sheet with the stored baseline, refuses changes to read-only cells or non-numeric input cells, highlights them and lists the reasons without overwriting the user’s work. Valid changed cells go to the Kārearea API as the token’s user, subject to the same role, slice, version lock, validation, audit and recalculated totals as the web grid. The task pane then refreshes the sheet.</p>
+  <p>Formulas placed in editable input cells are preserved across Refresh and Save while the calculated value is written to Kārearea. What the user types or calculates outside the pulled view belongs to the workbook and is never saved to the model.</p>
 </section>
 
 <section id="s5">
-  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Security and limits</h2></div>
-<p>Sign-in identifies the user; Kārearea still checks that user's role and slices on every request. The add-in will never hold raw model rows or decide access locally. As with Sheets, a pulled grid is a snapshot of server-calculated values, not live workbook formulas.</p>
+  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Trace and refresh all tabs</h2></div>
+  <p>With a cell selected on a formatted view or saved Analysis tab, <strong>Trace cell</strong> calls the Kārearea trace endpoint and shows the formula, summary, variance, breakdown children or audit trail in the task pane, with an action to drill the breakdown onto a new sheet. <strong>Refresh all tabs</strong> refreshes every linked Kārearea sheet in the workbook in order, continues past any failure and reports which sheet failed and why. The task pane follows the active sheet as the user switches tabs.</p>
 </section>
 
 <section id="s6">
-  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">Roadmap</h2></div>
-<p>Detailed build notes will be added here when the Excel add-in work starts. The Google Sheets add-on is the first spreadsheet client and the reference for the interaction pattern.</p>
+  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">How it is put together</h2></div>
+  <p>Kārearea builds and serves the Office.js task pane itself at <code>/excel/</code>, and generates the manifest at <code>/excel/manifest.xml</code> from the server’s public HTTPS address. The task pane makes same-origin API calls with the bearer token, keeping cookies separate, and uses the browser’s local storage only for that token. The workbook side reads and writes cells, groups, formulas and protections through Office.js, while a pure planning layer works out values, formats and change detection before anything is written.</p>
+  <p>Because the manifest is generated dynamically, an installation can serve its own manifest without editing a static file. An administrator deploys that manifest through the Microsoft 365 admin centre or a user sideloads it for local testing.</p>
+</section>
+
+<section id="s7">
+  <div class="sec-head"><span class="sec-num">07</span><h2 class="sec-title">Security and limits</h2></div>
+  <p>The task pane uses a personal spreadsheet token created under Settings → Spreadsheet link. Tokens are stored hashed, expire after inactivity and a maximum lifetime, and are revoked when a user is disabled or changes password. Requests are authenticated as that user and checked against their role and slices on every read, trace and save.</p>
+  <p>Excel sheet protection is only a guard rail against accidental edits; the API enforces the real rules. Pulled sheets are snapshots of server-calculated values rather than live formulas, and no raw model table is exposed beyond what the user’s role may read. Office add-ins require HTTPS, so a local server needs a trusted local certificate or a reverse proxy in front of it.</p>
+</section>
+
+<section id="s8">
+  <div class="sec-head"><span class="sec-num">08</span><h2 class="sec-title">Serve and install</h2></div>
+  <p>Run Kārearea behind HTTPS and confirm <code>/excel/manifest.xml</code> loads, download that manifest, then upload it in Excel via <strong>Insert → My Add-ins → Upload My Add-in</strong> or deploy it organisation-wide from the Microsoft 365 admin centre. Open the Kārearea task pane, create or paste a Spreadsheet link token from Kārearea’s Settings menu, and connect. The detailed local and desktop sideloading steps live in the add-in’s README in the repository.</p>
 </section>
 </div>
 </main>
