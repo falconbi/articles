@@ -124,6 +124,12 @@
     logo.svg
   README.md</code></pre>
   <p>Larger models — from a 3-way council plan to a multi-currency financial consolidation — use the exact same layout, adding optional folders such as <code>balances/</code> for opening and closing balance definitions, <code>actions/</code> for defined workflows, or <code>change_types/</code> for workforce changes. The loader reads <code>tables/</code>, <code>steps/</code> and <code>views/</code> one level deep, so related files are grouped by a name prefix (for example <code>wf_</code> or <code>loan_</code>) rather than by subfolders.</p>
+  <figure class="fig shot">
+    <a href="images/files-model-folder.png" target="_blank" rel="noopener" title="Open full-size model folder screenshot">
+      <img src="images/files-model-folder.png" alt="VS Code showing the Harbour Group Budget model folder with actions, apps, assertions, dimensions, imports, lenses, sample and steps folders, and intercompany_matching.yaml open on the right." loading="lazy">
+    </a>
+    <figcaption><b>The same layout in a real model.</b> Harbour Group Budget in an editor: the folders hold ordinary editable files, and <code>steps/intercompany_matching.yaml</code> is the same step shown in the Model map screenshots later.</figcaption>
+  </figure>
   <p>Two things you will not find in <code>dimensions/</code> are <code>period</code> and <code>version</code>. They are built in: Kārearea generates the period hierarchy from the calendar in <code>model.yaml</code>, and every table carries a version automatically from <code>versions.yaml</code>.</p>
 </section>
 
