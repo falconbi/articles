@@ -47,7 +47,7 @@
     <p class="standfirst">Kārearea has no build screens. A model is built or changed by an AI assistant connected through MCP, working in a separate copy, proving the result with checks, and waiting for a person to approve it.</p>
     <div class="meta-row">
       <span><b>Part of</b> the Kārearea section</span>
-      <span><b>Status</b> Working guide</span>
+      <span><b>Status</b> Designed workflow &mdash; pilot pending</span>
     </div>
   </div>
 </header>
@@ -73,6 +73,9 @@
 
 <section id="s1">
   <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">What building with AI means</h2></div>
+  <div class="callout warn">
+    <p><b>Status note.</b> This guide describes the MCP build workflow Kārearea is designed around. The MCP tools, change-set checks and review screens exist, but the complete loop has not yet been piloted end to end in real use. Treat it as the intended process, not a proven case study.</p>
+  </div>
   <p>Kārearea takes a deliberately different approach to building a planning model. There is no rules editor, cube designer or process editor in the browser. A model is a folder of plain YAML and SQL files held in Git, a version-control system: dimensions, tables, calculation steps, assertions, versions, security, apps and reports. An AI assistant drafts those files; the engine runs them; people decide whether the result is right.</p>
   <p>The AI is not a button inside Kārearea. It is an external assistant that can use <strong>MCP</strong> — the Model Context Protocol — such as Claude Code or OpenCode. The assistant chats with you in ordinary language, but its work on Kārearea happens through a controlled server: the Kārearea MCP server. That connection is what lets it read the model, write a proposed change, run the checks and ask for it to be reviewed, without ever editing the live model.</p>
   <div class="callout note">
