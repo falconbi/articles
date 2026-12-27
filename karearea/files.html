@@ -305,6 +305,12 @@ columns:
 
   <h3>The Model map draws this graph</h3>
   <p>The <strong>Model map</strong> (under the Admin or Model menu) shows these files as one picture: input tables as rounded pills on the left, steps as amber shapes in the middle and calculated tables as blue boxes, flowing left to right in run order. The map is generated from the declared reads and writes, so it cannot drift from the files: add a dependency and it appears when the model reloads.</p>
+  <figure class="fig shot">
+    <a href="images/files-model-map.png" target="_blank" rel="noopener" title="Open full-size Model map screenshot">
+      <img src="images/files-model-map.png" alt="Kārearea Model map for Harbour Group Budget showing input tables as green pills, connected through amber steps to blue calculated tables across the full plan." loading="lazy">
+    </a>
+    <figcaption><b>The Model map for Harbour Group Budget.</b> Input tables sit on the left as green pills, steps appear as amber shapes and calculated tables as blue boxes. Every arrow comes from a declared <code>reads</code> or <code>writes</code> entry in the step files.</figcaption>
+  </figure>
   <div class="cards-2">
     <div class="mini-card">
       <span class="kicker-sm">Search and focus</span>
@@ -327,6 +333,13 @@ columns:
       <p>On Review changes, the map highlights the files the change set edits and everything downstream of them, so a reviewer can see the blast radius before approving.</p>
     </div>
   </div>
+
+  <figure class="fig shot">
+    <a href="images/files-model-map-step.png" target="_blank" rel="noopener" title="Open full-size Model map step detail screenshot">
+      <img src="images/files-model-map-step.png" alt="Kārearea Model map with the Intercompany match lines step selected, showing the step description, its JavaScript logic, the tables it reads and writes and the assertion status." loading="lazy">
+    </a>
+    <figcaption><b>Clicking a step opens its file in context.</b> The panel shows the plain-English description, reads and writes, the JavaScript or SQL logic, the assertions that cover it and when it last ran.</figcaption>
+  </figure>
 
   <h3>How to get a read on a model quickly</h3>
   <p>When you open an unfamiliar model, work from the outside in rather than reading every file:</p>
