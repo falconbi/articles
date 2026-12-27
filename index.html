@@ -49,7 +49,17 @@
   .article-item{display:block;padding:.28rem 0;border-bottom:0}
   .article-item:first-child{border-top:0}
   .article-tags{display:none}
-  .article-body h3{font-size:.92rem;font-weight:500;margin:0;line-height:1.35}
+  .article-body h3{font-size:.92rem;font-weight:500;margin:0;line-height:1.45}
+  .inline-tag{display:inline-block;vertical-align:middle;margin-left:.3rem;padding:.03rem .28rem;border:1px solid var(--border);border-radius:3px;font-family:var(--mono);font-size:.5rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-muted);background:var(--surface);white-space:nowrap}
+  .inline-tag.tm1{background:var(--navy-tint);color:var(--navy);border-color:color-mix(in srgb,var(--navy) 22%,transparent)}
+  .inline-tag.pigment{background:var(--violet-tint);color:var(--violet);border-color:color-mix(in srgb,var(--violet) 22%,transparent)}
+  .inline-tag.method{background:var(--forest-tint);color:var(--forest);border-color:color-mix(in srgb,var(--forest) 22%,transparent)}
+  .inline-tag.compare{background:var(--sienna-tint);color:var(--sienna);border-color:color-mix(in srgb,var(--sienna) 22%,transparent)}
+  .area-more{margin:.55rem 0 0;font-size:.78rem;line-height:1.6;color:var(--ink-soft)}
+  .area-more b{color:var(--ink-muted);font-weight:600}
+  .area-more a{color:var(--teal);text-decoration:none}
+  .area-more a:hover{text-decoration:underline}
+  .topbar-links{flex-wrap:wrap;justify-content:flex-end;row-gap:.35rem}
   .tools-section{grid-column:1/-1;padding:1rem 0 1.4rem}
   .tools-layout{display:flex!important;align-items:center;gap:2rem}
   .tools-section .area-desc{display:none}
@@ -67,13 +77,14 @@
   <nav class="topbar-links" aria-label="Site sections">
     <a href="#karearea">Kārearea</a>
     <a href="#aimcp">AI &amp; MCP</a>
-    <a href="#security">Security</a>
-    <a href="#deploy">Deploy</a>
+    <a href="#modeldesign">Architecture</a>
+    <a href="#security">Security &amp; Deploy</a>
+    <a href="#lenses">Lenses</a>
     <a href="#apportionment">Apportionment</a>
     <a href="#consolidation">Consolidation</a>
-    <a href="#modeldesign">Model Design</a>
     <a href="#cashflow">Cash Flow</a>
-    <a href="#patterns">Pigment</a>
+    <a href="#platform">Platform</a>
+    <a href="#patterns">Hierarchies</a>
     <a href="#videos">Videos</a>
     <a href="https://github.com/falconbi" target="_blank" rel="noopener">GitHub ↗</a>
   </nav>
@@ -103,243 +114,56 @@
       </div>
       <ul class="article-list">
         <li class="article-item">
-          <div class="article-tags"><span class="tag method">Architecture</span><span class="tag method">SQL &amp; MCP</span></div>
           <div class="article-body">
-            <h3><a href="karearea/index.html" title="Notes from building Kārearea as an advanced research project testing DuckDB, SQLite, Git-backed YAML and an MCP in real-sized planning models with advanced stress testing, how it compares with TM1, Pigment and Anaplan, and where the boundaries sit.">Kārearea: Do You Need a Cube Engine? Testing Connected Planning on DuckDB and MCP</a></h3>
+            <h3><a href="karearea/index.html" title="Notes from building Kārearea as an advanced research project testing DuckDB, SQLite, Git-backed YAML and an MCP in real-sized planning models with advanced stress testing, how it compares with TM1, Pigment and Anaplan, and where the boundaries sit.">Kārearea: Do You Need a Cube Engine? Testing Connected Planning on DuckDB and MCP</a> <span class="inline-tag method">Architecture</span> <span class="inline-tag method">SQL &amp; MCP</span></h3>
           </div>
         </li>
         <li class="article-item">
-          <div class="article-tags"><span class="tag method">AI</span><span class="tag method">MCP</span></div>
           <div class="article-body">
-            <h3><a href="karearea/building-with-ai.html" title="How an AI assistant builds or changes a Kārearea model through MCP: a plain model brief, an isolated Git change set, automatic checks and human review before anything goes live.">Building with AI in Kārearea</a></h3>
+            <h3><a href="karearea/building-with-ai.html" title="How an AI assistant builds or changes a Kārearea model through MCP: a plain model brief, an isolated Git change set, automatic checks and human review before anything goes live.">Building with AI in Kārearea</a> <span class="inline-tag method">AI</span> <span class="inline-tag method">MCP</span></h3>
           </div>
         </li>
         <li class="article-item">
-          <div class="article-tags"><span class="tag method">Financial Consolidation</span><span class="tag method">Kārearea</span></div>
           <div class="article-body">
-            <h3><a href="Karearea_Consolidation/index.html" title="A guided walkthrough of financial consolidation in Kārearea, screen by screen: ownership, trial balances, journals, foreign exchange translation, intercompany elimination, acquisitions, deferred tax, consolidation worksheet, statements and checks.">Financial Consolidation in Kārearea</a></h3>
-          </div>
-        </li>
-        <li class="article-item">
-          <div class="article-tags"><span class="tag method">Analysis</span></div>
-          <div class="article-body">
-            <h3><a href="karearea/analysis.html" title="The Analysis tab: an Excel-like pivot over a model table and version, with hierarchy expand/collapse, filters, totals, compare, trace, drill and planned slice-and-dice features.">Analysis and pivots</a></h3>
-          </div>
-        </li>
-        <li class="article-item">
-          <div class="article-tags"><span class="tag method">Sheets</span></div>
-          <div class="article-body">
-            <h3><a href="karearea/sheets.html" title="Pulling Kārearea views and bespoke pivots into Google Sheets, editing input cells and saving them safely back through the Kārearea API.">Google Sheets add-on</a></h3>
-          </div>
-        </li>
-        <li class="article-item">
-          <div class="article-tags"><span class="tag method">Excel</span></div>
-          <div class="article-body">
-            <h3><a href="karearea/excel.html" title="Planning notes for the Kārearea Excel add-in: Office.js, Microsoft 365 sign-in and the same API contract as the web app and Sheets add-on.">Excel add-in</a></h3>
-          </div>
-        </li>
-        <li class="article-item">
-          <div class="article-tags"><span class="tag method">Security</span></div>
-          <div class="article-body">
-            <h3><a href="karearea/security.html" title="How Kārearea enforces roles, slices, sensitive tables, small-group protection, spreadsheet tokens and audit on the server.">Security in detail</a></h3>
-          </div>
-        </li>
-        <li class="article-item">
-          <div class="article-tags"><span class="tag method">Install</span></div>
-          <div class="article-body">
-            <h3><a href="karearea/install.html" title="Install Kārearea with Docker, create the first administrator, add users to security.yaml and connect the Google Sheets add-on.">Install and run</a></h3>
+            <h3><a href="Karearea_Consolidation/index.html" title="A guided walkthrough of financial consolidation in Kārearea, screen by screen: ownership, trial balances, journals, foreign exchange translation, intercompany elimination, acquisitions, deferred tax, consolidation worksheet, statements and checks.">Financial Consolidation in Kārearea</a> <span class="inline-tag method">Financial Consolidation</span> <span class="inline-tag method">Kārearea</span></h3>
           </div>
         </li>
       </ul>
+        <p class="area-more"><b>Guides &amp; add-ons:</b> <a href="karearea/analysis.html">Analysis and pivots</a> · <a href="karearea/sheets.html">Google Sheets add-on</a> · <a href="karearea/excel.html">Excel add-in</a> · <a href="karearea/security.html">Security in detail</a> · <a href="karearea/install.html">Install and run</a></p>
     </div>
   </section>
 
   <section class="topic-area" id="aimcp" style="--area-color:var(--sienna)">
     <div class="area-layout">
       <div class="area-meta">
-        <div class="area-label">Method</div>
+        <div class="area-label">Architecture & AI</div>
         <h2 class="area-title">AI &amp; MCP</h2>
-        <p class="area-desc">Building TM1 models by conversation — how an AI reaches the model through an MCP, and what the tooling underneath it must provide.</p>
+        <p class="area-desc">How an AI reaches a planning model through MCP: the plain-English primer, model build logs, governance lessons and Kārearea’s build workflow.</p>
       </div>
       <ul class="article-list">
         <li class="article-item">
-          <div class="article-tags"><span class="tag tm1">TM1</span><span class="tag method">Architecture</span></div>
           <div class="article-body">
-            <h3><a href="tm1-server-per-module/index.html" title="A discussion, not a recommendation: one TM1 server per module, each self-contained, linked by simple contracts. Why TM1 has been one server, what v12 and AI change, how it could work, and the pros and cons.">One Big Server? Rethinking TM1 architecture</a></h3>
+            <h3><a href="mcp-for-fpa/index.html" title="A plain-English guide for TM1 and FP&amp;A teams: what an MCP server is, what it can do with a planning model, how to get one, what working with one is like, and what to think about before you switch it on.">MCP for FP&amp;A: what it is, and what to think about first</a> <span class="inline-tag tm1">TM1</span> <span class="inline-tag method">MCP</span></h3>
           </div>
         </li>
         <li class="article-item">
-          <div class="article-tags"><span class="tag tm1">TM1</span><span class="tag method">Lenses</span></div>
           <div class="article-body">
-            <h3><a href="lenses-workforce/index.html" title="A Workforce Planning application built on TM1, shown screen by screen: positions, people, approvals, matching, budget and headcount. How the pages are built and what changes when the screen is part of the model.">A new UI for planning: Workforce Planning on TM1</a></h3>
+            <h3><a href="three-models-ai-guardrails/index.html" title="Three TM1 models built by AI — allocations, workforce planning and a statutory consolidation. The first went wrong in instructive ways; the third matched 26 published answers. What changed was not the AI but the rules, checks and way of working around it.">Three Models, One Lesson</a> <span class="inline-tag tm1">TM1</span> <span class="inline-tag method">MCP</span></h3>
           </div>
         </li>
         <li class="article-item">
-          <div class="article-tags"><span class="tag tm1">TM1</span><span class="tag method">MCP</span></div>
           <div class="article-body">
-            <h3><a href="mcp-for-fpa/index.html" title="A plain-English guide for TM1 and FP&amp;A teams: what an MCP server is, what it can do with a planning model, how to get one, what working with one is like, and what to think about before you switch it on.">MCP for FP&amp;A: what it is, and what to think about first</a></h3>
+            <h3><a href="tm1-mcp-build-test.html" title="Described a workforce planning model to an AI and let it build, inspect and change the model through conversation. A second test of the approach — the MCP plumbing, the conventions it learned, and the questions still open.">Building a TM1 model by conversation</a> <span class="inline-tag tm1">TM1</span> <span class="inline-tag method">MCP</span></h3>
           </div>
         </li>
         <li class="article-item">
-          <div class="article-tags"><span class="tag tm1">TM1</span><span class="tag method">MCP</span></div>
           <div class="article-body">
-            <h3><a href="tm1-mcp-build-test.html" title="Described a workforce planning model to an AI and let it build, inspect and change the model through conversation. A second test of the approach — the MCP plumbing, the conventions it learned, and the questions still open.">Building a TM1 model by conversation</a></h3>
+            <h3><a href="consolidation-built-by-ai/index.html" title="A statutory group consolidation in TM1, built by AI through an MCP, test-first against 26 published examples, in four days. Phases, research, test data, design, mistakes and lessons.">Building a Consolidation Engine with AI</a> <span class="inline-tag tm1">TM1</span> <span class="inline-tag method">AI</span></h3>
           </div>
         </li>
         <li class="article-item">
-          <div class="article-tags"><span class="tag tm1">TM1</span><span class="tag method">MCP</span></div>
           <div class="article-body">
-            <h3><a href="consolidation-built-by-ai/index.html" title="A statutory group consolidation in TM1, built by AI through an MCP, test-first against 26 published examples, in four days. Phases, research, test data, design, mistakes and lessons.">Building a Consolidation Engine with AI</a></h3>
-          </div>
-        </li>
-        <li class="article-item">
-          <div class="article-tags"><span class="tag tm1">TM1</span><span class="tag method">MCP</span></div>
-          <div class="article-body">
-            <h3><a href="three-models-ai-guardrails/index.html" title="Three TM1 models built by AI — allocations, workforce planning and a statutory consolidation. The first went wrong in instructive ways; the third matched 26 published answers. What changed was not the AI but the rules, checks and way of working around it.">Three Models, One Lesson</a></h3>
-          </div>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="topic-area" id="security" style="--area-color:var(--navy)">
-    <div class="area-layout">
-      <div class="area-meta">
-        <div class="area-label">Practice</div>
-        <h2 class="area-title">Security &amp; Governance</h2>
-        <p class="area-desc">Who can sign in, what they may do, and how changes reach production under control — tested on real servers, unconfirmed points marked.</p>
-      </div>
-      <ul class="article-list">
-        <li class="article-item">
-          <div class="article-tags"><span class="tag tm1">TM1</span><span class="tag method">Security</span></div>
-          <div class="article-body">
-            <h3><a href="authentication-guide/index.html" title="Every way a person or a program can sign in to IBM Planning Analytics (TM1), explained in plain English: native, LDAP, CAM username/password and single sign-on, Windows integrated, v12 API keys and tokens, OpenID Connect, and PAW. How each works, how to set it up, and what goes wrong.">How signing in to TM1 works — a plain-English guide</a></h3>
-          </div>
-        </li>
-        <li class="article-item">
-          <div class="article-tags"><span class="tag tm1">TM1</span><span class="tag method">Security</span></div>
-          <div class="article-body">
-            <h3><a href="tm1-html-apps-security/index.html" title="PAW handled the browser. When the screen is HTML you author, or an AI writes, you inherit that layer — the five decisions, the three failures and the eight checks to run before anything reaches a user.">HTML apps on TM1: the security layer you now own</a></h3>
-          </div>
-        </li>
-        <li class="article-item">
-          <div class="article-tags"><span class="tag tm1">TM1</span><span class="tag method">Governance</span></div>
-          <div class="article-body">
-            <h3><a href="governed-tm1-deploys/index.html" title="How TM1 deploys were made to ship exactly one change set: a home-built REST pipeline, TM1's built-in Git, the whole-branch problem, and the release-commit fix. With diagrams.">Governed TM1 deploys: from change sets to TM1 Git</a></h3>
-          </div>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="topic-area" id="deploy" style="--area-color:var(--teal)">
-    <div class="area-layout">
-      <div class="area-meta">
-        <div class="area-label">Practice</div>
-        <h2 class="area-title">Deployment</h2>
-        <p class="area-desc">How a change travels from DEV to PROD: change sets, releases, drift, recovery and model-owned Lenses.</p>
-      </div>
-      <ul class="article-list">
-        <li class="article-item">
-          <div class="article-tags"><span class="tag tm1">TM1</span><span class="tag method">Deploy</span></div>
-          <div class="article-body">
-            <h3><a href="how-tm1-deploys-work/index.html" title="The whole deploy as one numbered process: change sets, Git and TM1 Git, refreshing DEV from PROD with a three-way compare, review stops, the deploy itself, recovery, and what testing on live servers found. With diagrams.">How a TM1 deploy works: refresh first, then ship</a></h3>
-          </div>
-        </li>
-        <li class="article-item">
-          <div class="article-tags"><span class="tag tm1">TM1</span><span class="tag method">Lenses</span></div>
-          <div class="article-body">
-            <h3><a href="deploying-lenses/index.html" title="Why Lenses are a separate deploy path, how compare uses content fingerprints, what blocks a deploy, and how approval, checking and history work.">Deploying Lenses: a separate path from Git</a></h3>
-          </div>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="topic-area" id="apportionment" style="--area-color:var(--teal)">
-    <div class="area-layout">
-      <div class="area-meta">
-        <div class="area-label">Methodology</div>
-        <h2 class="area-title">Cost Apportionment</h2>
-        <p class="area-desc">Reciprocal allocation, Leontief modelling, and platform implementations.</p>
-      </div>
-      <ul class="article-list">
-        <li class="article-item">
-          <div class="article-tags"><span class="tag method">Method</span></div>
-          <div class="article-body">
-            <h3><a href="reciprocal-apportionment.html" title="Mutual services, the three methods compared, a worked example, and how planning systems handle the circular dependency.">Reciprocal apportionment — when cost flows both ways</a></h3>
-          </div>
-        </li>
-        <li class="article-item">
-          <div class="article-tags"><span class="tag method">Method</span></div>
-          <div class="article-body">
-            <h3><a href="cost-apportionment-executive.html" title="Five-stage model overview for decision-makers. What it does, why it matters, and what to look for in a good implementation.">Cost apportionment, explained — executive briefing</a></h3>
-          </div>
-        </li>
-        <li class="article-item">
-          <div class="article-tags"><span class="tag pigment">Pigment</span></div>
-          <div class="article-body">
-            <h3><a href="cost-apportionment.html" title="Full technical reference: all 11 dimensions, transaction lists, metrics, reciprocal settlements, control checks, and board layouts.">Cost Apportionment in Pigment — a five-stage engine</a></h3>
-          </div>
-        </li>
-        <li class="article-item">
-          <div class="article-tags"><span class="tag tm1">TM1</span></div>
-          <div class="article-body">
-            <h3><a href="tm1-apportionment/index.html" title="Full TM1 implementation: 10-cube data model, five-stage chain (TM1 rules + Python reciprocal iteration), VAL validation gate, and RC reconciliation checks.">Activity Based Cost Apportionment in TM1</a></h3>
-          </div>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="topic-area" id="consolidation" style="--area-color:var(--navy)">
-    <div class="area-layout">
-      <div class="area-meta">
-        <div class="area-label">Methodology</div>
-        <h2 class="area-title">Financial Consolidation</h2>
-        <p class="area-desc">Hierarchy design, ownership structures, and multi-entity consolidation.</p>
-      </div>
-      <ul class="article-list">
-        <li class="article-item">
-          <div class="article-tags"><span class="tag tm1">TM1</span></div>
-          <div class="article-body">
-            <h3><a href="consolidation-hierarchy-design/index.html" title="Design notes covering consolidation dimension structure, ownership hierarchies, minority interest, intercompany eliminations, and the translation stage in Planning Analytics.">Financial Consolidation Hierarchy Design in TM1</a></h3>
-          </div>
-        </li>
-        <li class="article-item">
-          <div class="article-tags"><span class="tag tm1">TM1</span></div>
-          <div class="article-body">
-            <h3><a href="consolidation-second-design/index.html" title="Four simple dimensions instead of path-encoded elements. Both designs tested against 26 textbook and ACCA examples; same answers, less to maintain.">Consolidation in TM1: A Second Design</a></h3>
-          </div>
-        </li>
-        <li class="article-item">
-          <div class="article-tags"><span class="tag tm1">TM1</span><span class="tag method">AI</span></div>
-          <div class="article-body">
-            <h3><a href="consolidation-built-by-ai/index.html" title="A statutory group consolidation in TM1, built by AI through an MCP, test-first against 26 published examples, in four days. Phases, research, test data, design, mistakes and lessons.">Building a Consolidation Engine with AI</a></h3>
-          </div>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="topic-area" id="cashflow" style="--area-color:var(--forest)">
-    <div class="area-layout">
-      <div class="area-meta">
-        <div class="area-label">Methodology</div>
-        <h2 class="area-title">Cash Flow</h2>
-        <p class="area-desc">Integrated cash flow forecasting linked to the P&amp;L and balance sheet.</p>
-      </div>
-      <ul class="article-list">
-        <li class="article-item">
-          <div class="article-tags"><span class="tag method">Agnostic</span></div>
-          <div class="article-body">
-            <h3><a href="cash-flow-direct-method/index.html" title="A posting-engine approach for integrated direct-method cash flow and balance sheet forecasting. Platform-agnostic design with TM1 implementation notes.">Forecast Cash Flow &amp; Balance Sheet — Design</a></h3>
-          </div>
-        </li>
-        <li class="article-item">
-          <div class="article-tags"><span class="tag pigment">Pigment</span></div>
-          <div class="article-body">
-            <h3><a href="pigment-meets-CF-design.html" title="Mapping the posting-engine brief against what a Pigment build actually delivers. Engine pipeline, account routing architecture, requirement-by-requirement verdict, and where the real complexity lives.">Does Pigment meet the design?</a></h3>
+            <h3><a href="karearea/building-with-ai.html" title="How an AI assistant builds or changes a Kārearea model through MCP: a plain model brief, an isolated Git change set, automatic checks and human review before anything goes live.">Building with AI in Kārearea</a> <span class="inline-tag method">AI</span> <span class="inline-tag method">MCP</span></h3>
           </div>
         </li>
       </ul>
@@ -350,14 +174,164 @@
     <div class="area-layout">
       <div class="area-meta">
         <div class="area-label">Architecture</div>
-        <h2 class="area-title">Model Design</h2>
-        <p class="area-desc">How planning models are shaped, what each shape does well, and what it takes to keep them good as they grow.</p>
+        <h2 class="area-title">Model Architecture</h2>
+        <p class="area-desc">How planning models are shaped and compared — cube-engine trade-offs, model shapes and keeping a model good as it grows.</p>
       </div>
       <ul class="article-list">
         <li class="article-item">
-          <div class="article-tags"><span class="tag tm1">TM1</span><span class="tag method">Architecture</span></div>
           <div class="article-body">
-            <h3><a href="four-shapes-of-tm1.html" title="Four planning models — a template, a bespoke build, a focused production model and a framework. All successful, each with a gap in a different place, and what those gaps teach about model architecture.">Four Shapes of TM1</a></h3>
+            <h3><a href="karearea/index.html" title="Notes from building Kārearea as an advanced research project testing DuckDB, SQLite, Git-backed YAML and an MCP in real-sized planning models with advanced stress testing, how it compares with TM1, Pigment and Anaplan, and where the boundaries sit.">Kārearea: Do You Need a Cube Engine? Testing Connected Planning on DuckDB and MCP</a> <span class="inline-tag method">Architecture</span> <span class="inline-tag method">SQL &amp; MCP</span></h3>
+          </div>
+        </li>
+        <li class="article-item">
+          <div class="article-body">
+            <h3><a href="four-shapes-of-tm1.html" title="Four planning models — a template, a bespoke build, a focused production model and a framework. All successful, each with a gap in a different place, and what those gaps teach about model architecture.">Four Shapes of TM1</a> <span class="inline-tag tm1">TM1</span> <span class="inline-tag method">Architecture</span></h3>
+          </div>
+        </li>
+        <li class="article-item">
+          <div class="article-body">
+            <h3><a href="tm1-server-per-module/index.html" title="A discussion, not a recommendation: one TM1 server per module, each self-contained, linked by simple contracts. Why TM1 has been one server, what v12 and AI change, how it could work, and the pros and cons.">One Big Server? Rethinking TM1 architecture</a> <span class="inline-tag tm1">TM1</span> <span class="inline-tag method">Architecture</span></h3>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <span id="deploy"></span>
+  <section class="topic-area" id="security" style="--area-color:var(--navy)">
+    <div class="area-layout">
+      <div class="area-meta">
+        <div class="area-label">Governance & Operations</div>
+        <h2 class="area-title">Security &amp; Change Control</h2>
+        <p class="area-desc">Who can sign in, what they may do, and how changes reach production under control — tested on real servers, unconfirmed points marked.</p>
+      </div>
+      <ul class="article-list">
+        <li class="article-item">
+          <div class="article-body">
+            <h3><a href="authentication-guide/index.html" title="Every way a person or a program can sign in to IBM Planning Analytics (TM1), explained in plain English: native, LDAP, CAM username/password and single sign-on, Windows integrated, v12 API keys and tokens, OpenID Connect, and PAW. How each works, how to set it up, and what goes wrong.">How signing in to TM1 works — a plain-English guide</a> <span class="inline-tag tm1">TM1</span> <span class="inline-tag method">Security</span></h3>
+          </div>
+        </li>
+        <li class="article-item">
+          <div class="article-body">
+            <h3><a href="governed-tm1-deploys/index.html" title="How TM1 deploys were made to ship exactly one change set: a home-built REST pipeline, TM1's built-in Git, the whole-branch problem, and the release-commit fix. With diagrams.">Governed TM1 deploys: from change sets to TM1 Git</a> <span class="inline-tag tm1">TM1</span> <span class="inline-tag method">Governance</span></h3>
+          </div>
+        </li>
+        <li class="article-item">
+          <div class="article-body">
+            <h3><a href="how-tm1-deploys-work/index.html" title="The whole deploy as one numbered process: change sets, Git and TM1 Git, refreshing DEV from PROD with a three-way compare, review stops, the deploy itself, recovery, and what testing on live servers found. With diagrams.">How a TM1 deploy works: refresh first, then ship</a> <span class="inline-tag tm1">TM1</span> <span class="inline-tag method">Deploy</span></h3>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="topic-area" id="lenses" style="--area-color:var(--indigo)">
+    <div class="area-layout">
+      <div class="area-meta">
+        <div class="area-label">Apps &amp; UI</div>
+        <h2 class="area-title">Lenses &amp; Custom UIs</h2>
+        <p class="area-desc">Custom planning screens and HTML reports built on the model: a worked Workforce Planning UI, the security layer they own and how they deploy.</p>
+      </div>
+      <ul class="article-list">
+        <li class="article-item">
+          <div class="article-body">
+            <h3><a href="lenses-workforce/index.html" title="A Workforce Planning application built on TM1, shown screen by screen: positions, people, approvals, matching, budget and headcount. How the pages are built and what changes when the screen is part of the model.">A new UI for planning: Workforce Planning on TM1</a> <span class="inline-tag tm1">TM1</span> <span class="inline-tag method">Lenses</span></h3>
+          </div>
+        </li>
+        <li class="article-item">
+          <div class="article-body">
+            <h3><a href="tm1-html-apps-security/index.html" title="PAW handled the browser. When the screen is HTML you author, or an AI writes, you inherit that layer — the five decisions, the three failures and the eight checks to run before anything reaches a user.">HTML apps on TM1: the security layer you now own</a> <span class="inline-tag tm1">TM1</span> <span class="inline-tag method">Security</span></h3>
+          </div>
+        </li>
+        <li class="article-item">
+          <div class="article-body">
+            <h3><a href="deploying-lenses/index.html" title="Why Lenses are a separate deploy path, how compare uses content fingerprints, what blocks a deploy, and how approval, checking and history work.">Deploying Lenses: a separate path from Git</a> <span class="inline-tag tm1">TM1</span> <span class="inline-tag method">Lenses</span></h3>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="topic-area" id="apportionment" style="--area-color:var(--teal)">
+    <div class="area-layout">
+      <div class="area-meta">
+        <div class="area-label">Domain Methodology</div>
+        <h2 class="area-title">Cost Apportionment</h2>
+        <p class="area-desc">Reciprocal allocation, Leontief modelling, and platform implementations.</p>
+      </div>
+      <ul class="article-list">
+        <li class="article-item">
+          <div class="article-body">
+            <h3><a href="reciprocal-apportionment.html" title="Mutual services, the three methods compared, a worked example, and how planning systems handle the circular dependency.">Reciprocal apportionment — when cost flows both ways</a> <span class="inline-tag method">Method</span></h3>
+          </div>
+        </li>
+        <li class="article-item">
+          <div class="article-body">
+            <h3><a href="cost-apportionment-executive.html" title="Five-stage model overview for decision-makers. What it does, why it matters, and what to look for in a good implementation.">Cost apportionment, explained — executive briefing</a> <span class="inline-tag method">Method</span></h3>
+          </div>
+        </li>
+        <li class="article-item">
+          <div class="article-body">
+            <h3><a href="cost-apportionment.html" title="Full technical reference: all 11 dimensions, transaction lists, metrics, reciprocal settlements, control checks, and board layouts.">Cost Apportionment in Pigment — a five-stage engine</a> <span class="inline-tag pigment">Pigment</span></h3>
+          </div>
+        </li>
+        <li class="article-item">
+          <div class="article-body">
+            <h3><a href="tm1-apportionment/index.html" title="Full TM1 implementation: 10-cube data model, five-stage chain (TM1 rules + Python reciprocal iteration), VAL validation gate, and RC reconciliation checks.">Activity Based Cost Apportionment in TM1</a> <span class="inline-tag tm1">TM1</span></h3>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="topic-area" id="consolidation" style="--area-color:var(--navy)">
+    <div class="area-layout">
+      <div class="area-meta">
+        <div class="area-label">Domain Methodology</div>
+        <h2 class="area-title">Financial Consolidation</h2>
+        <p class="area-desc">Hierarchy design, ownership structures, AI-built engines and Kārearea’s full consolidation walkthrough.</p>
+      </div>
+      <ul class="article-list">
+        <li class="article-item">
+          <div class="article-body">
+            <h3><a href="Karearea_Consolidation/index.html" title="A guided walkthrough of financial consolidation in Kārearea, screen by screen: ownership, trial balances, journals, foreign exchange translation, intercompany elimination, acquisitions, deferred tax, consolidation worksheet, statements and checks.">Financial Consolidation in Kārearea</a> <span class="inline-tag method">Financial Consolidation</span> <span class="inline-tag method">Kārearea</span></h3>
+          </div>
+        </li>
+        <li class="article-item">
+          <div class="article-body">
+            <h3><a href="consolidation-hierarchy-design/index.html" title="Design notes covering consolidation dimension structure, ownership hierarchies, minority interest, intercompany eliminations, and the translation stage in Planning Analytics.">Financial Consolidation Hierarchy Design in TM1</a> <span class="inline-tag tm1">TM1</span></h3>
+          </div>
+        </li>
+        <li class="article-item">
+          <div class="article-body">
+            <h3><a href="consolidation-second-design/index.html" title="Four simple dimensions instead of path-encoded elements. Both designs tested against 26 textbook and ACCA examples; same answers, less to maintain.">Consolidation in TM1: A Second Design</a> <span class="inline-tag tm1">TM1</span></h3>
+          </div>
+        </li>
+        <li class="article-item">
+          <div class="article-body">
+            <h3><a href="consolidation-built-by-ai/index.html" title="A statutory group consolidation in TM1, built by AI through an MCP, test-first against 26 published examples, in four days. Phases, research, test data, design, mistakes and lessons.">Building a Consolidation Engine with AI</a> <span class="inline-tag tm1">TM1</span> <span class="inline-tag method">AI</span></h3>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="topic-area" id="cashflow" style="--area-color:var(--forest)">
+    <div class="area-layout">
+      <div class="area-meta">
+        <div class="area-label">Domain Methodology</div>
+        <h2 class="area-title">Cash Flow</h2>
+        <p class="area-desc">Integrated cash flow forecasting linked to the P&amp;L and balance sheet.</p>
+      </div>
+      <ul class="article-list">
+        <li class="article-item">
+          <div class="article-body">
+            <h3><a href="cash-flow-direct-method/index.html" title="A posting-engine approach for integrated direct-method cash flow and balance sheet forecasting. Platform-agnostic design with TM1 implementation notes.">Forecast Cash Flow &amp; Balance Sheet — Design</a> <span class="inline-tag method">Agnostic</span></h3>
+          </div>
+        </li>
+        <li class="article-item">
+          <div class="article-body">
+            <h3><a href="pigment-meets-CF-design.html" title="Mapping the posting-engine brief against what a Pigment build actually delivers. Engine pipeline, account routing architecture, requirement-by-requirement verdict, and where the real complexity lives.">Does Pigment meet the design?</a> <span class="inline-tag pigment">Pigment</span></h3>
           </div>
         </li>
       </ul>
@@ -367,27 +341,24 @@
   <section class="topic-area" id="platform" style="--area-color:var(--sienna)">
     <div class="area-layout">
       <div class="area-meta">
-        <div class="area-label">Comparison</div>
+        <div class="area-label">Evaluation</div>
         <h2 class="area-title">Platform Selection</h2>
-        <p class="area-desc">Structured comparison of EPM planning platforms.</p>
+        <p class="area-desc">Choosing between planning engines: scorecards, governance trade-offs and engine comparisons.</p>
       </div>
       <ul class="article-list">
         <li class="article-item">
-          <div class="article-tags"><span class="tag compare">Interactive</span></div>
           <div class="article-body">
-            <h3><a href="planning-platform-scorecard.html" title="An interactive scorecard comparing IBM Planning Analytics and Pigment across 25 criteria. Adjust weightings to reflect your organisation's priorities and see the verdict shift.">IBM PA vs Pigment — Weighted Decision Scorecard</a></h3>
+            <h3><a href="planning-platform-scorecard.html" title="An interactive scorecard comparing IBM Planning Analytics and Pigment across 25 criteria. Adjust weightings to reflect your organisation's priorities and see the verdict shift.">IBM PA vs Pigment — Weighted Decision Scorecard</a> <span class="inline-tag compare">Interactive</span></h3>
           </div>
         </li>
         <li class="article-item">
-          <div class="article-tags"><span class="tag method">Method</span></div>
           <div class="article-body">
-            <h3><a href="two-governances-combined.html" title="The trade-off every EPM platform makes against itself. Control governs form; proximity governs meaning — and the gate between them is the same for every tool. Which failure can your organisation least afford?">Two kinds of governance</a></h3>
+            <h3><a href="two-governances-combined.html" title="The trade-off every EPM platform makes against itself. Control governs form; proximity governs meaning — and the gate between them is the same for every tool. Which failure can your organisation least afford?">Two kinds of governance</a> <span class="inline-tag method">Method</span></h3>
           </div>
         </li>
         <li class="article-item">
-          <div class="article-tags"><span class="tag compare">Concept</span></div>
           <div class="article-body">
-            <h3><a href="pigment-vs-tm1-plain.html" title="A plain-language comparison of the two engines. How each scales, how each handles a calculation that depends on its own result, and an interactive cost-of-change matrix showing where each is cheap — and where it is not.">Pigment and TM1: matching the engine to the work</a></h3>
+            <h3><a href="pigment-vs-tm1-plain.html" title="A plain-language comparison of the two engines. How each scales, how each handles a calculation that depends on its own result, and an interactive cost-of-change matrix showing where each is cheap — and where it is not.">Pigment and TM1: matching the engine to the work</a> <span class="inline-tag compare">Concept</span></h3>
           </div>
         </li>
       </ul>
@@ -397,45 +368,39 @@
   <section class="topic-area" id="patterns" style="--area-color:var(--violet)">
     <div class="area-layout">
       <div class="area-meta">
-        <div class="area-label">Pigment</div>
-        <h2 class="area-title">Pigment Patterns</h2>
-        <p class="area-desc">Edge cases and implementation patterns discovered in live Pigment builds.</p>
+        <div class="area-label">Patterns</div>
+        <h2 class="area-title">Hierarchies &amp; Pigment Patterns</h2>
+        <p class="area-desc">Ragged, balanced and lean hierarchies, COA mapping and Pigment formula traps — mostly portable to any planning tool.</p>
       </div>
       <ul class="article-list">
         <li class="article-item">
-          <div class="article-tags"><span class="tag pigment">Pigment</span></div>
           <div class="article-body">
-            <h3><a href="pigment-if-scope.html" title="A 13-branch IF formula silently inflated reconciliation totals by exactly 12×. How eager evaluation, dimension alignment, and default aggregation combine to produce a silent multiplier — and the isolation pattern that prevents it.">IF() Dimensional Scope Contamination — Case Study</a></h3>
+            <h3><a href="Hierarchy Patterns/00_ragged_hierarchies_concepts.html" title="What ragged hierarchies are, why they break standard consolidation logic, and the three principal patterns for handling them cleanly in Pigment.">Ragged Hierarchies — Concepts &amp; Patterns</a> <span class="inline-tag pigment">Pigment</span></h3>
           </div>
         </li>
         <li class="article-item">
-          <div class="article-tags"><span class="tag pigment">Pigment</span></div>
           <div class="article-body">
-            <h3><a href="Hierarchy Patterns/00_ragged_hierarchies_concepts.html" title="What ragged hierarchies are, why they break standard consolidation logic, and the three principal patterns for handling them cleanly in Pigment.">Ragged Hierarchies — Concepts &amp; Patterns</a></h3>
+            <h3><a href="Hierarchy Patterns/coa-to-reporting-tiers.html" title="The full implementation pattern for converting a flat, self-referencing chart of accounts into standalone reporting-level dimensions: frame model, leaf detection, composite mapping, and a validation net — for tools without native ragged consolidation.">Self-referencing COA to tiered reporting dimensions</a> <span class="inline-tag pigment">Pigment</span> <span class="inline-tag method">Pattern</span></h3>
           </div>
         </li>
         <li class="article-item">
-          <div class="article-tags"><span class="tag pigment">Pigment</span></div>
           <div class="article-body">
-            <h3><a href="Hierarchy Patterns/balanced_hierarchy_pattern.html" title="Design pattern for building balanced hierarchies in Pigment — equal depth at every leaf, predictable roll-up behaviour, and clean formula paths.">Balanced Hierarchy Pattern</a></h3>
+            <h3><a href="Hierarchy Patterns/balanced_hierarchy_pattern.html" title="Design pattern for building balanced hierarchies in Pigment — equal depth at every leaf, predictable roll-up behaviour, and clean formula paths.">Balanced Hierarchy Pattern</a> <span class="inline-tag pigment">Pigment</span></h3>
           </div>
         </li>
         <li class="article-item">
-          <div class="article-tags"><span class="tag pigment">Pigment</span></div>
           <div class="article-body">
-            <h3><a href="Hierarchy Patterns/lean_hierarchy_pattern.html" title="When the full balanced structure is unnecessary overhead — a leaner approach that preserves correct aggregation while reducing dimension maintenance cost.">Lean Hierarchy Pattern</a></h3>
+            <h3><a href="Hierarchy Patterns/lean_hierarchy_pattern.html" title="When the full balanced structure is unnecessary overhead — a leaner approach that preserves correct aggregation while reducing dimension maintenance cost.">Lean Hierarchy Pattern</a> <span class="inline-tag pigment">Pigment</span></h3>
           </div>
         </li>
         <li class="article-item">
-          <div class="article-tags"><span class="tag pigment">Pigment</span></div>
           <div class="article-body">
-            <h3><a href="Hierarchy Patterns/COA_Leaf_Gate_Correction.html" title="Isolating and correcting double-count errors at the chart-of-accounts leaf level — a gate pattern that prevents bad data entering the consolidation roll-up.">COA Leaf-Gate Correction</a></h3>
+            <h3><a href="Hierarchy Patterns/COA_Leaf_Gate_Correction.html" title="Isolating and correcting double-count errors at the chart-of-accounts leaf level — a gate pattern that prevents bad data entering the consolidation roll-up.">COA Leaf-Gate Correction</a> <span class="inline-tag pigment">Pigment</span></h3>
           </div>
         </li>
         <li class="article-item">
-          <div class="article-tags"><span class="tag pigment">Pigment</span><span class="tag method">Pattern</span></div>
           <div class="article-body">
-            <h3><a href="Hierarchy Patterns/coa-to-reporting-tiers.html" title="The full implementation pattern for converting a flat, self-referencing chart of accounts into standalone reporting-level dimensions: frame model, leaf detection, composite mapping, and a validation net — for tools without native ragged consolidation.">Self-referencing COA to tiered reporting dimensions</a></h3>
+            <h3><a href="pigment-if-scope.html" title="A 13-branch IF formula silently inflated reconciliation totals by exactly 12×. How eager evaluation, dimension alignment, and default aggregation combine to produce a silent multiplier — and the isolation pattern that prevents it.">IF() Dimensional Scope Contamination — Case Study</a> <span class="inline-tag pigment">Pigment</span></h3>
           </div>
         </li>
       </ul>
@@ -492,7 +457,6 @@
   </section>
 
 </div>
-
 <footer>
   <div class="foot-inner">
     <div>
