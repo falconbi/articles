@@ -121,7 +121,7 @@
 <section id="s3">
   <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">How the AI connects</h2></div>
   <p>The AI client launches Kārearea’s MCP server as a local helper process over standard input and output. Kārearea does not offer a public cloud AI endpoint; the helper runs on the machine where the model files and data live, using the same installation and security rules as the web app.</p>
-  <p>A connection is a small entry in the AI client’s project configuration. The important part is the identity passed with <code>--as</code>. That person must already exist in the model’s <code>security.yaml</code>. Their role decides what the assistant can read, and only an administrator can use write tools.</p>
+  <p>A connection is a small entry in the AI client’s project configuration. In Claude Code this is a <code>.mcp.json</code> file in the project root; in OpenCode it is the <code>mcp</code> block in <code>opencode.json</code>. The important part is the identity passed with <code>--as</code>. That person must already exist in the model’s <code>security.yaml</code>. Their role decides what the assistant can read, and only an administrator can use write tools.</p>
   <pre><code>{
   "mcpServers": {
     "karearea": {
@@ -135,6 +135,8 @@
     }
   }
 }</code></pre>
+  <p>The person setting up the assistant edits that configuration once, putting their own email address after <code>--as</code>. That email is the assistant’s identity for every MCP call — it is not a password, API key or browser login. The email must already be listed in the model’s <code>security.yaml</code>, and the role listed there controls what the assistant may do. If the AI client starts the helper from the Kārearea project folder, the relative paths shown above work; if it starts elsewhere, use the full path to <code>src/mcp/server.ts</code> and the model and data folders.</p>
+  <p>Because the helper is launched as a local process, <code>--as</code> trusts the person who can run commands and edit the AI configuration on that machine. Protect the server and model folder with normal operating-system access controls. For an assistant that only needs to read, add <code>--readonly</code> so it has no write tools at all. Reviewing and approving changes still happens in Kārearea in the browser, under the reviewer’s own sign-in; the AI never needs the reviewer’s password.</p>
   <p>The helper exposes a small set of read tools and write tools. Read tools can list the spec, read a file, validate, run the model, run assertions, query a table or view and trace a number. Write tools can start a change set, write or delete a spec file, submit the change set for review and abandon it. There is no tool to approve a change or make it live. Kārearea also audits every MCP call: who called which tool, when, against which model, and whether it succeeded.</p>
   <p>A normal chat website that cannot run or connect to an MCP server cannot call Kārearea directly. The assistant needs an MCP-capable client with access to the server’s files — for example Claude Code or OpenCode running on the machine where Kārearea is installed.</p>
 </section>
