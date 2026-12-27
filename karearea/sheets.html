@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Google Sheets add-on — Kārearea</title>
-<meta name="description" content="Pulling Kārearea views and bespoke pivots into Google Sheets, editing input cells and saving them safely back through the Kārearea API.">
+<meta name="description" content="Kārearea for Google Sheets: pull formatted views, data slices or tidy slices, create native pivot sheets, edit input cells and save changes through the Kārearea API.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,10 +43,10 @@
   <div class="wrap">
     <p class="eyebrow">Kārearea &nbsp;&middot;&nbsp; Google Sheets add-on</p>
     <h1 class="title">Sheets as a live front end</h1>
-    <p class="standfirst">Pull a formatted Kārearea view into a worksheet, edit the input cells, and send changes back through the same security, audit and recalculation rules as the web app.</p>
+    <p class="standfirst">Pull a formatted view, a data slice or a tidy slice into Google Sheets, create native pivot sheets from a tidy slice, edit input cells and send changes back through the same security, audit and recalculation rules as the web app.</p>
     <div class="meta-row">
       <span><b>Part of</b> the Kārearea section</span>
-      <span><b>Status</b> Working add-on; pivot mode planned</span>
+      <span><b>Status</b> Working add-on</span>
     </div>
   </div>
 </header>
@@ -56,12 +56,13 @@
     <h2>On this page</h2>
     <ol>
       <li><a href="#s1">What the add-on does</a></li>
-      <li><a href="#s2">Pull a view</a></li>
-      <li><a href="#s3">Editing cells and saving</a></li>
-      <li><a href="#s4">How it is put together</a></li>
-      <li><a href="#s5">Security and limits</a></li>
-      <li><a href="#s6">Bespoke pivots in Sheets (planned)</a></li>
-      <li><a href="#s7">Install and connect</a></li>
+      <li><a href="#s2">Pull a formatted view</a></li>
+      <li><a href="#s3">Data slices and tidy slices</a></li>
+      <li><a href="#s4">Editing cells and saving</a></li>
+      <li><a href="#s5">Trace and refresh all tabs</a></li>
+      <li><a href="#s6">How it is put together</a></li>
+      <li><a href="#s7">Security and limits</a></li>
+      <li><a href="#s8">Install and connect</a></li>
     </ol>
   </div>
 </nav>
@@ -70,53 +71,66 @@
 <div class="wrap">
 <section id="s1">
   <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">What the add-on does</h2></div>
-<p>The Google Sheets add-on turns a worksheet into a reader and input surface for Kārearea. Users choose a model, version and view (or app tab), optionally narrow the context, and pull the result into the active tab. Input views arrive with their editable cells shaded, and edits can be saved back to the server without bypassing the normal validation and audit.</p>
-<p>Each sheet is a <strong>snapshot</strong> of server-calculated numbers, not a set of live formulas. Refresh pulls the latest values; Save sends only changed input cells and then repaints the sheet so server totals stay consistent.</p>
+  <p>The Google Sheets add-on turns a worksheet into a reader, report surface and input screen for Kārearea. The sidebar connects to a Kārearea server with a personal spreadsheet token, lists the models, versions, app tabs, views and saved analyses that token’s user may read, and pulls the chosen result into the active sheet.</p>
+  <p>Each pulled sheet is a snapshot of server-calculated numbers, not a set of live model formulas. Refresh asks Kārearea again; Save sends only changed input cells and then refreshes so recalculated totals replace the snapshot. Kārearea remains the calculation engine and the only place where permissions are decided.</p>
+  <figure class="fig shot">
+    <a href="images/sheets-sidebar.png" target="_blank" rel="noopener" title="Open full-size Sheets sidebar screenshot">
+      <img src="images/sheets-sidebar.png" alt="Kārearea sidebar in Google Sheets showing model, version, pull-as options, saved analysis and formatting controls." loading="lazy">
+    </a>
+    <figcaption><b>The Sheets sidebar.</b> Choose the model, version, view or saved analysis, optional compare version and scale, then pull into the active sheet.</figcaption>
+  </figure>
 </section>
 
 <section id="s2">
-  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">Pull a view</h2></div>
-<p>The sidebar connects to a Kārearea server with a spreadsheet token. It lists the models, versions, app tabs and views the role may read. The pull sends the chosen view, version, context and display options to the API, and the returned grid is written into the sheet with:</p>
-<ul>
-  <li>a title row with the view, version, context and pull time;</li>
-  <li>column headers and the model's number formats;</li>
-  <li>hierarchy indentation and expand/collapse options;</li>
-  <li>frozen header rows and label columns;</li>
-  <li>shaded editable cells for input views, and protected read-only areas.</li>
-</ul>
-<p>The active sheet remembers the linked view in a hidden <code>_karearea</code> worksheet so Refresh can repeat the same request.</p>
+  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">Pull a formatted view</h2></div>
+  <p>In <strong>Formatted view / input</strong> mode, the sidebar supports a built-in app tab or view, a saved Analysis or a statement view, with optional compare version, scale and display formatting. The pull writes a title row, column headers, indented hierarchy labels, native row and column groups, the model’s number formats, A/F shading on actual months and shaded editable cells for input views. A filter block directly above the table lets a user change version, compare version, context or saved-analysis filters in the sheet and press Refresh.</p>
+  <figure class="fig shot">
+    <a href="images/sheets-pulled-view.png" target="_blank" rel="noopener" title="Open full-size formatted view sheet screenshot">
+      <img src="images/sheets-pulled-view.png" alt="Google Sheet with a pulled Kārearea formatted view showing filter controls, hierarchy groups, actual and forecast shading and protected input cells." loading="lazy">
+    </a>
+    <figcaption><b>A formatted view in Sheets.</b> Filter dropdowns sit above the table; hierarchy levels and months are grouped natively, and only input cells are left editable.</figcaption>
+  </figure>
+  <p>A hidden state sheet records the linked view, version, compare version, scale, formatting, context, filter mappings and baseline values so Refresh can repeat the request and Save can detect exactly what the user changed. Display scale affects presentation only; underlying cells retain full units.</p>
 </section>
 
 <section id="s3">
-  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Editing cells and saving</h2></div>
-<p>In an input view, editable month cells are highlighted. When the user clicks Save changes, Apps Script compares the sheet against the stored baseline and separates changed inputs from refused edits. Read-only changes and non-numeric entries are highlighted and reported without overwriting the user's typing.</p>
-<p>Changed cells are sent with their members, period, measure and value to <code>PUT /api/models/:model/views/:view/cells</code>. The API applies security, locks, validation and audit. On success the add-on pulls the view again so recalculated totals replace the snapshot.</p>
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Data slices and tidy slices</h2></div>
+  <p>Not every workbook wants a formatted report. The <strong>Pull as</strong> control also offers a <strong>Data slice</strong> — a wide, read-only table with one row per leaf member and measure and one column per period, ready for report tabs to link to — and a <strong>Tidy slice</strong> — a long-format table with member, measure, period and value columns that behaves like a small database extract. Both use full units and write no title, filter block or formatting.</p>
+  <p>From a tidy slice, <strong>Create Pivot sheet</strong> builds a native Google Sheets pivot table on a new tab, sourced from the pulled range. When the tidy slice is refreshed, the native pivot updates with it. A saved Analysis chart can also be pulled as a small category-by-series value table with a native Sheets chart on top, while Save and Trace are disabled because it is a read-only presentation.</p>
+  <figure class="fig shot">
+    <a href="images/sheets-Data-slice.png" target="_blank" rel="noopener" title="Open full-size tidy slice and native pivot sheet screenshot">
+      <img src="images/sheets-Data-slice.png" alt="Google Sheet with a Kārearea tidy slice and a native Google Sheets pivot table created from it." loading="lazy">
+    </a>
+    <figcaption><b>Tidy slice to native pivot.</b> Kārearea supplies clean leaf-level rows; Google Sheets builds the pivot and keeps it linked to the pulled range.</figcaption>
+  </figure>
 </section>
 
 <section id="s4">
-  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">How it is put together</h2></div>
-<p>The add-on has two halves with a clear boundary:</p>
-<ul>
-  <li><strong><code>Sidebar.html</code></strong> runs in the user's browser and makes every HTTP call to Kārearea. That lets it work with both a local server such as <code>http://127.0.0.1:3001</code> and an HTTPS server.</li>
-  <li><strong><code>Code.gs</code></strong> runs on Google's servers, reads and writes the spreadsheet, stores connection preferences in <code>UserProperties</code>, and keeps the per-sheet state in <code>_karearea</code>.</li>
-</ul>
-<p>The renderer builds a pure plan of values, formats, colours, editable cells and read-only baselines before writing anything to the sheet. That makes the sheet writer easier to test and keeps the API contract separate from the painting code.</p>
+  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">Editing cells and saving</h2></div>
+  <p>Input views shade the cells that can be edited. When the user chooses Save changes, the add-on compares the sheet against its stored baseline and splits changed inputs from refused edits. Read-only changes and non-numeric entries are highlighted with a message and left in place rather than silently overwritten.</p>
+  <p>Valid changes go to the Kārearea API as the token’s user, with the same role, slice, version lock, validation, audit and recalculation path as the browser. A successful save triggers a Refresh so the sheet shows the new totals. Formulas a user placed in editable cells are preserved while the evaluated value is sent; anything typed outside the pulled view is untouched.</p>
 </section>
 
 <section id="s5">
-  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Security and limits</h2></div>
-<p>The token is sent to the server with every request, and the server checks the role's slices and table permissions. Sheet protection is a warning-only guard rail for users, not the security system. Labels and aliases are written as plain text and passed through a formula-injection guard so text beginning with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> cannot run as a formula in the sheet.</p>
-<p>The add-on only sees the calculated result the API returns. It never asks for raw detail rows and never filters them in the sheet.</p>
+  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Trace and refresh all tabs</h2></div>
+  <p>With a cell selected in a formatted view or saved Analysis tab, <strong>Trace cell</strong> asks Kārearea how that figure was produced and shows the definition, inputs, variance contributors, breakdown children or audit trail in the sidebar. It can also write a breakdown to a new worksheet. <strong>Refresh all tabs</strong> walks every Kārearea-linked tab in the workbook in sequence, restores the starting tab and reports any sheet that failed and why.</p>
 </section>
 
 <section id="s6">
-  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">Bespoke pivots in Sheets (planned)</h2></div>
-<p>The Analysis pivot will also be pullable into a sheet: the sidebar will let a user choose a table, version, rows, columns, measures, filters and totals (or open a saved pivot layout), then send a read-only pivot request to the API. The result will be painted as formatted values, with the pivot recipe stored in <code>_karearea</code> so Refresh repeats the same analysis. Suppressed small groups will be shown clearly as hidden, never as zero.</p>
+  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">How it is put together</h2></div>
+  <p>The add-on has two halves with a deliberate boundary. <strong>Sidebar.html</strong> runs in the user’s browser and makes every HTTP call to Kārearea, so it works with an HTTPS server and with a local server such as <code>http://127.0.0.1:3001</code>. <strong>Code.gs</strong> runs in Google Apps Script, reads and writes the spreadsheet, stores connection settings in user properties and keeps each tab’s linked state in the hidden sheet.</p>
+  <p>The renderer builds a pure plan of values, formats, editable cells, groups and read-only ranges before writing anything, keeping spreadsheet painting separate from the API contract. The hidden state is chunked to stay within Sheets’ cell limits.</p>
 </section>
 
 <section id="s7">
-  <div class="sec-head"><span class="sec-num">07</span><h2 class="sec-title">Install and connect</h2></div>
-<p>Create a spreadsheet token in Kārearea under Settings &rarr; Spreadsheet link, open the Kārearea add-on sidebar in Google Sheets, paste the token, and connect. See <a href="install.html">Install &amp; run</a> for the server side and the add-on setup.</p>
+  <div class="sec-head"><span class="sec-num">07</span><h2 class="sec-title">Security and limits</h2></div>
+  <p>Requests authenticate with a personal spreadsheet token created from Kārearea’s Settings menu. Tokens are hashed at rest, expire when unused and can be revoked; the server checks the user’s role, slices and table permissions on every request. Sheet protection is a warning-only guard rail, not the security boundary.</p>
+  <p>Labels and aliases are written through a formula-injection guard, so text beginning with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> cannot execute as a sheet formula. The add-on only receives the calculated result the API allows and never fetches raw model rows to filter them locally. The token is limited to reading models, views, analyses and trace results, and saving input cells through the normal API.</p>
+</section>
+
+<section id="s8">
+  <div class="sec-head"><span class="sec-num">08</span><h2 class="sec-title">Install and connect</h2></div>
+  <p>Create a spreadsheet token in Kārearea under Settings → Spreadsheet link, open the Kārearea add-on sidebar in Google Sheets, paste the server URL and token, and connect. See <a href="install.html">Install &amp; run</a> for the server side and add-on setup.</p>
 </section>
 </div>
 </main>
