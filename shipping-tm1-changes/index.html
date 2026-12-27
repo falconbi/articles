@@ -323,12 +323,12 @@
     <p class="standfirst">Every change should reach production with its own record, tests and approval, without carrying anyone else’s unfinished work. This is how that works, including what happens when someone edits PROD by hand.</p>
     <div class="meta-row">
       <span><b>Tested on</b> TM1 v11 · DEV + PROD pair</span>
-      <span><b>Related</b> <a href="../governed-tm1-deploys/">Governed TM1 deploys</a></span>
+      <span><b>Related</b> <a href="../governed-tm1-deploys/index.html">Governed TM1 deploys</a></span>
       <span><b>Status</b> Published November 2026</span>
     </div>
   </div>
 </header>
-<div class="wrap"><div class="callout warn" style="margin-top:24px"><p><b>Superseded.</b> This guide describes the earlier version of the deploy. The deploy was reworked in November 2026: read <a href="../how-tm1-deploys-work/">How a TM1 deploy works</a> instead.</p></div></div>
+<div class="wrap"><div class="callout warn" style="margin-top:24px"><p><b>Superseded.</b> This guide describes the earlier version of the deploy. The deploy was reworked in November 2026: read <a href="../how-tm1-deploys-work/index.html">How a TM1 deploy works</a> instead.</p></div></div>
 
 
 <nav class="toc">
@@ -599,7 +599,7 @@
   </figure>
   <p>This should be rare. A read-only PROD posture blocks normal IDE writes, but it is not a TM1 lock: an admin can still edit in Architect or PAW. When drift happens, it has to be handled deliberately.</p>
   <p>If the edit was a mistake, restore the target to the version it was last given. If the edit was intended, make the same change on DEV and release it. But restore the target first, or Review will still stop.</p>
-  <div class="callout warn"><p><b>Reseed is not a drift fix.</b> Reseed replaces a local comparison copy. It does not change the model and does not clear drift. The full recovery guide is <a href="../deploy-drift-recovery/">When PROD drifts</a>.</p></div>
+  <div class="callout warn"><p><b>Reseed is not a drift fix.</b> Reseed replaces a local comparison copy. It does not change the model and does not clear drift. The full recovery guide is <a href="../deploy-drift-recovery/index.html">When PROD drifts</a>.</p></div>
 </section>
 
 <section id="a8">
@@ -619,7 +619,7 @@
     <li><b>Approve the exact build.</b> A rebuild needs a new approval.</li>
     <li><b>Verify after deploy.</b> History is the audit trail, not a memory aid.</li>
   </ol>
-  <div class="callout note"><p><b>Next:</b> <a href="../deploy-drift-recovery/">When PROD drifts — baselines, reseed and recovery</a> · <a href="../deploying-lenses/">Deploying Lenses</a></p></div>
+  <div class="callout note"><p><b>Next:</b> <a href="../deploy-drift-recovery/index.html">When PROD drifts — baselines, reseed and recovery</a> · <a href="../deploying-lenses/index.html">Deploying Lenses</a></p></div>
 </section>
 
 </div>

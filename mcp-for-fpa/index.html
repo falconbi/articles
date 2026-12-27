@@ -403,7 +403,7 @@
     <div class="meta-row">
       <span><b>Status</b> Published October 2026 · reviewed 16 Oct 2026</span>
       <span><b>Read</b> about 15 minutes</span>
-      <span><b>Related</b> <a href="../three-models-ai-guardrails/">Three Models, One Lesson</a> · <a href="../authentication-guide/#programs">How signing in to TM1 works</a></span>
+      <span><b>Related</b> <a href="../three-models-ai-guardrails/index.html">Three Models, One Lesson</a> · <a href="../authentication-guide/index.html#programs">How signing in to TM1 works</a></span>
     </div>
   </div>
 </header>
@@ -507,7 +507,7 @@
   <p>Anthropic, which created MCP, published it as an open standard, and official free <b>toolkits</b> (SDKs) are available for Python, TypeScript and other languages, plus example servers for everyday things like files. There&rsquo;s no ready-made TM1 server in there — but the toolkit does the hard protocol work, so building one splits into three very different jobs:</p>
   <div class="grid3">
     <div class="c"><span class="lab">The MCP part</span><b>The protocol is the easy part</b><span>The toolkit handles talking to the AI app. A minimal demonstration with one tool is about fifteen lines of code — a demonstration, not a working TM1 integration.</span></div>
-    <div class="c"><span class="lab">The TM1 part</span><b>Real work</b><span>Reading cubes and rules through TM1&rsquo;s REST API, signing in (TM1 security, CAM, PAW, cloud keys — every method is explained in <a href="../authentication-guide/">How signing in to TM1 works</a>), keeping answers small enough for the AI to use, and error messages it can act on. Python&rsquo;s open-source TM1py library does much of this for you.</span></div>
+    <div class="c"><span class="lab">The TM1 part</span><b>Real work</b><span>Reading cubes and rules through TM1&rsquo;s REST API, signing in (TM1 security, CAM, PAW, cloud keys — every method is explained in <a href="../authentication-guide/index.html">How signing in to TM1 works</a>), keeping answers small enough for the AI to use, and error messages it can act on. Python&rsquo;s open-source TM1py library does much of this for you.</span></div>
     <div class="c"><span class="lab">The guardrails</span><b>Most of the effort</b><span>Read-only by default, the right login, cubes kept out of reach, every look and change recorded, changes reviewed, every tool tested. This is what turns a demo into something you&rsquo;d let near real data.</span></div>
   </div>
   <p>A realistic sense of effort, for someone who knows both TM1 and a little programming:</p>
@@ -561,7 +561,7 @@ def read_cells(mdx: str) -> list:
       <tr><td>IBM&rsquo;s own MCP tools</td><td>Built into Planning Analytics — nothing extra to install</td><td>Switching the feature on and setting up its agent key</td></tr>
     </tbody>
   </table></div>
-  <p>Each sign-in method — native, LDAP, CAM, Windows, cloud keys, PAW — is explained step by step in <a href="../authentication-guide/">How signing in to TM1 works</a>.</p>
+  <p>Each sign-in method — native, LDAP, CAM, Windows, cloud keys, PAW — is explained step by step in <a href="../authentication-guide/index.html">How signing in to TM1 works</a>.</p>
   <p>Where it runs and how it gets in are exactly what IT and security will ask about — so ask them early.</p>
 </section>
 
@@ -596,7 +596,7 @@ def read_cells(mdx: str) -> list:
     <li><b>A statutory consolidation.</b> Built test-first: the expected answers from 26 published worked examples were stored before the build, and the AI built until every one matched.</li>
   </ol>
   <p class="pull">The AI didn&rsquo;t get smarter between the first model and the third. The system around it did.</p>
-  <p>The full story, mistakes included, is in <a href="../three-models-ai-guardrails/">Three Models, One Lesson</a>. A few practical lessons from it:</p>
+  <p>The full story, mistakes included, is in <a href="../three-models-ai-guardrails/index.html">Three Models, One Lesson</a>. A few practical lessons from it:</p>
   <ul>
     <li><b>Let it explain before it builds.</b> A wrong plan is cheap to fix; a wrong model isn&rsquo;t.</li>
     <li><b>Keep sessions focused.</b> One piece of work at a time, with a clear finish.</li>
@@ -622,7 +622,7 @@ def read_cells(mdx: str) -> list:
     <li><b>A sign-in per person.</b> Each request runs as the person asking, so TM1&rsquo;s security decides what each one sees, exactly as it does today. Only possible where the server and your TM1 set-up support it.</li>
     <li><b>Extra limits in the server.</b> The server itself refuses certain cubes or actions. Useful on top of either of the above — but those limits are only as good as their testing, and TM1&rsquo;s own security remains the real control.</li>
   </ul>
-  <p>(For how sign-in and TM1 security fit together, see <a href="../authentication-guide/#programs">How signing in to TM1 works</a>.)</p>
+  <p>(For how sign-in and TM1 security fit together, see <a href="../authentication-guide/index.html#programs">How signing in to TM1 works</a>.)</p>
   <figure class="fig">
     <svg viewBox="0 0 640 250" role="img" aria-label="With an admin's access, every door opens for anyone who asks the AI, including payroll and the board pack. With the person's own access, only the doors that person may open.">
       <text x="40" y="34" class="svg-label" style="font-weight:600">With an admin&#8217;s access</text>

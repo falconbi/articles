@@ -368,7 +368,7 @@
     <p class="standfirst">How a change made on a DEV server reaches a PROD server in TM1, step by step: setting DEV and Git up once, building a piece of work, checking and approving it, sending it, and putting things right when something goes wrong. One change set goes to one target, and PROD’s own work — the accounts a load added overnight, the values already in the cubes — is never what a deploy breaks.</p>
     <div class="meta-row">
       <span><b>Tested on</b> TM1 v11 · DEV + PROD lab pair</span>
-      <span><b>Related</b> <a href="../governed-tm1-deploys/">Governed TM1 deploys</a></span>
+      <span><b>Related</b> <a href="../governed-tm1-deploys/index.html">Governed TM1 deploys</a></span>
       <span><b>Status</b> November 2026 · rewritten for the current flow</span>
     </div>
   </div>
@@ -1157,7 +1157,7 @@
   <p>The answer we kept is simpler: <b>the release starts from PROD’s own copy of the dimension, and applies only this change set’s recorded edits.</b> PROD’s own work is therefore in the release by definition, and the pull has nothing to undo. The cost moved into the release builder, which has to apply recorded edits correctly to a live copy. That is one careful piece of code per object type, instead of a whole extra process.</p>
   <p>There is also a dependency to state plainly: the deploy relies on how IBM’s Git integration behaves. If a TM1 update changes that behaviour, the deploy changes with it. The permanent tests behind every rule in this guide are what would catch it.</p>
   <div class="callout key"><p><b>Was it the right choice? We still think so.</b> The gaps are a short, fixed list, each filled once. The REST approach was a list that grew with every object type and every TM1 version. We would rather apply a change set’s records to the target’s own copy than maintain our own copy of IBM’s object format forever.</p></div>
-  <div class="callout note"><p>The full story of the move, including the discovery that a pull ships the whole branch, is in <a href="../governed-tm1-deploys/">Governed TM1 deploys</a>.</p></div>
+  <div class="callout note"><p>The full story of the move, including the discovery that a pull ships the whole branch, is in <a href="../governed-tm1-deploys/index.html">Governed TM1 deploys</a>.</p></div>
 
 </section>
 
@@ -1285,7 +1285,7 @@
   </ul>
   <div class="callout note"><p><b>How we tested this.</b> On a TM1 v11 DEV + PROD lab pair, with throwaway objects for every probe and full deploys of a lab model. The ideas don’t depend on a particular tool: anything that keeps a change log and talks to the TM1 REST API can apply them. The working version is in the open-source <a href="https://github.com/falconbi/tm1_ide">TM1 IDE</a>.</p></div>
   <div class="callout note"><p><b>What changed in this revision.</b> The deploy used to begin with a <i>Refresh</i> step that copied PROD’s own changes into DEV before building. It is gone: a release now starts from PROD’s own copy, so PROD’s work is in it already. Everything after that point is numbered one lower than before — the steps run 0 to 11.</p></div>
-  <div class="callout key"><p><b>Related:</b> <a href="../governed-tm1-deploys/">Governed TM1 deploys</a> (why releases ship one change set) · <a href="../deploying-lenses/">Deploying Lenses</a></p></div>
+  <div class="callout key"><p><b>Related:</b> <a href="../governed-tm1-deploys/index.html">Governed TM1 deploys</a> (why releases ship one change set) · <a href="../deploying-lenses/index.html">Deploying Lenses</a></p></div>
 
 </section>
 
