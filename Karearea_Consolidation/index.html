@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Financial Consolidation in Kārearea</title>
+<meta name="description" content="A guided walkthrough of financial consolidation in Kārearea: ownership, trial balances, journals, translation, intercompany elimination, acquisitions, deferred tax, consolidation and statements.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../falconbi.css">
+<link rel="stylesheet" href="../karearea/article.css">
+</head>
+
+<body>
+
+<header class="topbar">
+  <a href="../index.html" class="brand">
+    <img src="../favicon.png" class="brand-eagle" alt="FalconBI">
+    <span class="brand-word">falcon<b>bi</b></span>
+  </a>
+  <div class="topbar-right">
+    <span class="topbar-kicker">Kārearea &nbsp;&middot;&nbsp; Financial Consolidation</span>
+    <a href="../index.html">&larr; articles</a>
+  </div>
+</header>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">Kārearea &nbsp;&middot;&nbsp; Financial Consolidation</p>
+    <h1 class="title">Financial Consolidation in <span class="accent">Kārearea</span></h1>
+    <p class="standfirst">This is a new, innovative technology for financial consolidation, combining an AI-built, model-driven calculation engine with full auditability and role-based control. A group’s financial statements come from a chain of accounting decisions: ownership, company books, translation, intercompany elimination, acquisitions and deferred tax. This guide follows the screens in the order a finance user meets them and explains how the numbers underneath are calculated.</p>
+    <div class="meta-row">
+      <span><b>Part of</b> the Kārearea section</span>
+      <span><b>Audience</b> Finance users and reviewers</span>
+    </div>
+    <div class="prototype">
+      <b>About this guide — a working Kārearea sample model.</b> The consolidation described here is a sample model built on Kārearea, not a mocked-up screen flow or a spreadsheet consolidation. Ownership, foreign exchange translation, intercompany elimination, acquisition accounting, deferred tax, consolidation stages, statements and checks are all calculated by the model itself: the dated ownership register drives monthly holdings and classifications; company ledgers, journals and imported actuals feed the calculation; every report is drawn from the same double-entry consolidation; and internal assertions verify the result on each run. The screenshots show that sample in use.
+      <br><br>
+      For how the underlying platform works — DuckDB calculation, SQLite inputs and audit, Git-backed YAML, SQL and JavaScript model logic, and AI-assisted model building — see <a href="../karearea/"><b>Kārearea: Do You Need a Cube Engine? Testing Connected Planning on DuckDB and MCP</b></a>.
+    </div>
+    <div class="callout note">
+      <p><b>Executive summary.</b> This consolidation model was authored by AI from plain, reviewable model files and reviewed by people — so it can be adapted quickly to a group’s own ownership structure, chart of accounts, currencies, journals and policies without rebuilding a black-box application. It handles monthly group consolidation of actual results, a full-year budget, and forecasts — including monthly updated forecasts that blend reported actual months with updated plan assumptions through the same consolidation logic. It includes a cost-of-control bridge that reconciles sub-group goodwill to the ultimate group view, and Direct foreign-exchange translation as the configured method, with a Step method available for foreign sub-groups. The model is built around IFRS-style consolidation principles (control, non-controlling interest, goodwill and fair value adjustments, equity accounting, foreign currency translation and deferred tax); local GAAP or US GAAP treatments can be configured as a customisation. Once configured, the calculation is automated end to end: every change recalculates the affected results and reruns the internal checks. It is also fully accountable. Inputs, imported files, journals, mapping edits, approvals and version changes are logged with who, when and old/new values; every worksheet column and journal entry can be traced back to the ownership event, ledger line, rate or adjustment that produced it. Access is enforced by role on the server, with entity slices, sensitive-table rules and role-filtered screens, actions and reports.</p>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <div class="wrap">
+    <h2>On this page</h2>
+    <ol>
+      <li><a href="#s1">Home</a></li>
+      <li><a href="#s2">Setup</a></li>
+      <li><a href="#s3">Ownership and Acquisitions</a></li>
+      <li><a href="#s4">Trial Balances</a></li>
+      <li><a href="#s5">Manual Journals</a></li>
+      <li><a href="#s6">Foreign Exchange Translation</a></li>
+      <li><a href="#s7">Intercompany Elimination</a></li>
+      <li><a href="#s8">Investment Elimination and Acquisitions</a></li>
+      <li><a href="#s9">Consolidation Worksheet</a></li>
+      <li><a href="#s10">Group Profit and Loss</a></li>
+      <li><a href="#s11">Group Balance Sheet</a></li>
+      <li><a href="#s12">Group Cash Flow</a></li>
+      <li><a href="#s13">Key Figures, Balance Checks and Equity Roll-Forward</a></li>
+      <li><a href="#s14">How It Is Built</a></li>
+      <li><a href="#s15">About Kārearea and What Its Architecture Means for Users</a></li>
+      <li><a href="#s16">Putting It Together</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+<section id="s1">
+  <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">Home</h2></div>
+  <figure class="fig shot">
+    <a href="images/fc-home-page.png" target="_blank" rel="noopener" title="Open full-size Home Page. screenshot">
+      <img src="images/fc-home-page.png" alt="Financial consolidation Home page showing consolidation controls, group ownership map and quick links." loading="lazy">
+    </a>
+    <figcaption><b>Home Page.</b> Consolidation controls, group structure and role-based quick links for the selected version.</figcaption>
+  </figure>
+  <p>Home is the starting point for the consolidation, showing the current state of the group and the controls that matter before numbers are relied on. The Consolidation Controls strip brings together the balance sheet check, intercompany matching status, internal checks, entity close status and manual journal progress. A healthy month is not one where everything is silent; it is one where each indicator says the group has been checked.</p>
+  <p>The ownership map shows the group’s structure for the selected version and period. Parent entities point to the entities they own, with shareholding and voting labels, and colours distinguish the parent, subsidiaries, associates and other investments. The map is not a separate table maintained by hand: it is drawn from the calculated ownership for that month, so when the underlying ownership register changes, the picture changes with it.</p>
+  <p>Quick links take the user to the working screens for the selected version. What appears on Home is filtered by the user’s role, so a reviewer sees the group position without edit controls, while a preparer working in one entity sees only what relates to that entity and the close process.</p>
+</section>
+<section id="s2">
+  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">Setup</h2></div>
+  <figure class="fig shot">
+    <a href="images/fc-setup.png" target="_blank" rel="noopener" title="Open full-size Setup. screenshot">
+      <img src="images/fc-setup.png" alt="Financial consolidation Setup screen showing version settings, versions and reporting calendar." loading="lazy">
+    </a>
+    <figcaption><b>Setup.</b> Versions, reporting calendar and version settings define the scope and control of the calculation.</figcaption>
+  </figure>
+  <p>Setup defines the shape of the model in time: the reporting calendar, the versions being planned and reported, and each version’s active period range. The calendar sets the financial year and the monthly horizon. Version settings determine which months a version calculates, while the version list controls whether it is open, locked or approved.</p>
+  <p>Versions are not copies that share live data. A new version is seeded from another version at creation, then evolves independently. A budget can seed a forecast, and a forecast or budget can seed a scenario. This matters because a later change to the budget’s assumptions should not silently move an approved forecast.</p>
+  <p>Actuals play a different role. The actual version holds real monthly results, and a forecast identifies the month through which it takes actuals and after which it uses plan assumptions. Locking or approving a version protects it from change. An approved version is final for normal editing; a locked version blocks input but can still be recalculated under a later model change. This is where the control environment begins: before a number is trusted, the period and version it belongs to must be unambiguous.</p>
+</section>
+<section id="s3">
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Ownership and Acquisitions</h2></div>
+  <figure class="fig shot">
+    <a href="images/fc-acquisitions.png" target="_blank" rel="noopener" title="Open full-size Ownership and Acquisitions. screenshot">
+      <img src="images/fc-acquisitions.png" alt="Ownership and Acquisitions screen showing ownership transactions and acquisition facts." loading="lazy">
+    </a>
+    <figcaption><b>Ownership and Acquisitions.</b> Dated ownership transactions and acquisition facts drive effective holdings, control and classification.</figcaption>
+  </figure>
+  <p>Consolidation begins with the question every group answer depends on: who owns whom, and how should each entity be treated? In this screen the user maintains the ownership register — the dated record of ownership transactions and acquisitions. Each entry records the target entity, the acquirer or owner, the class of shares, the signed change in shareholding and voting rights, and the date it takes effect.</p>
+  <p>The effective holdings are calculated from this history. At each month the register is accumulated to show each owner’s share of a target, split by tranche where needed. From there the model works out the group’s control and effective interest. Control is built from the votes held by entities the group itself controls; effective interest multiplies shareholdings along those controlled chains. The result is not simply the direct percentage on a share certificate — a 75% subsidiary of an 80%-owned subsidiary gives the ultimate parent 60% effective interest, not 75%.</p>
+  <p>Those numbers drive classification. An entity controlled with more than half the votes is a subsidiary and is consolidated. An entity where the group has significant influence, typically between 20% and 50%, is an associate and is equity-accounted. A smaller interest is an investment, carried at cost unless policy says otherwise. Where legal ownership alone would give a misleading picture, a classification override can be recorded with its reason.</p>
+  <p>The ownership history shows the same story month by month: transactions, effective holdings, control, interest, and any change of classification. This is where a user sees an entity move from subsidiary to associate or an acquisition take effect in the right month. The ownership report provides the clean view used by the map and other screens. Underlying checks refuse negative or over-100% holdings and circular ownership chains, because a consolidation cannot calculate through a loop.</p>
+  <p>Acquisition entries carry more than ownership percentages. They also carry the facts needed for acquisition accounting: consideration, the fair value of the non-controlling interest, the acquiree’s net assets at acquisition, any fair value adjustments and the exchange rates used where the deal was in another currency. Those facts become the acquisition accounting explained later in the Investment Elimination section.</p>
+</section>
+<section id="s4">
+  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">Trial Balances</h2></div>
+  <figure class="fig shot">
+    <a href="images/fc-trial-balance.png" target="_blank" rel="noopener" title="Open full-size Trial Balances. screenshot">
+      <img src="images/fc-trial-balance.png" alt="Trial Balances screen showing company trial balances by period and entity." loading="lazy">
+    </a>
+    <figcaption><b>Trial Balances.</b> Company trial balances, company adjustments and actual imports begin the consolidation.</figcaption>
+  </figure>
+  <p>Company trial balances are the monthly ledger of movements for each entity, account and partner-tag. Each row is stated in the entity’s local currency. For a foreign subsidiary that means amounts remain in its own currency here; they are translated later.</p>
+  <p>The grid lets the user select a period and company and inspect the accounts. Company manuals journals and adjustments are kept separately, so the trial balance remains a clear record of what came from the ledger. The Company Balance Sheet preview shows the same company books before translation, with reported balances and company adjustments brought together.</p>
+  <p>Actuals arrive through the import process. The user uploads a prepared file, the system runs internal checks and shows a preview before anything changes. Those checks cover the required columns, numeric amounts, valid months, mapping of company, account and partner codes, duplicate or conflicting mappings, and the control total. An approved load replaces the target months in a single transaction, so either the whole validated file is applied or nothing changes. Once a month is approved it becomes locked: another load covering that month is refused until the latest approved load is undone. Forecast imports are stricter still: any row in an actual month is rejected, so a forecast file can contain only forecast months.</p>
+  <p>Import mappings are maintained in their own view. They map the source codes in a ledger export to the group’s entities, accounts and partners. Codes that do not exist in the mapping are listed as needing mapping rather than dropped, and the user can add, edit or delete mappings. Finance and administrators may make these changes; they are audited like any other input.</p>
+  <p>Behind the screen, the company books are built from the reported trial balances and company adjustments. Opening balances are carried forward from the prior month’s closing, movements are added, and each account is kept split by partner where intercompany tagging matters. The result is a complete transaction history for each legal entity before the group adjustments begin.</p>
+</section>
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Manual Journals</h2></div>
+  <figure class="fig shot">
+    <a href="images/fc-manual-journals.png" target="_blank" rel="noopener" title="Open full-size Manual Journals. screenshot">
+      <img src="images/fc-manual-journals.png" alt="Manual Journals workspace showing journal header, lines and debit/credit balance." loading="lazy">
+    </a>
+    <figcaption><b>Manual Journals.</b> Company and group journals follow a controlled draft, submit, post and reversal workflow.</figcaption>
+  </figure>
+  <p>Not every accounting entry arrives in a company’s ledger. Manual journals let finance record adjustments inside Kārearea with the same discipline as a general ledger. A journal has a header identifying the journal number, period, type, status and description, and lines that carry the account, optional partner, debit and credit, and narrative.</p>
+  <p>Journals have a controlled workflow: draft, submitted, posted, and void. Only posted entries reach the books. A journal must balance before it can be posted, and a posted journal cannot simply be edited; it is reopened or reversed through the proper process. Recurring journals can repeat across future months, and reversing journals can create the opposite entry in the next period. Every action is recorded in the audit trail.</p>
+  <p>There are two scopes. A company journal belongs to a specific legal entity and posts into that company’s books as a company adjustment. A group journal belongs to a group root rather than one company; it posts directly into the consolidation as a group adjustment. Group journals are useful when the entry is a group-level reclassification or accrual that never existed in any single company’s ledger. Both appear in the consolidation worksheet and in the consolidation journals, and both follow the same balancing, posting and audit rules.</p>
+</section>
+<section id="s6">
+  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">Foreign Exchange Translation</h2></div>
+  <figure class="fig shot">
+    <a href="images/fc-fx-translation.png" target="_blank" rel="noopener" title="Open full-size Foreign Exchange Translation. screenshot">
+      <img src="images/fc-fx-translation.png" alt="Foreign Exchange Translation screen showing rates, local amounts and translated balances." loading="lazy">
+    </a>
+    <figcaption><b>Foreign Exchange Translation.</b> Closing and average rates translate foreign operations into the group currency, with the translation reserve balancing.</figcaption>
+  </figure>
+  <p>When a group has operations in other currencies, their balances must be translated into the group’s reporting currency before consolidation. The rates screen holds the monthly closing and average rates for each currency pair. The translation screen shows the rate used for every account, the local amount, and the translated amount, so a user can see exactly which rate was applied.</p>
+  <p>The rules follow the nature of the item. Assets and liabilities are translated at the closing rate. Income and expenses are translated at the average rate for the period. Equity is translated at the rate when it arose — the acquisition rate for share capital and reserves at acquisition, and the average rate for movements after acquisition where appropriate. The difference between translating the balance sheet at closing rates and the income statement at average rates is not forced into profit; it is recognised in the translation reserve, which is the balancing line for the translation.</p>
+  <p>Where a foreign subsidiary sits beneath another foreign entity, the translation follows the same chain and records the cumulative effect, preserving the rate history through each step. The translated amounts then enter the consolidation as the translation stage, while the original local-currency reported balances remain available for audit.</p>
+</section>
+<section id="s7">
+  <div class="sec-head"><span class="sec-num">07</span><h2 class="sec-title">Intercompany Elimination</h2></div>
+  <figure class="fig shot">
+    <a href="images/fc-interco-elimination.png" target="_blank" rel="noopener" title="Open full-size Intercompany Elimination. screenshot">
+      <img src="images/fc-interco-elimination.png" alt="Intercompany Elimination screen showing matched and mismatched intercompany balances." loading="lazy">
+    </a>
+    <figcaption><b>Intercompany Elimination.</b> Reciprocal balances are matched, tolerance differences are identified and unrealised profit is eliminated.</figcaption>
+  </figure>
+  <p>Companies in the same group do not trade with strangers only; they charge each other management fees, provide services and hold balances with one another. Those internal positions must not inflate the group’s revenue, expenses, receivables or payables. The intercompany matching screen compares reciprocal transactions and balances by period, company pair and category.</p>
+  <p>Each pair is matched by partner tag. When both sides agree, the balance is matched and eliminated. Where the amounts differ but fall within the group’s intercompany tolerance, the difference is flagged for review and posted to an intragroup difference account so the elimination can still complete without hiding the timing difference. Where the difference exceeds tolerance, or one side has a balance and the other does not, it is shown as needing attention rather than quietly removed. The user can open a row to inspect the exact partner-tagged trial balance lines behind each side.</p>
+  <p>Unrealised profit is the second side of intercompany elimination. If one group company sells stock to another and that stock remains in inventory at the period end, the group has not yet made a profit on the sale. The user records the unrealised profit event by period, seller, buyer, amount and the accounts affected. The model eliminates the profit from the seller’s result and reduces inventory on the buyer’s side. Where the seller is partly owned, the portion attributable to the non-controlling interest is separated so that profit is allocated correctly between owners and minorities.</p>
+  <p>The elimination entries appear in the elimination journals and as the intragroup stage in the consolidation. They are generated from the same rules every time, and they balance: what is removed from one side of the group is removed from the other.</p>
+</section>
+<section id="s8">
+  <div class="sec-head"><span class="sec-num">08</span><h2 class="sec-title">Investment Elimination and Acquisitions</h2></div>
+  <figure class="fig shot">
+    <a href="images/fc-investment-elimination.png" target="_blank" rel="noopener" title="Open full-size Investment Elimination. screenshot">
+      <img src="images/fc-investment-elimination.png" alt="Investment Elimination screen showing goodwill and acquisition adjustment entries." loading="lazy">
+    </a>
+    <figcaption><b>Investment Elimination.</b> Investment cost is eliminated against net assets, recognising goodwill, fair value adjustments and non-controlling interest.</figcaption>
+  </figure>
+  <p>Acquisition accounting replaces the parent’s investment in a subsidiary with the subsidiary’s net assets. The Investment Elimination screen shows the adjustments that perform that transformation, together with goodwill, fair value adjustments, impairment and related consolidation entries.</p>
+  <p>At acquisition, the cost of the investment is compared with the group’s share of the acquiree’s net assets. Where the parent holds the subsidiary directly, the investment in the parent’s books is eliminated against the subsidiary’s equity. Where the subsidiary is held through another group company, the carrying value is adjusted through the sub-group so that the ultimate parent’s view is correct. Consideration above the group’s share of the identifiable net assets becomes goodwill. Where the non-controlling interest is measured at fair value, goodwill includes the non-controlling share; where it is measured at its proportionate share of net assets, goodwill belongs to the parent only. A bargain purchase produces a gain rather than negative goodwill.</p>
+  <p>Fair value adjustments matter at this point because the subsidiary’s net assets are remeasured to fair value on acquisition. An uplift to land or buildings, for example, increases the net assets acquired and reduces goodwill or increases a deferred tax liability. As the uplift is realised — through depreciation, sale or the passage of time — the realisation is released back through the consolidation so that the group’s results reflect the accounting life of the adjustment, not only the day of acquisition.</p>
+  <p>After acquisition, the non-controlling interest’s share of the subsidiary’s profits and losses is calculated each month, and any purchases or sales of shares that do not change control are recorded as ownership changes. Where control is lost, the disposal is accounted for as a disposal rather than a partial adjustment. Impairment reviews reduce goodwill where the carrying value is no longer recoverable. Associates, which are not controlled line by line, are brought in through equity accounting so the group shows its share of their profit and net assets in a single line rather than combining every account.</p>
+  <p>The Goodwill and Cost-of-Control Bridge shows how the parent’s investment, the sub-group view and the ultimate group view reconcile. It is the audit trail for the goodwill figure: how consideration and net assets at acquisition produce the reported goodwill.</p>
+</section>
+<section id="s9">
+  <div class="sec-head"><span class="sec-num">09</span><h2 class="sec-title">Consolidation Worksheet</h2></div>
+  <figure class="fig shot">
+    <a href="images/fc-consolidation-worksheet.png" target="_blank" rel="noopener" title="Open full-size Consolidation Worksheet. screenshot">
+      <img src="images/fc-consolidation-worksheet.png" alt="Consolidation Worksheet showing accounts across consolidation stages to consolidated totals." loading="lazy">
+    </a>
+    <figcaption><b>Consolidation Worksheet.</b> Every consolidation stage is visible from reported balances through to consolidated totals.</figcaption>
+  </figure>
+  <p>The Consolidation Worksheet is where the whole journey becomes visible account by account. It presents a hierarchy of accounts across the consolidation stages, with columns that move from reported balances on the left to consolidated totals on the right. Switching between summary and full detail changes how much hierarchy and how many zero rows are shown; it does not change the calculation.</p>
+  <p>The stages follow the logic of consolidation. Reported balances and company adjustments bring in each company’s books. Group adjustments add entries posted at the group root. Translation brings foreign subsidiaries into reporting currency. Exclusion removes entities that are not part of the consolidated subsidiary group at that stage. Investment elimination removes the parent’s investment against the subsidiary’s equity and recognises goodwill. Fair value adjustment realisation releases acquisition uplifts over time. Non-controlling interest recognises the minority share after acquisition. Impairment, ownership changes and disposals account for how the group’s ownership position has changed. Equity accounting brings in associates. Translation adjustments deal with the equity translation reserve, and intragroup elimination removes reciprocal balances, transactions and unrealised profit.</p>
+  <p>Deferred tax is shown as its own stage. Fair value uplifts on acquisition create deferred tax liabilities; unrealised profit in inventory creates a deferred tax asset. The tax rate comes from the group’s policy settings, and the deferred tax expense or benefit is recognised so that the balance sheet and the tax charge both reflect the temporary difference.</p>
+  <p>The worksheet is built from the underlying computed stage balances rather than from manual totals. Account hierarchies are expanded so parents show their total and detail rolls up to them. Entity and partner totals are derived from the same movements. The final consolidated column is the sum of the appropriate stages, and the sheet is designed so that Total Assets equals Total Equity and Liabilities. When an entry is posted to a new stage, the worksheet does not need a separate formula; it reflects the stage as part of the same chart.</p>
+  <p>A second view shows the same analysis at company level. It lets a user select a source company and see its reported and adjusted balances, its translation, the consolidation adjustments that touch it, and its contribution to the consolidated column. This is how a group figure can be examined without losing sight of which company and stage produced it.</p>
+</section>
+<section id="s10">
+  <div class="sec-head"><span class="sec-num">10</span><h2 class="sec-title">Group Profit and Loss</h2></div>
+  <figure class="fig shot">
+    <a href="images/fc-profit-and-loss.png" target="_blank" rel="noopener" title="Open full-size Group Profit and Loss. screenshot">
+      <img src="images/fc-profit-and-loss.png" alt="Group Profit and Loss statement showing consolidated revenue, expenses and profit." loading="lazy">
+    </a>
+    <figcaption><b>Group Profit and Loss.</b> The consolidated income statement is assembled from the consolidated worksheet column, not by a separate calculation.</figcaption>
+  </figure>
+  <p>The Group Profit and Loss statement is the consolidated income statement for the selected version and period. It brings together revenue, cost of sales, operating expenses, interest, tax and the group’s share of associate profit. The presentation follows the account hierarchy; parent headings carry their children, and the statement shows meaningful subtotals as well as the bottom-line profit or loss.</p>
+  <p>The figures come from the consolidated column of the worksheet, not from a separate calculation. Expense accounts that are stored with their natural debit or credit are presented in the statement with the sign a reader expects, so costs reduce profit rather than appearing as positive income. Comparatives and period columns use the same consolidation for the chosen version, which means a forecast’s profit includes actual months from the actual version and planned months from the forecast assumptions. A change to a journal, an intercompany elimination or a translation rate flows through without a second set of statement formulas to maintain.</p>
+  <p>The statement can be read as a hierarchy: a group can see total revenue and drill into the accounts beneath it, then move to profit and the tax charge. Because the same consolidated results feed this view, the profit shown here ties to the retained earnings movement and the cash flow starting point.</p>
+</section>
+<section id="s11">
+  <div class="sec-head"><span class="sec-num">11</span><h2 class="sec-title">Group Balance Sheet</h2></div>
+  <figure class="fig shot">
+    <a href="images/fc-balance-sheet.png" target="_blank" rel="noopener" title="Open full-size Group Balance Sheet. screenshot">
+      <img src="images/fc-balance-sheet.png" alt="Group Balance Sheet statement showing consolidated assets, equity and liabilities." loading="lazy">
+    </a>
+    <figcaption><b>Group Balance Sheet.</b> The consolidated statement of financial position ties total assets to total equity and liabilities.</figcaption>
+  </figure>
+  <p>The Group Balance Sheet presents the consolidated financial position at a point in time. Assets, equity and liabilities are shown with their hierarchy and totals. Unlike an income statement, a balance sheet is not a sum of months: each column is the closing position at the end of the period, and the opening position for the next month is the previous closing.</p>
+  <p>The balance sheet draws on the same consolidation stages as the worksheet. Cash and receivables include the effect of intercompany elimination; inventory reflects unrealised profit; goodwill reflects acquisition accounting; fair value adjustments and deferred tax are included; non-controlling interest appears within equity; and the translation reserve captures exchange differences. Total assets are checked against total equity and liabilities, and the balance check is shown so that a user does not have to calculate it by eye.</p>
+  <p>Because the statement is assembled from the double-entry stages, the balance sheet balances for the right reason. An adjustment that is missing on one side will show as a difference; a journal that has not been posted will not appear; and the parent’s investment in a subsidiary will not sit alongside the subsidiary’s assets once the elimination has run. The Group Balance Sheet is therefore both a report and a proof of the consolidation.</p>
+</section>
+<section id="s12">
+  <div class="sec-head"><span class="sec-num">12</span><h2 class="sec-title">Group Cash Flow</h2></div>
+  <figure class="fig shot">
+    <a href="images/fc-cash-flow.png" target="_blank" rel="noopener" title="Open full-size Group Cash Flow screenshot">
+      <img src="images/fc-cash-flow.png" alt="Group Cash Flow statement showing operating, investing and financing cash flows reconciling to closing cash." loading="lazy">
+    </a>
+    <figcaption><b>Group Cash Flow.</b> The indirect-method statement reconciles profit for the period to the movement in cash and ties closing cash to the balance sheet.</figcaption>
+  </figure>
+  <p>The Group Cash Flow statement explains how consolidated profit became a movement in cash. It starts from profit or loss, adds back non-cash items such as depreciation and amortisation, adjusts for the group’s share of associate profit and movements in working capital, then shows investing and financing flows and the effect of exchange rates. Opening cash plus the net movement reconciles to closing cash, which ties to the cash line on the Group Balance Sheet.</p>
+  <p>The statement is calculated from the same consolidated results and supporting ledger detail as the other reports, using the indirect method. A journal, acquisition adjustment or intercompany elimination that changes profit or a balance-sheet line therefore flows through to cash without a separate spreadsheet to maintain.</p>
+</section>
+
+<section id="s13">
+  <div class="sec-head"><span class="sec-num">13</span><h2 class="sec-title">Key Figures, Balance Checks and Equity Roll-Forward</h2></div>
+  <p>Beyond the two primary statements, the Consolidated Statements area brings together the checks and analyses that make the consolidation usable. Key Figures by Entity shows the totals that matter by company and period, so a user can see the group’s assets, equity, retained earnings and profit attributed to each entity.</p>
+  <p>Balance Checks compares total assets with total equity and liabilities for each period and shows whether the group balances. A failed check is not hidden by formatting; it is a signal to inspect the worksheet and the stage that broke the tie.</p>
+  <p>The Equity Roll-Forward explains how opening equity becomes closing equity through profit for the period, dividends and other movements. It is the link between the income statement and the equity section of the balance sheet. The cash flow statement, also produced from the consolidated data, reconciles profit to cash movements and ties closing cash back to the balance sheet.</p>
+  <p>The Consolidated Journals list every generated adjustment by journal number, type, company, account, counterparty, debit and credit. They are the raw material behind the worksheet stages and provide the audit trail a reviewer needs to understand what the consolidation did.</p>
+  <p>The printable Statements and Notes view draws the primary statements and the main accounting policy notes into one document that can be printed or saved, so a finance team can review the pack as a finished set of statements while the underlying figures remain live.</p>
+</section>
+<section id="s14">
+  <div class="sec-head"><span class="sec-num">14</span><h2 class="sec-title">How It Is Built</h2></div>
+  <figure class="fig shot">
+    <a href="images/fc-how-its-built.png" target="_blank" rel="noopener" title="Open full-size How It Is Built. screenshot">
+      <img src="images/fc-how-its-built.png" alt="How It Is Built screen showing the model calculation map from inputs to statements." loading="lazy">
+    </a>
+    <figcaption><b>How It Is Built.</b> The live calculation map shows inputs, calculation steps and reports, with every dependency declared.</figcaption>
+  </figure>
+  <p>The final tab shows the calculation map: the tables, inputs and steps that lead to the reports. It is the model’s lineage view. Instead of treating the statements as a black box, it shows that ownership feeds the company books and ownership schedule; company books and journals feed translation and intercompany matching; those feed acquisition accounting and the consolidation stages; and the consolidation stages feed the statements and checks.</p>
+  <p>Each link in that map is deliberate. The order is not a list of jobs typed by a user but the dependency order of the calculation: a step cannot produce a number before the inputs it depends on exist. That is why a change to an ownership transaction, a manual journal, a translation rate or an intercompany balance recalculates the downstream figures and checks without anyone reopening a formula.</p>
+  <p>The map is also how a reviewer sees the model’s scope. Tables show where data is entered, calculated tables show where it is transformed, and the connections show what each report depends on. When a figure is disputed, the route from the source to the statement is visible all the way through.</p>
+</section>
+<section id="s15">
+  <div class="sec-head"><span class="sec-num">15</span><h2 class="sec-title">About Kārearea and What Its Architecture Means for Users</h2></div>
+  <p>Kārearea is a model-driven planning and consolidation platform. The consolidation model is described in plain, readable model files — ownership, dimensions, trial balances, journals, steps, views and reports — held in version control rather than buried in macros or a proprietary black box. The calculation engine runs those definitions against an analytical database, while inputs, user changes and audit history are held transactionally. An AI assistant can draft or change model files through a controlled interface, and a person reviews and approves those changes before they are used for reporting.</p>
+  <p>That architecture has a direct consequence for users: the model is a connected calculation, not a collection of linked spreadsheets. Every calculation step declares what it reads and what it produces, and Kārearea works out the order from those dependencies. When an ownership transaction, manual journal, exchange rate or imported actual changes, the affected calculations run automatically and the downstream statements and checks update from the same result. There is no separate consolidation spreadsheet to re-key and no hidden formula to debug.</p>
+  <p>The practical benefits follow from that. The group’s accounts, ownership structure, currencies, journals and policies can be adapted through reviewed model changes rather than a rebuild. Every number is calculated consistently across the worksheet, journals and statements, and can be traced back to its source. Access is enforced by role on the server, and every change is logged. In short, the architecture is what makes the consolidation both flexible enough to fit a group and controlled enough to rely on.</p>
+</section>
+
+<section id="s16">
+  <div class="sec-head"><span class="sec-num">16</span><h2 class="sec-title">Putting It Together</h2></div>
+  <p>A consolidation run is a sequence of related accounting events rather than a single report. Ownership sets the perimeter. Company trial balances, manuals journals and group journals populate the books. Translation converts foreign operations into the group’s currency. Intercompany matching eliminates internal balances and unrealised profit. Acquisition accounting replaces investments with net assets, recognises goodwill and brings in non-controlling interests and associates. Deferred tax accounts for the tax consequences of those adjustments. The consolidation stages assemble the result, and the worksheet, journals, statements and checks prove it.</p>
+  <p>Because each stage is separate and visible, a user can trace any consolidated figure back to the transaction, journal, rate or ownership event that created it. That traceability is the difference between producing a group balance sheet and being able to stand behind it.</p>
+</section>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>About this guide</h2>
+    <p>Financial consolidation in Kārearea: how ownership, company ledgers, foreign exchange, intercompany eliminations, acquisition accounting, deferred tax and statements fit together. Screenshots show the screens referenced in each section.</p>
+    <div class="lic">
+      <span>Article: CC BY 4.0 &mdash; attribution required</span>
+      <span>&copy; 2026 falconbi</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
