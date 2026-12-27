@@ -57,12 +57,13 @@
     <h2>On this page</h2>
     <ol>
       <li><a href="#s1">What building with AI means</a></li>
-      <li><a href="#s2">How the AI connects</a></li>
-      <li><a href="#s3">What the AI can build</a></li>
-      <li><a href="#s4">The build loop</a></li>
-      <li><a href="#s5">Why the live model stays safe</a></li>
-      <li><a href="#s6">What the person reviews</a></li>
-      <li><a href="#s7">What you need to start</a></li>
+      <li><a href="#s2">Why Git, GitHub and DevOps matter</a></li>
+      <li><a href="#s3">How the AI connects</a></li>
+      <li><a href="#s4">What the AI can build</a></li>
+      <li><a href="#s5">The build loop</a></li>
+      <li><a href="#s6">Why the live model stays safe</a></li>
+      <li><a href="#s7">What the person reviews</a></li>
+      <li><a href="#s8">What you need to start</a></li>
     </ol>
   </div>
 </nav>
@@ -72,16 +73,53 @@
 
 <section id="s1">
   <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">What building with AI means</h2></div>
-  <p>Kārearea takes a deliberately different approach to building a planning model. There is no rules editor, cube designer or process editor in the browser. A model is a folder of plain YAML and SQL files in Git: dimensions, tables, calculation steps, assertions, versions, security, apps and reports. An AI assistant drafts those files; the engine runs them; people decide whether the result is right.</p>
+  <p>Kārearea takes a deliberately different approach to building a planning model. There is no rules editor, cube designer or process editor in the browser. A model is a folder of plain YAML and SQL files held in Git, a version-control system: dimensions, tables, calculation steps, assertions, versions, security, apps and reports. An AI assistant drafts those files; the engine runs them; people decide whether the result is right.</p>
   <p>The AI is not a button inside Kārearea. It is an external assistant that can use <strong>MCP</strong> — the Model Context Protocol — such as Claude Code or OpenCode. The assistant chats with you in ordinary language, but its work on Kārearea happens through a controlled server: the Kārearea MCP server. That connection is what lets it read the model, write a proposed change, run the checks and ask for it to be reviewed, without ever editing the live model.</p>
   <div class="callout note">
     <p><b>The simple version.</b> You describe the plan. The AI writes a proposed model in a separate copy. Kārearea tests that copy. A person reviews it and chooses whether to make it live.</p>
   </div>
-  <p>The same route works for a brand-new model, a new module in an existing model, a new report or a correction after go-live. A change is never a conversation only: it is a reviewable Git diff with a test result attached.</p>
+  <p>The same route works for a brand-new model, a new module in an existing model, a new report or a correction after go-live. A change is never a conversation only: it is a reviewable set of file differences with a test result attached.</p>
 </section>
 
 <section id="s2">
-  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">How the AI connects</h2></div>
+  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">Why Git, GitHub and DevOps matter</h2></div>
+  <p>This guide uses a few words from software development — files, Git, GitHub, DevOps. You do not need to be a programmer to build or review a Kārearea model, but these ideas explain why the approach is safer than editing a live model in place.</p>
+
+  <h3>Plain files, not a locked black box</h3>
+  <p>A Kārearea model is not hidden inside a proprietary database or a binary cube. It is a folder of ordinary text files: <strong>YAML</strong> for the model’s structure and settings, and <strong>SQL</strong> for most calculations. YAML is a readable outline format — a little like a tidy set of indented notes — and SQL is the standard language for asking a database to filter, join and total data. Because the model is made of text, a person can read it, a computer can compare two versions line by line, and a version-control system can keep its history.</p>
+
+  <h3>What Git is and how Kārearea uses it</h3>
+  <p><strong>Git</strong> is a version-control system: it records snapshots of a folder as it changes. It lets you see what changed, who changed it, when, why, and go back to an earlier snapshot if something goes wrong. Kārearea uses Git in three practical ways:</p>
+  <ul>
+    <li><strong>A change set is a branch.</strong> When the AI starts work, Kārearea creates a separate branch — a parallel line of history — and a worktree, its own copy of the model folder on disk. The AI can change that copy freely; the live model on the main branch is untouched.</li>
+    <li><strong>A commit is a named snapshot.</strong> Each write by the AI is committed to the branch with a message. The branch history becomes a step-by-step record of how the proposal was built, not just its final files.</li>
+    <li><strong>A diff is the comparison.</strong> Kārearea can show the live model and the change set side by side, file by file and line by line. Merging an approved change set is how a proposal becomes the live model; rolling back uses the same history to undo a release as one step.</li>
+  </ul>
+  <p>Git is not the same thing as GitHub. Git is the version-control tool that runs locally with the model. <strong>GitHub</strong> is a website that hosts Git repositories and adds collaboration features around them, such as online backup, issue tracking, review and access control. Kārearea works with any Git repository — GitHub, GitLab, Azure DevOps or an organisation’s own Git server — and does not require a public repository.</p>
+
+  <h3>What DevOps means here</h3>
+  <p><strong>DevOps</strong> is the set of habits and tools software teams use to change systems quickly without breaking them: keep everything in version control, test changes automatically, work in isolated copies, review before release, and make release and rollback routine. It is not a product you install or a job title. Kārearea applies the same practices to a finance model — without asking the finance team to become software engineers:</p>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>Software practice</th><th>What it means in Kārearea</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Version control</strong></td><td>The model lives as plain YAML and SQL files in Git, with a complete history of changes.</td></tr>
+        <tr><td><strong>Automated tests</strong></td><td>Validation, model checks and assertions tie the result to known figures and rules every time the model runs.</td></tr>
+        <tr><td><strong>Branches and staging copies</strong></td><td>A change set works on its own Git branch and worktree, so the live model is never edited in place.</td></tr>
+        <tr><td><strong>Peer review</strong></td><td>The Review changes screen shows the file diff, checks and impact before anything is approved.</td></tr>
+        <tr><td><strong>Release pipeline</strong></td><td>Approve and make live merges the approved change set and records a release with who approved it and when.</td></tr>
+        <tr><td><strong>Rollback</strong></td><td>Roll back release reverses an approved change as one recorded step; earlier history is kept.</td></tr>
+        <tr><td><strong>Audit and safe execution</strong></td><td>Every MCP call is audited and new or edited JavaScript cannot run until a person has read and approved it.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>This is the part that is genuinely different from traditional planning tools. In a spreadsheet or a cube, logic, data and the last person’s edit can be tangled in a file that is hard to compare or reverse. Here, the model’s logic is visible text with a history; a proposed change can be tested before it touches live numbers; and an AI can be given a powerful editing loop without being given the keys to production. The AI supplies speed; Git, the checks and human approval supply control.</p>
+</section>
+
+<section id="s3">
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">How the AI connects</h2></div>
   <p>The AI client launches Kārearea’s MCP server as a local helper process over standard input and output. Kārearea does not offer a public cloud AI endpoint; the helper runs on the machine where the model files and data live, using the same installation and security rules as the web app.</p>
   <p>A connection is a small entry in the AI client’s project configuration. The important part is the identity passed with <code>--as</code>. That person must already exist in the model’s <code>security.yaml</code>. Their role decides what the assistant can read, and only an administrator can use write tools.</p>
   <pre><code>{
@@ -101,8 +139,8 @@
   <p>A normal chat website that cannot run or connect to an MCP server cannot call Kārearea directly. The assistant needs an MCP-capable client with access to the server’s files — for example Claude Code or OpenCode running on the machine where Kārearea is installed.</p>
 </section>
 
-<section id="s3">
-  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">What the AI can build</h2></div>
+<section id="s4">
+  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">What the AI can build</h2></div>
   <p>Everything structural in a Kārearea model is a file in the model folder. That makes the build broad but bounded. The AI can draft and revise:</p>
   <ul>
     <li><strong>The plan structure:</strong> dimensions and hierarchies, input and calculated tables, measures, roll-ups and periods.</li>
@@ -114,8 +152,8 @@
   <p>What the AI should not decide alone is the business answer. Which costs belong in a department, how an allocation should be shared, what a forecast assumes, who may see which slice: those are the organisation’s decisions. The model brief records them in plain words, and the AI turns them into files and checks. Where the brief is unclear, the assistant should ask rather than invent a rule and hide it inside the model.</p>
 </section>
 
-<section id="s4">
-  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">The build loop</h2></div>
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">The build loop</h2></div>
   <p>Building with AI is a loop, not a single prompt. The AI proposes, Kārearea checks the proposal, and the person reviews the evidence. A useful build starts with a <strong>model brief</strong>: the plan year, the lists, what each part calculates, who enters what, and figures you already trust, such as last year’s total salary cost or one cost centre’s budget. Those known figures become assertions, so the model can prove itself against numbers the finance team already knows.</p>
 
   <figure class="fig">
@@ -167,8 +205,8 @@
   <p>When the AI has finished, it submits the change set. That submission is not a release: it runs the model and all assertions in a fresh calculation and only marks the change set ready if they pass. The AI then gives a short build report: what it built from each part of the brief, the assumptions it made, anything it could not build, and the result of each check.</p>
 </section>
 
-<section id="s5">
-  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Why the live model stays safe</h2></div>
+<section id="s6">
+  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">Why the live model stays safe</h2></div>
   <p>Kārearea is designed so that giving an AI useful tools does not give it the keys to production. The safeguards are structural rather than a polite instruction in a prompt.</p>
   <div class="cards-2">
     <div class="mini-card">
@@ -195,8 +233,8 @@
   <p>An approval also requires the change set’s checks to pass on its current commit, the live repository to be in a state that can merge cleanly, and the merged result to be checked again if the live spec has moved. Making a change live is recorded as a release with the approver, time and previous commit, so it can be rolled back as one step. Nothing is lost when an assistant is wrong: the change set can be corrected, abandoned or rejected without touching live numbers.</p>
 </section>
 
-<section id="s6">
-  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">What the person reviews</h2></div>
+<section id="s7">
+  <div class="sec-head"><span class="sec-num">07</span><h2 class="sec-title">What the person reviews</h2></div>
   <p>The review is not “do you trust the AI?”. It is a set of things a finance lead can actually check. In Kārearea’s <strong>Review changes</strong> screen, the reviewer sees the change file by file, the checks and their values, and the impact: the totals before and after, by fiscal year and version.</p>
   <ul>
     <li><strong>Every check passes.</strong> Assertions built from known figures and model rules must agree; a failed check names the figure that is wrong.</li>
@@ -208,8 +246,8 @@
   <p>The point of the brief and the build report is that the reviewer does not need to read YAML or SQL to judge the result. They need to recognise the business rules, check the figures they already know, and decide whether the model is fit to use.</p>
 </section>
 
-<section id="s7">
-  <div class="sec-head"><span class="sec-num">07</span><h2 class="sec-title">What you need to start</h2></div>
+<section id="s8">
+  <div class="sec-head"><span class="sec-num">08</span><h2 class="sec-title">What you need to start</h2></div>
   <p>You need a running Kārearea installation (<a href="install.html">Install and run</a>), a Git repository holding the models folder, and an administrator who can use an MCP-capable AI client on the same machine or with access to those files. The organisation also needs a finance lead who can fill in the model brief and review the result.</p>
   <p>The client kit supplies a model brief template as a document or spreadsheet, and a build-and-check guide for the administrator and finance lead. For an empty model, the administrator can create the smallest valid model, save it in Git and print the MCP settings for the AI client with one command:</p>
   <pre><code>npm run new-model -- --models models --name your_model --admin you@your-org.org</code></pre>
