@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Draft — Kārearea files</title>
-<meta name="description" content="What a Kārearea model folder contains and what it means to say the model is based on plain, readable files: model, versions, security, dimensions, tables, steps, assertions, views, apps, imports and reports.">
+<meta name="description" content="What a Kārearea model folder contains, what “based on readable files” means, how steps form a DAG and how the Model map and Trace give a quick read of a model.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -62,8 +62,9 @@
       <li><a href="#s3">The core files</a></li>
       <li><a href="#s4">Screens, imports and reports</a></li>
       <li><a href="#s5">What a few files look like</a></li>
-      <li><a href="#s6">What lives outside the folder</a></li>
-      <li><a href="#s7">Why readable files matter</a></li>
+      <li><a href="#s6">From files to a DAG and the Model map</a></li>
+      <li><a href="#s7">What lives outside the folder</a></li>
+      <li><a href="#s8">Why readable files matter</a></li>
     </ol>
   </div>
 </nav>
@@ -240,7 +241,88 @@ columns:
 </section>
 
 <section id="s6">
-  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">What lives outside the folder</h2></div>
+  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">From files to a DAG and the Model map</h2></div>
+  <p>The files do not just list up tables; they also describe how the model flows and what depends on what. The key idea is a <strong>DAG</strong> — a directed acyclic graph. In plain terms: boxes joined by arrows, where every arrow points from an input towards an output and there are no loops. Every step file declares what it <code>reads</code> and what it <code>writes</code>. Those declarations build the graph: input tables feed steps, steps write calculated tables, and those calculated tables feed later steps.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 820 190" role="img" aria-label="DAG example: staffing_input and rates feed salary_cost, which writes opex_calc; opex_calc feeds opex_total, which writes opex_all.">
+      <defs>
+        <marker id="darrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#57534e"/>
+        </marker>
+      </defs>
+      <rect x="10" y="18" width="150" height="42" rx="21" class="node-green"/>
+      <text x="85" y="44" text-anchor="middle" class="svg-label">staffing_input</text>
+      <rect x="10" y="116" width="150" height="42" rx="21" class="node-green"/>
+      <text x="85" y="142" text-anchor="middle" class="svg-label">rates</text>
+
+      <line x1="160" y1="39" x2="196" y2="88" class="edge" marker-end="url(#darrow)"/>
+      <line x1="160" y1="137" x2="196" y2="104" class="edge" marker-end="url(#darrow)"/>
+
+      <rect x="200" y="60" width="130" height="62" rx="6" class="node-amber"/>
+      <text x="265" y="86" text-anchor="middle" class="svg-name">salary_cost</text>
+      <text x="265" y="103" text-anchor="middle" class="svg-sub">step (SQL)</text>
+
+      <line x1="330" y1="91" x2="366" y2="91" class="edge" marker-end="url(#darrow)"/>
+
+      <rect x="370" y="67" width="140" height="48" rx="6" class="node-steel"/>
+      <text x="440" y="96" text-anchor="middle" class="svg-label">opex_calc</text>
+
+      <rect x="600" y="60" width="130" height="62" rx="6" class="node-amber"/>
+      <text x="665" y="86" text-anchor="middle" class="svg-name">opex_total</text>
+      <text x="665" y="103" text-anchor="middle" class="svg-sub">step (SQL)</text>
+      <line x1="510" y1="91" x2="596" y2="91" class="edge" marker-end="url(#darrow)"/>
+
+      <rect x="670" y="150" width="140" height="32" rx="6" class="node-steel"/>
+      <text x="740" y="171" text-anchor="middle" class="svg-label">opex_all</text>
+      <line x1="730" y1="122" x2="730" y2="146" class="edge" marker-end="url(#darrow)"/>
+
+      <text x="300" y="176" text-anchor="middle" class="svg-sub">inputs (rounded) → steps (amber) → calculated tables (blue)</text>
+    </svg>
+    <figcaption><b>Declared reads and writes are the arrows.</b> The engine sorts this graph into run order; nobody writes a step number by hand.</figcaption>
+  </figure>
+
+  <p>Because the graph is acyclic, Kārearea can sort it into a reliable run order. That is why steps never need a hand-written sequence: the engine runs every step after the tables it reads have been calculated. If steps form a cycle by mistake, the loader refuses the model and names the loop; the exception is a step explicitly marked <code>iterative</code> when a calculation really is meant to loop. The same graph also tells Kārearea which downstream steps to recalculate when one input cell changes, and tells a reviewer what a proposed change touches.</p>
+
+  <h3>The Model map draws this graph</h3>
+  <p>The <strong>Model map</strong> (under the Admin or Model menu) shows these files as one picture: input tables as rounded pills on the left, steps as amber shapes in the middle and calculated tables as blue boxes, flowing left to right in run order. The map is generated from the declared reads and writes, so it cannot drift from the files: add a dependency and it appears when the model reloads.</p>
+  <div class="cards-2">
+    <div class="mini-card">
+      <span class="kicker-sm">Search and focus</span>
+      <h4>Find a table or step quickly</h4>
+      <p>Type a name in the search box to centre on it. Matching boxes stay bright while everything else fades, and the graph opens at a readable zoom rather than a tiny bird’s-eye view.</p>
+    </div>
+    <div class="mini-card">
+      <span class="kicker-sm">Click a node</span>
+      <h4>See what the file contains</h4>
+      <p>Click a step to read its description, whether it is SQL or JavaScript, its logic, the checks on its tables and its time in the last run. Click a table for its key, measures, row count and the views and apps that use it.</p>
+    </div>
+    <div class="mini-card">
+      <span class="kicker-sm">One module at a time</span>
+      <h4>Filter to the app you care about</h4>
+      <p>Choose a module such as Statements or Payroll to see only its tables, the steps that write them and the tables they read. Click module chips to stack related modules on the same canvas.</p>
+    </div>
+    <div class="mini-card">
+      <span class="kicker-sm">Review impact</span>
+      <h4>See what a change touches</h4>
+      <p>On Review changes, the map highlights the files the change set edits and everything downstream of them, so a reviewer can see the blast radius before approving.</p>
+    </div>
+  </div>
+
+  <h3>How to get a read on a model quickly</h3>
+  <p>When you open an unfamiliar model, work from the outside in rather than reading every file:</p>
+  <ul>
+    <li><strong>Start with the map, not the code.</strong> Open the Model map and choose the module or app the question is about. You should see the handful of inputs, steps and outputs that matter.</li>
+    <li><strong>Search for the output or table name.</strong> If someone asks about a statement line or a cost view, find that table or the view behind it. Click it to see its row count, key measures, the views and apps that use it and the checks attached to it.</li>
+    <li><strong>Click the step behind it.</strong> Its description says in words what it calculates; the map shows what it reads and writes; the panel shows its SQL or JavaScript logic and how long it took. A step with no description is refused by the loader, so the plain-English purpose should always be there.</li>
+    <li><strong>Check the assertions.</strong> The table or step details show which checks cover it. A model that ties to known figures should say what those figures are and whether they pass.</li>
+    <li><strong>Finish with Trace.</strong> Right-click any number in a grid or statement and choose Trace. It walks from that number back through its children or formula, inputs and audit history, and stops when there is nothing further to show. That is often faster than reading the map from the start.</li>
+  </ul>
+  <p>The map does not show everything: dimensions, security rules, views and report pages live in their own files and screens. But as a first read of a model, it gives a finance or technical reviewer the shape of the calculation in seconds — where the data comes from, what depends on what, which checks cover it, and what a proposed change would affect.</p>
+</section>
+
+<section id="s7">
+  <div class="sec-head"><span class="sec-num">07</span><h2 class="sec-title">What lives outside the folder</h2></div>
   <p>The model folder is the source of the model’s structure and logic. Runtime data lives separately in Kārearea’s data folder:</p>
   <ul>
     <li><strong>Saved inputs and imports</strong> — what users typed or loaded, kept in SQLite and audited row by row.</li>
@@ -251,8 +333,8 @@ columns:
   <p>Git sits beside the model folder and records its history. It is the reason a diff can show one changed line in a SQL step, why an approved change set can be merged or rolled back as one action, and why an older version of the logic can be inspected later. The runtime database cannot quietly rewrite that history.</p>
 </section>
 
-<section id="s7">
-  <div class="sec-head"><span class="sec-num">07</span><h2 class="sec-title">Why readable files matter</h2></div>
+<section id="s8">
+  <div class="sec-head"><span class="sec-num">08</span><h2 class="sec-title">Why readable files matter</h2></div>
   <div class="cards-2">
     <div class="mini-card">
       <span class="kicker-sm">Review</span>
