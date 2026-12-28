@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Draft — Kārearea Executive Summary</title>
-<meta name="description" content="A light, visual executive summary of Kārearea: how easy it is to build with AI, how every change is governed, the lightweight tech stack you own, bespoke UI workflows, and Excel &amp; Google Sheets for comfort rather than need.">
+<meta name="description" content="An executive summary of Kārearea: AI-drafted readable model files, governed change sets, a small self-hosted stack, a modern web interface and optional Excel and Google Sheets add-ins.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -58,13 +58,13 @@
 <header class="masthead">
   <div class="wrap">
     <p class="eyebrow">Kārearea &nbsp;&middot;&nbsp; Executive Summary &nbsp;&middot;&nbsp; Draft</p>
-    <h1 class="title">Draft — Planning &amp; Consolidation Without the <span class="accent">Heavy Machinery</span></h1>
-    <p class="standfirst">Enterprise finance software often forces a trade: fragile spreadsheets, or expensive proprietary cubes that are hard to inspect or change without specialists. Kārearea takes a lighter, more open route &mdash; AI drafts readable files, humans govern every change, you own the stack, and finance gets a modern UI.</p>
+    <h1 class="title">Draft — <span class="accent">Kārearea</span> Executive Summary</h1>
+    <p class="standfirst">Kārearea is a self-hosted planning and consolidation engine built around plain, readable files in Git. AI can draft changes, automated checks test them, and a person reviews and approves before anything goes live. This summary covers the approach, the stack, the interface and the spreadsheet add-ins.</p>
     <div class="hero-pills">
-      <span class="pill teal">AI-Built, Human-Approved</span>
-      <span class="pill green">100% Readable Files in Git</span>
-      <span class="pill amber">One Docker Container You Own</span>
-      <span class="pill indigo">Excel &amp; Sheets Optional</span>
+      <span class="pill teal">AI-drafted, human-approved</span>
+      <span class="pill green">Readable files in Git</span>
+      <span class="pill amber">One Docker container</span>
+      <span class="pill indigo">Excel &amp; Sheets optional</span>
     </div>
     <div class="meta-row">
       <span><b>Audience</b> CFOs, Controllers &amp; Technical Leaders</span>
@@ -77,12 +77,12 @@
   <div class="wrap">
     <h2>On this page</h2>
     <ol>
-      <li><a href="#s1">The whole idea on one napkin</a></li>
-      <li><a href="#s2">Easy to build, strictly governed</a></li>
-      <li><a href="#s3">A lightweight stack that you own</a></li>
-      <li><a href="#s4">A beautiful UI for bespoke workflows</a></li>
-      <li><a href="#s5">Excel &amp; Sheets: for comfort, not need</a></li>
-      <li><a href="#s6">Explore the full Kārearea guides</a></li>
+      <li><a href="#s1">The idea in brief</a></li>
+      <li><a href="#s2">How changes are built and governed</a></li>
+      <li><a href="#s3">A small, self-hosted stack</a></li>
+      <li><a href="#s4">The web interface</a></li>
+      <li><a href="#s5">Excel and Google Sheets add-ins</a></li>
+      <li><a href="#s6">The rest of the Kārearea guides</a></li>
     </ol>
   </div>
 </nav>
@@ -92,9 +92,9 @@
 
 <!-- ===================== SECTION 01 ===================== -->
 <section id="s1">
-  <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">The whole idea on one napkin</h2></div>
-  <p>Most planning and consolidation tools keep your business logic inside a proprietary model, configured through specialist screens and often changed only with specialist help. Kārearea takes a different approach: the model is yours, in readable files.</p>
-  <p>Your entire model &mdash; dimensions, tables, calculations, checks, security and screens &mdash; is a folder of plain, readable files in Git. An AI assistant builds and updates those files; automated checks verify every number; a human reviews and approves the diff; and a fast embedded engine calculates the result in seconds.</p>
+  <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">The idea in brief</h2></div>
+  <p>Most planning and consolidation tools keep business logic inside a proprietary model, configured through specialist screens and often changed only with specialist help. In Kārearea, the model is a folder of plain, readable files in Git: dimensions, tables, calculations, checks, security, views and screens.</p>
+  <p>An AI assistant can draft or change those files; automated checks test the result; a person reviews and approves the change; and Kārearea's embedded engine calculates the model. Because the model is ordinary text with a history, it can be inspected, compared and copied without special tools.</p>
 
   <figure class="fig">
     <svg viewBox="0 0 820 310" role="img" aria-label="Kārearea architecture on one napkin: Web UI, Analysis, Lenses, Excel and Google Sheets connect over a secured API to one Docker container running DuckDB and SQLite, backed by readable YAML, SQL and JS files in Git authored with AI via MCP.">
@@ -149,34 +149,34 @@
       <!-- Bottom Layer: Git & AI -->
       <rect x="16" y="242" width="484" height="54" rx="8" class="node-green"/>
       <text x="258" y="266" text-anchor="middle" class="svg-name">Readable Model Folder in Git (YAML &middot; SQL &middot; JS &middot; HTML)</text>
-      <text x="258" y="283" text-anchor="middle" class="svg-sub">dimensions, tables, steps, assertions, security, views &mdash; 100% yours</text>
+      <text x="258" y="283" text-anchor="middle" class="svg-sub">dimensions, tables, steps, assertions, security and views</text>
 
       <rect x="574" y="242" width="230" height="54" rx="8" class="node-amber"/>
       <text x="689" y="266" text-anchor="middle" class="svg-name">AI Assistant via MCP</text>
       <text x="689" y="283" text-anchor="middle" class="svg-sub">proposes diffs &amp; runs checks</text>
     </svg>
-    <figcaption><b>Everything in one picture.</b> Clean separation between what people see, the single container you host, and the plain-text model files you own.</figcaption>
+    <figcaption><b>The main parts of Kārearea.</b> What people use, the single container you host, and the plain-text model files kept in Git.</figcaption>
   </figure>
 
   <div class="vs-grid">
     <div class="vs-card old">
-      <h4>Legacy EPM &amp; Cube Engines</h4>
+      <h4>Traditional cube platforms</h4>
       <ul>
         <li>Long-established proprietary engines and binary cubes</li>
-        <li>Builds that often depend on scarce certified specialists</li>
-        <li>Pricing frequently tied to users or data volumes</li>
-        <li>Logic configured through menus and opaque rule syntax</li>
-        <li>Teams still export to Excel because the UI is clunky</li>
+        <li>Builds often depend on specialist skills</li>
+        <li>Pricing commonly tied to users or data volumes</li>
+        <li>Logic configured through menus and rule syntax</li>
+        <li>Spreadsheet exports often used for flexible reporting</li>
       </ul>
     </div>
     <div class="vs-card new">
-      <h4>The Kārearea Way</h4>
+      <h4>Kārearea</h4>
       <ul>
-        <li>Modern DuckDB + SQLite + TypeScript + React</li>
-        <li>Builds from a plain brief with AI, verified by assertions</li>
-        <li>Self-hosted single container &mdash; simple to run and own</li>
-        <li>Every rule is readable YAML/SQL tracked in Git</li>
-        <li>A modern UI built for finance &mdash; plus live Excel &amp; Sheets</li>
+        <li>DuckDB, SQLite, TypeScript and React</li>
+        <li>Models built from a brief with AI, checked by assertions</li>
+        <li>Self-hosted single container</li>
+        <li>Model logic in readable YAML and SQL in Git</li>
+        <li>Web interface plus optional Excel and Sheets add-ins</li>
       </ul>
     </div>
   </div>
@@ -184,9 +184,9 @@
 
 <!-- ===================== SECTION 02 ===================== -->
 <section id="s2">
-  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">Easy to build, strictly governed</h2></div>
-  <p>Kārearea deliberately has <strong>no drag-and-drop cube designer or rules editor</strong>. Why? Because click-through build screens are slow to build in, hard to audit, and impossible to diff cleanly. Instead, you describe what you want in plain English &mdash; a new allocation, an IFRS consolidation rule, a new report &mdash; and an AI assistant edits the model files through Kārearea's MCP server.</p>
-  <p>The important part is not that AI can write code; it is that <strong>in the designed workflow AI cannot push directly to live numbers</strong>. Every proposal runs in an isolated copy, must pass schema validation and every automated assertion, and waits for a human to inspect the exact diff and click Approve.</p>
+  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">How changes are built and governed</h2></div>
+  <p>Kārearea has <strong>no drag-and-drop cube designer or rules editor</strong>. Its model is files, so changes are file edits: a person describes the change in plain language, and an AI assistant drafts it through Kārearea's MCP server.</p>
+  <p>In the designed workflow the AI does not edit the live model. It works in an isolated copy; validation, the model run and the assertions must pass; and a person reviews the exact diff and approves before anything becomes live.</p>
   <div class="callout note">
     <p><b>Status note.</b> The MCP build-and-review workflow is designed and wired into Kārearea; the complete loop is still pending an end-to-end pilot. This summary describes the intended governance model, not a claim that it has already been exercised in production.</p>
   </div>
@@ -258,8 +258,8 @@
       <p>Every step declares what it reads and writes. Kārearea works out run order automatically, refuses accidental loops, and draws a live <b>Model map</b> showing what a change touches.</p>
     </div>
     <div class="mini-card">
-      <span class="kicker-sm">Audit-grade safety</span>
-      <h4>Assertions &amp; separation of duties</h4>
+      <span class="kicker-sm">Checks and approval</span>
+      <h4>Assertions and separation of duties</h4>
       <p>Known tie-outs — such as the Balance Sheet balance check and the model’s other assertions — run on every build. Self-approval is refused whenever another approver exists, and the latest approved release can be rolled back.</p>
     </div>
   </div>
@@ -268,8 +268,8 @@
 
 <!-- ===================== SECTION 03 ===================== -->
 <section id="s3">
-  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">A lightweight stack that you own</h2></div>
-  <p>You do not need a cluster of cloud servers, an enterprise database licence, or a vendor hosting your most sensitive financial data. Kārearea ships as <strong>one Docker container</strong> built on boring, rock-solid open standards: Node.js, React, SQLite, DuckDB and Git.</p>
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">A small, self-hosted stack</h2></div>
+  <p>Kārearea runs as <strong>one Docker container</strong> built from standard components: Node.js, React, SQLite, DuckDB and Git. It does not need a cluster of cloud servers or an enterprise database licence, and the data stays in your own environment.</p>
 
   <figure class="fig">
     <svg viewBox="0 0 820 215" role="img" aria-label="Lightweight stack you own: Git repo holding YAML and SQL logic plus SQLite holding audited inputs feed a rebuildable DuckDB calculation engine inside one Docker container deployable on-prem, private cloud, or laptop.">
@@ -280,7 +280,7 @@
       </defs>
 
       <!-- Left: Permanent assets you own -->
-      <text x="18" y="20" class="svg-sub">YOUR PERMANENT ASSETS (100% PORTABLE)</text>
+      <text x="18" y="20" class="svg-sub">PORTABLE MODEL AND DATA YOU KEEP</text>
       <rect x="18" y="32" width="236" height="62" rx="8" class="node-green"/>
       <text x="136" y="57" text-anchor="middle" class="svg-name">Model Folder (Git)</text>
       <text x="136" y="75" text-anchor="middle" class="svg-sub">plain YAML, SQL, JS &amp; checks</text>
@@ -296,9 +296,9 @@
       <!-- Middle: Rebuildable Engine -->
       <rect x="318" y="54" width="206" height="100" rx="8" class="node-steel"/>
       <text x="421" y="84" text-anchor="middle" class="svg-name">DuckDB Engine</text>
-      <text x="421" y="103" text-anchor="middle" class="svg-sub">sparse &middot; zero feeders</text>
-      <text x="421" y="120" text-anchor="middle" class="svg-sub">delete it? rebuilds cleanly</text>
-      <text x="421" y="137" text-anchor="middle" class="svg-sub">from Git + SQLite</text>
+      <text x="421" y="103" text-anchor="middle" class="svg-sub">sparse &middot; no feeders</text>
+      <text x="421" y="120" text-anchor="middle" class="svg-sub">rebuildable from</text>
+      <text x="421" y="137" text-anchor="middle" class="svg-sub">Git and SQLite</text>
 
       <!-- Arrow to Deployment -->
       <line x1="524" y1="104" x2="566" y2="104" class="edge" marker-end="url(#sarr)"/>
@@ -309,26 +309,26 @@
       <text x="686" y="58" text-anchor="middle" class="svg-label">On-prem server / VM</text>
 
       <rect x="570" y="84" width="232" height="42" rx="6" class="node-plain"/>
-      <text x="686" y="110" text-anchor="middle" class="svg-label">Your own Azure / AWS cloud</text>
+      <text x="686" y="110" text-anchor="middle" class="svg-label">Your cloud account (Azure / AWS)</text>
 
       <rect x="570" y="136" width="232" height="42" rx="6" class="node-plain"/>
       <text x="686" y="162" text-anchor="middle" class="svg-label">Partner-managed or laptop</text>
 
-      <text x="410" y="204" text-anchor="middle" class="svg-sub">Zero hidden state &nbsp;&middot;&nbsp; Your data stays inside your network &nbsp;&middot;&nbsp; Up and running in minutes</text>
+      <text x="410" y="204" text-anchor="middle" class="svg-sub">No hidden model state &nbsp;&middot;&nbsp; Data stays in your environment &nbsp;&middot;&nbsp; Runs in one container</text>
     </svg>
-    <figcaption><b>Own your logic, own your data, own your hosting.</b> Because DuckDB is purely derived from Git + SQLite, backups are trivial and there is zero vendor lock-in.</figcaption>
+    <figcaption><b>The stack stays in your environment.</b> Model files live in Git, inputs and audit in SQLite, and DuckDB is derived from both — so backups stay simple and the model is portable.</figcaption>
   </figure>
 
   <div class="callout note">
-    <p><b>Security lives on the server, never in the browser.</b> Every read and write &mdash; whether from the web UI, Excel, Google Sheets, or an API call &mdash; passes through the same server-side check against <code>security.yaml</code> (roles, dimension slices combined with AND, and sensitive-table protection).</p>
+    <p><b>Security is enforced on the server, not in the browser.</b> Every read and write &mdash; whether from the web UI, Excel, Google Sheets or an API call &mdash; passes through the same server-side check against <code>security.yaml</code> (roles, dimension slices combined with AND, and sensitive-table protection).</p>
   </div>
   <p>Deep dives: <a href="install.html">Install</a> &nbsp;&middot;&nbsp; <a href="security.html">Security</a></p>
 </section>
 
 <!-- ===================== SECTION 04 ===================== -->
 <section id="s4">
-  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">A beautiful UI for bespoke workflows</h2></div>
-  <p>Finance teams should never have to look at YAML, SQL, or a 2010-era grid just to run a budget or close the month. Kārearea gives every model a crisp, modern web workspace tailored to how that organisation actually works &mdash; whether it is a 120-department council three-way plan or a multi-currency IFRS financial consolidation.</p>
+  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">The web interface</h2></div>
+  <p>Most people work in ordinary grids, statements and forms rather than in the model files. Kārearea provides a shared web workspace for planning, data entry, reporting and review &mdash; the same interface whether the model is a 120-department council plan or a multi-currency consolidation.</p>
 
   <figure class="fig">
     <svg viewBox="0 0 820 235" role="img" aria-label="One Kārearea engine powering four modern UI experiences: Guided Apps and Workflows, Analysis with Split View and CFO Charts, Bespoke HTML Lenses, and One-Click Trace and Model Map.">
@@ -378,18 +378,18 @@
       <text x="714" y="187" text-anchor="middle" class="svg-sub">to see formula, inputs</text>
       <text x="714" y="202" text-anchor="middle" class="svg-sub">&amp; full audit history</text>
     </svg>
-    <figcaption><b>Every model gets its own tailored workspace.</b> Menus show only what each role can use, inputs are positive and intuitive, and every number can be traced in one click.</figcaption>
+    <figcaption><b>One interface built from the model definition.</b> Menus show only what each role can use, inputs are entered as positive values, and every number can be traced back through its calculation.</figcaption>
   </figure>
 
-  <p>Because screens, apps and custom <code>lenses/</code> are declared right inside the model folder, you are never trapped in a rigid one-size-fits-all template. Need a 6-step statutory consolidation flow with GL journals and an interactive ownership map? Or a 3-way council plan with funding, workforce and CapEx tabs? The exact same engine renders both cleanly.</p>
+  <p>App tabs and custom report pages (<code>lenses/</code>) are declared in the model folder, so different models can present different workflows while sharing the same engine and interface patterns. A consolidation model can have a numbered close workflow with journals and an ownership map; a council model can have funding, workforce and capital tabs.</p>
   <p>Deep dive: <a href="analysis.html">Analysis</a></p>
 </section>
 
 <!-- ===================== SECTION 05 ===================== -->
 <section id="s5">
-  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Excel &amp; Google Sheets: for comfort, not need</h2></div>
-  <p>Our goal with the web UI is simple: <strong>remove any need to escape to Excel</strong>. Grids, statements, variance tables, waterfalls and split charts all work right in the browser.</p>
-  <p>Still, finance people love spreadsheets &mdash; for quick side-calculations, ad-hoc comparisons, or dropping a live table into a board pack. So Kārearea ships native add-ins for both <strong>Excel</strong> and <strong>Google Sheets</strong>. The difference is that spreadsheets are a <strong>safe window</strong> into Kārearea, never a shadow copy of the model.</p>
+  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Excel and Google Sheets add-ins</h2></div>
+  <p>The web interface covers grids, statements, variance tables, waterfalls and charts, so everyday planning and reporting do not depend on a spreadsheet.</p>
+  <p>Spreadsheet add-ins remain useful for quick side-calculations, ad-hoc comparisons or putting a live table into a board pack. Kārearea therefore provides add-ins for <strong>Microsoft Excel</strong> and <strong>Google Sheets</strong>. They are a window into Kārearea: they pull live results and send input edits back through the same API, security and audit rules. The model logic stays on the server rather than living in a workbook.</p>
 
   <figure class="fig">
     <svg viewBox="0 0 820 190" role="img" aria-label="Excel and Google Sheets connect as live windows into Kārearea over the secured API, pulling fresh slices and pushing audited input changes while all logic and security remain on the server.">
@@ -426,11 +426,11 @@
       <text x="686" y="64" text-anchor="middle" class="svg-name">Kārearea Server</text>
       <text x="686" y="85" text-anchor="middle" class="svg-sub">pull saved views &amp; charts</text>
       <text x="686" y="101" text-anchor="middle" class="svg-sub">push validated inputs back</text>
-      <text x="686" y="117" text-anchor="middle" class="svg-sub">zero logic trapped in sheets</text>
+      <text x="686" y="117" text-anchor="middle" class="svg-sub">logic stays on the server</text>
 
-      <text x="410" y="178" text-anchor="middle" class="svg-sub">One-click refresh &nbsp;&middot;&nbsp; Locked versions refuse writes &nbsp;&middot;&nbsp; No broken VLOOKUPs or stale emailed files</text>
+      <text x="410" y="178" text-anchor="middle" class="svg-sub">Refresh on demand &nbsp;&middot;&nbsp; Locked versions refuse writes &nbsp;&middot;&nbsp; One model of record, not copied formulas</text>
     </svg>
-    <figcaption><b>Use spreadsheets when you want to, never because you have to.</b> Pull any saved view or chart with one click; push input edits back through the exact same security and audit trail.</figcaption>
+    <figcaption><b>Spreadsheets connect to the same model and rules.</b> Pull a saved view or chart; push input edits back through the same security and audit trail.</figcaption>
   </figure>
 
   <p>Deep dives: <a href="excel.html">Excel add-in</a> &nbsp;&middot;&nbsp; <a href="sheets.html">Google Sheets add-on</a></p>
@@ -438,8 +438,8 @@
 
 <!-- ===================== SECTION 06 ===================== -->
 <section id="s6">
-  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">Explore the full Kārearea guides</h2></div>
-  <p>Ready to go deeper on any part of the platform? Each topic below has its own focused guide:</p>
+  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">The rest of the Kārearea guides</h2></div>
+  <p>Each topic below has its own guide:</p>
 
   <div class="cards-2">
     <a class="mini-card link-card" href="index.html">
@@ -455,7 +455,7 @@
     <a class="mini-card link-card" href="files.html">
       <span class="kicker-sm">03 &middot; Transparency</span>
       <h4>Kārearea Files</h4>
-      <p>Inside a model folder: YAML, SQL, JS, assertions, DAG run order, the Model map, and why readable text beats binary cubes.</p>
+      <p>Inside a model folder: YAML, SQL, JS, assertions, DAG run order, the Model map, and why readable text matters.</p>
     </a>
     <a class="mini-card link-card" href="analysis.html">
       <span class="kicker-sm">04 &middot; Web UI</span>
@@ -480,7 +480,7 @@
     <a class="mini-card link-card" href="install.html">
       <span class="kicker-sm">08 &middot; Hosting</span>
       <h4>Install &amp; Self-Host</h4>
-      <p>Run Kārearea as a single Docker container on-prem, in your own cloud, or locally in minutes.</p>
+      <p>Run Kārearea as a single Docker container on-premises, in your own cloud or locally.</p>
     </a>
   </div>
 </section>
