@@ -354,7 +354,7 @@
   <div class="callout note">
     <p><b>Security is enforced on the server, not in the browser.</b> Every read and write &mdash; whether from the web UI, Excel, Google Sheets or an API call &mdash; passes through the same server-side check against <code>security.yaml</code> (roles, dimension slices combined with AND, and sensitive-table protection).</p>
   </div>
-  <p>For why these engines are used, see <a href="duckdb-sqlite.html">Why Kārearea uses both SQLite and DuckDB</a>. Deep dives: <a href="install.html">Install</a> &nbsp;&middot;&nbsp; <a href="security.html">Security</a></p>
+  <p>Larger models can opt into a per-model publication model that spreads calculation across Planning, Finance and Reporting DuckDB stages; it is configuration in that model’s <code>model.yaml</code>, not a global switch. For why these engines are used, see <a href="duckdb-sqlite.html">Why Kārearea uses both SQLite and DuckDB</a>. Deep dives: <a href="install.html">Install</a> &nbsp;&middot;&nbsp; <a href="security.html">Security</a></p>
 </section>
 
 <!-- ===================== SECTION 05 ===================== -->
