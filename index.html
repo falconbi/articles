@@ -31,6 +31,13 @@
   .video-num { font-family: var(--mono); font-size: .65rem; letter-spacing: .08em; color: var(--teal); }
   .video-title { font-weight: 600; font-size: .82rem; line-height: 1.25; color: var(--ink); }
   .video-desc { font-size: .74rem; line-height: 1.35; color: var(--ink-soft); }
+  .video-group-title { margin: 1.1rem 0 .55rem; font-size: 1rem; font-weight: 600; color: var(--ink); }
+  .video-group-title:first-child { margin-top: 0; }
+  .video-feature { max-width: 760px; margin: 0 0 1.3rem; overflow: hidden; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+  .video-feature video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
+  .video-feature-meta { padding: .75rem .9rem .85rem; }
+  .video-feature-meta .video-title { display: block; margin: 0 0 .2rem; font-size: 1rem; }
+  .video-feature-meta .video-desc { display: block; font-size: .82rem; }
 
   /* One-page index: topics in a grid, titles only (description on hover) */
   .hero-hub{padding-top:1.6rem;padding-bottom:1.2rem}
@@ -432,10 +439,24 @@
     <div class="area-layout">
       <div class="area-meta">
         <div class="area-label">Watch</div>
-        <h2 class="area-title">TM1 IDE videos</h2>
-        <p class="area-desc">Short walkthroughs of the TM1 IDE, a browser-based IDE for IBM Planning Analytics, a few minutes each. Docs and source: <a href="https://falconbi.github.io/tm1_ide/" target="_blank" rel="noopener">falconbi.github.io/tm1_ide ↗</a></p>
+        <h2 class="area-title">Videos</h2>
+        <p class="area-desc">Short walkthroughs of Kārearea and the TM1 IDE, a browser-based IDE for IBM Planning Analytics. Docs and source for the TM1 IDE: <a href="https://falconbi.github.io/tm1_ide/" target="_blank" rel="noopener">falconbi.github.io/tm1_ide ↗</a></p>
       </div>
-      <div class="video-grid">
+      <div>
+        <h3 class="video-group-title">Kārearea</h3>
+        <div class="video-feature">
+          <video controls preload="metadata" playsinline poster="videos/karearea_consolidation-poster.jpg">
+            <source src="videos/karearea_consolidation.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <div class="video-feature-meta">
+            <span class="video-num">01 · 46 seconds</span>
+            <span class="video-title">Kārearea financial consolidation</span>
+            <span class="video-desc">A quick tour of the Harbour Group Budget sample: ownership, intercompany matching with line-level drill-down, and an indirect group cash flow that ties to consolidated cash every month.</span>
+          </div>
+        </div>
+        <h3 class="video-group-title">TM1 IDE</h3>
+        <div class="video-grid">
         <a class="video-card" href="https://www.youtube.com/watch?v=dEsmssko4eY" target="_blank" rel="noopener">
           <span class="video-thumb"><img src="https://i.ytimg.com/vi/dEsmssko4eY/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span class="video-play" aria-hidden="true"></span></span>
           <span class="video-text"><span class="video-num">01</span><span class="video-title">Build Your Own TM1: Start Here</span><span class="video-desc">Set up the IDE and build a small TM1 model from scratch.</span></span>
@@ -472,6 +493,7 @@
           <span class="video-thumb"><img src="https://i.ytimg.com/vi/g3hwpaYsv4g/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span class="video-play" aria-hidden="true"></span></span>
           <span class="video-text"><span class="video-num">09</span><span class="video-title">Deploy Walkthrough</span><span class="video-desc">One change set from DEV to PROD: tests and close, build, review, approve, backup and deploy.</span></span>
         </a>
+        </div>
       </div>
     </div>
   </section>
