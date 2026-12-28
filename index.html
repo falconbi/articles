@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="falconbi.css">
 <style>
-  /* TM1 IDE videos */
+  /* Videos */
   #videos { grid-column: 1 / -1; }
   .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .75rem; min-width: 0; }
   .video-card { display: flex; flex-direction: column; text-decoration: none; color: inherit;
@@ -38,6 +38,8 @@
   .video-feature-meta { padding: .75rem .9rem .85rem; }
   .video-feature-meta .video-title { display: block; margin: 0 0 .2rem; font-size: 1rem; }
   .video-feature-meta .video-desc { display: block; font-size: .82rem; }
+  .video-feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(21rem, 1fr)); gap: 1rem; margin: 0 0 1.3rem; }
+  .video-feature-grid .video-feature { max-width: none; margin: 0; }
 
   /* One-page index: topics in a grid, titles only (description on hover) */
   .hero-hub{padding-top:1.6rem;padding-bottom:1.2rem}
@@ -444,16 +446,73 @@
       </div>
       <div>
         <h3 class="video-group-title">Kārearea</h3>
-        <div class="video-feature">
-          <video controls preload="metadata" playsinline poster="videos/karearea_consolidation-poster.jpg">
+        <div class="video-feature-grid">
+        <article class="video-feature">
+          <video controls preload="metadata" playsinline poster="videos/karearea_overview-poster.jpg" aria-label="One engine. Any finance model.">
+            <source src="videos/karearea_overview.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <div class="video-feature-meta">
+            <span class="video-num">01 · 39 seconds</span>
+            <span class="video-title">One engine. Any finance model.</span>
+            <span class="video-desc">Switch live between Harbour Group Budget, Northvale Regional Council and Operating Budget — the same engine, interface and governance over readable model files.</span>
+          </div>
+        </article>
+        <article class="video-feature">
+          <video controls preload="metadata" playsinline poster="videos/karearea_consolidation-poster.jpg" aria-label="Multi-currency IFRS consolidation">
             <source src="videos/karearea_consolidation.mp4" type="video/mp4">
             Your browser does not support the video tag.
           </video>
           <div class="video-feature-meta">
-            <span class="video-num">01 · 46 seconds</span>
-            <span class="video-title">Kārearea financial consolidation</span>
-            <span class="video-desc">A quick tour of the Harbour Group Budget sample: ownership, intercompany matching with line-level drill-down, and an indirect group cash flow that ties to consolidated cash every month.</span>
+            <span class="video-num">02 · 47 seconds</span>
+            <span class="video-title">Multi-currency IFRS consolidation</span>
+            <span class="video-desc">Harbour Group's 8-entity close: ownership, balanced journals, intercompany matching, goodwill bridge, consolidation worksheet and indirect group cash flow.</span>
           </div>
+        </article>
+        <article class="video-feature">
+          <video controls preload="metadata" playsinline poster="videos/karearea_audit-poster.jpg" aria-label="Auditable by IT and finance — zero black box">
+            <source src="videos/karearea_audit.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <div class="video-feature-meta">
+            <span class="video-num">03 · 46 seconds</span>
+            <span class="video-title">Auditable by IT and finance — zero black box</span>
+            <span class="video-desc">Right-click a balance sheet figure to trace its source rows and SQL, inspect the model map and read the security rules as plain YAML in Git.</span>
+          </div>
+        </article>
+        <article class="video-feature">
+          <video controls preload="metadata" playsinline poster="videos/karearea_change_review-poster.jpg" aria-label="You direct the change. AI drafts it.">
+            <source src="videos/karearea_change_review.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <div class="video-feature-meta">
+            <span class="video-num">04 · 33 seconds</span>
+            <span class="video-title">You direct the change. AI drafts it.</span>
+            <span class="video-desc">An AI agent's proposed change arrives as a submitted Git change set with the exact diff, passed assertions, affected apps and a highlighted model map — then a person approves it.</span>
+          </div>
+        </article>
+        <article class="video-feature">
+          <video controls preload="metadata" playsinline poster="videos/karearea_council_plan-poster.jpg" aria-label="Built for real complexity — with clear limits">
+            <source src="videos/karearea_council_plan.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <div class="video-feature-meta">
+            <span class="video-num">05 · 50 seconds</span>
+            <span class="video-title">Built for real complexity — with clear limits</span>
+            <span class="video-desc">Northvale Regional Council's 3-way plan: 120 departments, 500 positions and monthly statements, with the design envelope and measured timings stated plainly.</span>
+          </div>
+        </article>
+        <article class="video-feature">
+          <video controls preload="metadata" playsinline poster="videos/karearea_analysis_sheets-poster.jpg" aria-label="Analysis in the browser, Excel & Sheets when needed">
+            <source src="videos/karearea_analysis_sheets.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <div class="video-feature-meta">
+            <span class="video-num">06 · 36 seconds</span>
+            <span class="video-title">Analysis in the browser, Excel & Sheets when needed</span>
+            <span class="video-desc">Pivot tables, split charts and saved views in the browser, then live Excel and Google Sheets add-ins over the same models, security and audit trail.</span>
+          </div>
+        </article>
         </div>
         <h3 class="video-group-title">TM1 IDE</h3>
         <div class="video-grid">
