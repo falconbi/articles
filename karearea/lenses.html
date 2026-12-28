@@ -173,6 +173,48 @@ opens: [budget_entry]</code></pre>
   <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">Where Lenses fit in Kārearea</h2></div>
   <p>Lenses sit beside the app tabs, not in place of them. Apps are the working interface for planning, input, review and workflow. A Lens is a designed page for reading or for a specific supporting task: a printable board report, an ownership diagram, a mapping maintenance screen, a compact assumptions table. A Lens used as an app tab is reached inside that app and is not repeated in the standalone Lenses menu; a standalone Lens remains in the menu for the roles allowed to see it.</p>
   <p>Working examples in the sample models include the Group Budget <strong>Statements &amp; Notes</strong> printable pack, the ownership map, the Import Mappings page and the OPEX <strong>Budget overview</strong>. Each is made from the same model files, displays the same numbers and follows the same permissions as the rest of Kārearea. The foundation came from TM1_IDE; the model files, API, security and approval path are Kārearea’s own.</p>
+
+  <h3>Lenses in the sample models</h3>
+  <p>The screenshots below are all from Kārearea’s sample models. The first two are Lenses; the next three are working app tabs or pages from the same models. They are shown together because they mark the boundary: a Lens is a designed HTML page in <code>lenses/</code>, while the app tabs carry the daily dashboards, workflow forms and imports.</p>
+
+  <figure class="fig shot">
+    <a href="images/lenses-ownership-map.png" target="_blank" rel="noopener" title="Open full-size Ownership Map Lens screenshot">
+      <img src="images/lenses-ownership-map.png" alt="Ownership Map Lens in Harbour Group Budget showing a coloured root, associate, investment and subsidiary ownership diagram with share and vote edge labels." loading="lazy">
+    </a>
+    <figcaption><b>Ownership Map — a diagram Lens.</b> From the Harbour Group Budget sample model. The Lens is an HTML page in <code>lenses/ownership_map.html</code> that reads declared views and draws the group structure with control, interest and classification by colour.</figcaption>
+  </figure>
+
+  <figure class="fig shot">
+    <a href="images/lenses-consolidation-worksheet.png" target="_blank" rel="noopener" title="Open full-size Consolidation Worksheet Lens screenshot">
+      <img src="images/lenses-consolidation-worksheet.png" alt="Consolidation Worksheet Lens in Harbour Group Budget showing account hierarchy rows and reported, company adjustment, translation, elimination and consolidated columns." loading="lazy">
+    </a>
+    <figcaption><b>Consolidation Worksheet — a tabular Lens.</b> From the Harbour Group Budget sample model, opened in the Consolidated Statements app. The Lens reads the worksheet view and shows the account hierarchy across the consolidation stages, with summary cards and drill-through targets.</figcaption>
+  </figure>
+
+  <h3>Working app tabs beside the Lenses</h3>
+  <p>These three are not Lenses. They are app tabs and pages built from the model’s app YAML and standard UI components. They are the working screens for charts, workflow and imports; Lenses sit alongside them for designed report pages and supporting views.</p>
+
+  <figure class="fig shot">
+    <a href="images/lenses-workforce-dashboard.png" target="_blank" rel="noopener" title="Open full-size Workforce Dashboard app tab screenshot">
+      <img src="images/lenses-workforce-dashboard.png" alt="Workforce Dashboard app tab in Northvale Regional Council showing cost and FTE KPI tiles, line charts and variance and cost-by-cost-centre bars." loading="lazy">
+    </a>
+    <figcaption><b>Workforce Dashboard — an app tab, not a Lens.</b> From the Northvale Regional Council sample model. The dashboard tiles and charts are declared in <code>apps/workforce.yaml</code> and rendered by the app shell; a Lens dashboard would instead be an HTML page in <code>lenses/</code> using the Lens kit.</figcaption>
+  </figure>
+
+  <figure class="fig shot">
+    <a href="images/lenses-workforce-changes.png" target="_blank" rel="noopener" title="Open full-size Workforce Changes app tab screenshot">
+      <img src="images/lenses-workforce-changes.png" alt="Workforce Changes app tab in Northvale Regional Council listing change types with Start buttons, drafts, submissions and approval areas." loading="lazy">
+    </a>
+    <figcaption><b>Workforce Changes — an app workflow, not a Lens.</b> Also from the Northvale Regional Council sample model. Change types, drafts and approvals are part of the app workspace; daily planning and workflow stay in app tabs.</figcaption>
+  </figure>
+
+  <figure class="fig shot">
+    <a href="images/lenses-consolidation-import.png" target="_blank" rel="noopener" title="Open full-size Imports page screenshot">
+      <img src="images/lenses-consolidation-import.png" alt="Company Trial Balance Actuals imports page in Harbour Group Budget showing an uploaded file, scope confirmation, checks, file preview and load history." loading="lazy">
+    </a>
+    <figcaption><b>Company Trial Balance Actuals — an import workflow, not a Lens.</b> From the Harbour Group Budget sample model. File upload, scope confirmation, checks and approval history belong to the Imports page. The model also has a separate <code>Import Mappings</code> Lens for the source-code to group-member mappings.</figcaption>
+  </figure>
+
   <p>For the model file layout, see <a href="files.html">Kārearea files</a>; for the server-side rules behind every call, see <a href="security.html">Security in detail</a>.</p>
 </section>
 
