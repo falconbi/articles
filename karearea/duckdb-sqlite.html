@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draft — Why DuckDB and why SQLite</title>
+<meta name="description" content="Why Kārearea uses SQLite for inputs, users and audit and DuckDB for calculation: embedded databases, row writes vs columnar analysis, how the two stay in step, measured performance and the trade-offs.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../falconbi.css">
+<link rel="stylesheet" href="article.css">
+</head>
+
+<body>
+
+<header class="topbar">
+  <a href="../index.html" class="brand">
+    <img src="../favicon.png" class="brand-eagle" alt="FalconBI">
+    <span class="brand-word">falcon<b>bi</b></span>
+  </a>
+  <div class="topbar-right">
+    <span class="topbar-kicker">Kārearea &nbsp;&middot;&nbsp; DuckDB &amp; SQLite &nbsp;&middot;&nbsp; Draft</span>
+    <a href="../index.html">&larr; articles</a>
+  </div>
+</header>
+
+  <nav class="section-nav" aria-label="Kārearea section">
+    <div class="wrap">
+      <span class="sec-label">Kārearea</span>
+      <a href="summary.html">Summary</a>
+      <a href="index.html">Overview</a>
+      <a href="building-with-ai.html">Building with AI</a>
+      <a href="files.html">Files</a>
+      <a href="duckdb-sqlite.html" aria-current="page">DuckDB &amp; SQLite</a>
+      <a href="analysis.html">Analysis</a>
+      <a href="sheets.html">Sheets</a>
+      <a href="excel.html">Excel</a>
+      <a href="security.html">Security</a>
+      <a href="install.html">Install</a>
+    </div>
+  </nav>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">Kārearea &nbsp;&middot;&nbsp; DuckDB &amp; SQLite &nbsp;&middot;&nbsp; Draft</p>
+    <h1 class="title">Draft — Why DuckDB and why <span class="accent">SQLite</span></h1>
+    <p class="standfirst">Kārearea uses two embedded databases for two different jobs. SQLite records accepted inputs, users, audit and workflow state. DuckDB calculates the planning model. Neither needs a separate database server to install or administer.</p>
+    <div class="meta-row">
+      <span><b>Part of</b> the Kārearea section</span>
+      <span><b>Status</b> Draft &mdash; explanatory notes</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <div class="wrap">
+    <h2>On this page</h2>
+    <ol>
+      <li><a href="#s1">Two jobs, two databases</a></li>
+      <li><a href="#s2">Why SQLite</a></li>
+      <li><a href="#s3">Why DuckDB</a></li>
+      <li><a href="#s4">How they work together</a></li>
+      <li><a href="#s5">What it buys, and what it costs</a></li>
+      <li><a href="#s6">Measured in practice</a></li>
+      <li><a href="#s7">Why not one database, or a cube engine?</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+<section id="s1">
+  <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">Two jobs, two databases</h2></div>
+  <p>A planning system does two workloads that pull in opposite directions. It accepts many small, frequent saves from people: a cell edited, a note added, a workflow approved, an audit row written, a session created. And it runs large analytical calculations: joining tables, grouping by cost centre and account, rolling leaf values up through several hierarchy levels, and testing totals across versions and periods.</p>
+  <p>A row-oriented transactional database is good at the first job. A column-oriented analytical database is good at the second. Using one for both usually means accepting a compromise. Kārearea uses <strong>SQLite</strong> for the transactional side and <strong>DuckDB</strong> for the analytical side.</p>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>Workload</th><th>What it looks like</th><th>Where Kārearea keeps it</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Everyday state and row writes</strong></td>
+          <td>Small commits, audit entries, sessions, preferences, versions, saved analyses, change-set records, workflow requests.</td>
+          <td><strong>SQLite</strong> — one file, transactional, row-oriented.</td>
+        </tr>
+        <tr>
+          <td><strong>Model calculation and analysis</strong></td>
+          <td>Scanning millions of sparse rows, joining dimensions, aggregating, rolling up hierarchies, running SQL checks and view queries.</td>
+          <td><strong>DuckDB</strong> — one file per model, columnar, analytical SQL.</td>
+        </tr>
+        <tr>
+          <td><strong>The model definition</strong></td>
+          <td>Dimensions, tables, step logic, assertions, security, views and screens.</td>
+          <td><strong>Plain files in Git</strong> — the readable source of truth.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Both databases are <em>embedded</em>: they run inside Kārearea's Node.js process and read ordinary files on disk. There is no database service to start, no port to secure and no separate administrator account. One Docker container carries the application and both engines.</p>
+</section>
+
+<section id="s2">
+  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">Why SQLite</h2></div>
+  <p>SQLite is a small, mature relational database stored in a single file. It gives full transactions, indexes, constraints and SQL while needing no server process. Kārearea uses it as the operational store for everything that changes through normal use:</p>
+  <ul>
+    <li><strong>Saved inputs and imported data</strong>, with an append-only audit trail of who, what, when, old value and new value.</li>
+    <li><strong>Users, sessions and preferences</strong>, including sign-in sessions, saved layouts, saved analyses, pinned views and personal subsets.</li>
+    <li><strong>Runtime versions and workflow state</strong>, change sets, review comments, import loads, action requests and their approval events.</li>
+    <li><strong>Concurrency guards</strong> such as optimistic expected values, per-model revisions and idempotency keys for retried saves.</li>
+  </ul>
+  <p>The central rule is that <strong>input goes to SQLite first</strong>. A save is acknowledged only after it commits to SQLite and its audit row is written. That means an accepted change survives a crash or restart; Kārearea can bring DuckDB back up to the same input state rather than losing the edit or guessing. SQLite is also why backup is simple: the state is a file in the data folder, not a service with its own backup procedure.</p>
+  <p>SQLite is not the right tool for large multi-level analytical roll-ups over millions of rows, and it is not designed for many independent server processes writing to one file at once. Kārearea handles that by keeping one application process per install and ordering writes through a per-model queue. For larger multi-node installations, PostgreSQL is the natural next step; it is an option on the roadmap, not part of the single-container v1.</p>
+</section>
+
+<section id="s3">
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Why DuckDB</h2></div>
+  <p>DuckDB is an analytical SQL database built to run inside an application process. Its storage is column-oriented and its execution engine uses vectorised processing, which suits scanning many rows, joining tables, grouping and applying window functions. That is exactly what a planning calculation does: read sparse input rows, join them to dimensions and hierarchy ancestors, compute values for each period, and total them for reports.</p>
+  <p>Kārearea builds one DuckDB database per model. It contains dimensions and ancestor closure tables, periods and versions, input and calculated tables, rolled-up tables, run records and assertion results. The model's step files turn into SQL queries — or small JavaScript steps for equations SQL handles badly — and the engine runs them in dependency order. Roll-ups and assertions are also SQL queries rather than special-case report code.</p>
+  <p>DuckDB is a derived store: it can be deleted and rebuilt from the model files and the saved inputs in SQLite. That separation is deliberate. The model folder in Git holds the logic; SQLite holds the accepted inputs; DuckDB holds the calculated result. When a calculation finishes, every run records the Git commit of the spec that produced it, so a number can be tied back to the model version that made it.</p>
+  <p>Kārearea also uses DuckDB's bulk loading and columnar storage for large tables. A 7,200-row insert through DuckDB's staging Appender took 41 ms compared with 2,126 ms for row-by-row inserts in the earlier implementation. Because step SQL is treated as untrusted even after review, DuckDB is opened with external access and extension loading disabled, memory and threads capped, and a time limit per step. Step SQL is restricted to one read-only <code>SELECT</code>; the engine writes the result.</p>
+</section>
+
+<section id="s4">
+  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">How they work together</h2></div>
+  <p>The two databases cannot share one transaction, so Kārearea keeps them consistent by sequencing and input watermarks rather than pretending they are one database. The invariant is simple: every published result corresponds to one identifiable, immutable input state.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 820 215" role="img" aria-label="Save path: browser and spreadsheet writes go to SQLite with an audit row; a per-model queue and coalescer pass accepted inputs to the derived DuckDB engine; calculated results serve views, Analysis, statements and Lenses.">
+      <defs>
+        <marker id="sqarr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#57534e"/>
+        </marker>
+      </defs>
+
+      <rect x="10" y="48" width="150" height="64" rx="8" class="node-plain"/>
+      <text x="85" y="74" text-anchor="middle" class="svg-name">Web / Sheets / Excel</text>
+      <text x="85" y="93" text-anchor="middle" class="svg-sub">cell saves and actions</text>
+
+      <line x1="160" y1="80" x2="188" y2="80" class="edge" marker-end="url(#sqarr)"/>
+
+      <rect x="192" y="42" width="162" height="76" rx="8" class="node-green"/>
+      <text x="273" y="68" text-anchor="middle" class="svg-name">SQLite</text>
+      <text x="273" y="86" text-anchor="middle" class="svg-sub">inputs · audit · users</text>
+      <text x="273" y="102" text-anchor="middle" class="svg-sub">commit first</text>
+
+      <line x1="354" y1="80" x2="388" y2="80" class="edge" marker-end="url(#sqarr)"/>
+
+      <rect x="392" y="42" width="170" height="76" rx="8" class="node-amber"/>
+      <text x="477" y="68" text-anchor="middle" class="svg-name">Per-model queue</text>
+      <text x="477" y="86" text-anchor="middle" class="svg-sub">coalesce saves,</text>
+      <text x="477" y="102" text-anchor="middle" class="svg-sub">apply watermark</text>
+
+      <line x1="562" y1="80" x2="592" y2="80" class="edge" marker-end="url(#sqarr)"/>
+
+      <rect x="596" y="42" width="212" height="76" rx="8" class="node-steel"/>
+      <text x="702" y="68" text-anchor="middle" class="svg-name">DuckDB (derived)</text>
+      <text x="702" y="86" text-anchor="middle" class="svg-sub">steps, roll-ups, checks</text>
+      <text x="702" y="102" text-anchor="middle" class="svg-sub">rebuilt from Git + SQLite</text>
+
+      <line x1="702" y1="118" x2="702" y2="142" class="edge" marker-end="url(#sqarr)"/>
+
+      <rect x="574" y="146" width="236" height="44" rx="8" class="node-indigo"/>
+      <text x="692" y="173" text-anchor="middle" class="svg-label">Views · Analysis · Statements · Lenses</text>
+
+      <rect x="40" y="142" width="430" height="50" rx="8" class="node-plain"/>
+      <text x="255" y="164" text-anchor="middle" class="svg-name">Model folder in Git</text>
+      <text x="255" y="181" text-anchor="middle" class="svg-sub">plain YAML, SQL, JS and checks — the source of the calculation</text>
+      <line x1="470" y1="167" x2="590" y2="128" class="edge-dash" marker-end="url(#sqarr)"/>
+    </svg>
+    <figcaption><b>A save travels in one direction.</b> SQLite commits the input and audit record first; the model queue passes accepted inputs to DuckDB; views read published results. The model logic comes from Git, not from either database.</figcaption>
+  </figure>
+
+  <p>When a person saves a cell, Kārearea checks security and validates the value, then writes it and its audit entry to SQLite in one transaction. It records a new input watermark. Saves that arrive while a calculation is already running wait in the model's queue; when the queue drains, Kārearea writes the pending rows into DuckDB and runs one calculation for the combined changes.</p>
+  <p>Where possible, it runs only the affected slice: follow the dependency graph from the changed input table, recalculate the downstream steps for the changed members and months, update affected roll-ups and rerun assertions. Results are published only when the run completes. If the process crashes or restarts, the SQLite commit is already durable; on start-up Kārearea compares the watermarks and brings DuckDB up to date before accepting new work. Snapshots are kept frozen outside the normal calculation and are never overwritten by a run.</p>
+</section>
+
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">What it buys, and what it costs</h2></div>
+  <div class="cards-2">
+    <div class="mini-card">
+      <span class="kicker-sm">Simple operations</span>
+      <h4>One container, ordinary files</h4>
+      <p>There is no database server to install, patch or secure separately. The state is files in one data folder, and the model itself remains readable text in Git.</p>
+    </div>
+    <div class="mini-card">
+      <span class="kicker-sm">Speed where it matters</span>
+      <h4>Columnar calculation in-process</h4>
+      <p>Large scans, hierarchy roll-ups and analytical views run in DuckDB inside the same process, without moving data to a separate warehouse.</p>
+    </div>
+    <div class="mini-card">
+      <span class="kicker-sm">A clear rule</span>
+      <h4>Inputs are durable before results change</h4>
+      <p>SQLite commits first; DuckDB results publish only after a successful run. The database pair stays consistent through watermarks and sequencing.</p>
+    </div>
+    <div class="mini-card">
+      <span class="kicker-sm">The trade-offs</span>
+      <h4>Two stores need care</h4>
+      <p>SQLite and DuckDB cannot share a transaction, so the application has to own the hand-off. There is one writer queue per model, which can make large bursts of saves wait. Neither file is a multi-node clustered database.</p>
+    </div>
+  </div>
+  <p>The main engineering costs are explicit rather than hidden. The hand-off is in Kārearea's code, not left to chance. The architecture is built for a single application process per install; it does not claim to be a distributed database. Where an organisation outgrows SQLite's write model, PostgreSQL is a planned path; DuckDB itself can spill to disk under a memory limit and is capped with a configured thread count.</p>
+</section>
+
+<section id="s6">
+  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">Measured in practice</h2></div>
+  <p>These are measured runs on a Linux test machine, not guarantees for every installation. They show the order of magnitude the two engines give on the sample models.</p>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>Measured run</th><th>Result</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Northvale Regional Council representative model</strong><br>500 positions, 120 departments, 233 accounts, 36 months</td>
+          <td>Build 2.3 s; full step run, roll-ups and assertions 9.7 s (12.0 s total); database 98 MB; view queries 58–427 ms.</td>
+        </tr>
+        <tr>
+          <td><strong>Three-year envelope test</strong><br>300 cost centres, 1,000 accounts, 36 months</td>
+          <td>Load and validate 3.95 s; build 2.58 s; full run 1.32 s; database 71 MB; view query medians 24–70 ms.</td>
+        </tr>
+        <tr>
+          <td><strong>Bulk write through DuckDB Appender</strong><br>7,200 rows</td>
+          <td>41 ms, compared with 2,126 ms for row-by-row inserts in the earlier implementation.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The envelope is the design target: around 1,000 accounts, 300 cost centres, 500 positions, monthly grain and a three-year horizon. The larger 8-year tests are recorded in the project's scale notes; beyond the tested envelope, performance and memory need measuring rather than assuming. The representative council model has also been part of a 100-user load test.</p>
+</section>
+
+<section id="s7">
+  <div class="sec-head"><span class="sec-num">07</span><h2 class="sec-title">Why not one database, or a cube engine?</h2></div>
+  <p>PostgreSQL or SQL Server could do both jobs in one engine. The cost would be a separate database service to install, run, secure and back up, which works against Kārearea's aim of a single container that an administrator can run without a database team. SQLite plus DuckDB gives transactional durability and analytical speed inside one process with no server to manage. For a larger or multi-node deployment, a shared PostgreSQL store for the transactional side is the obvious evolution.</p>
+  <p>A traditional multidimensional cube is another option. It is fast for certain queries, but it brings its own engine, its own logic language and often a binary storage model that is hard to diff or inspect. Kārearea keeps the logic in readable SQL and YAML, stores only rows that exist, and uses ordinary relational joins through ancestor tables for hierarchy totals. The engine is not trying to be a replacement for every general database; it is choosing the two embedded engines that fit the shape of a sparse, monthly planning model.</p>
+  <div class="callout note">
+    <p><b>In one sentence.</b> SQLite keeps the accepted inputs and the facts about who changed what; DuckDB turns the readable model files and those inputs into fast answers. The model itself stays in Git as plain text.</p>
+  </div>
+  <p>For the model folder itself, see <a href="files.html">Kārearea files</a> (draft). For how the engine uses the graph of steps, see that article's section on DAGs and the Model map.</p>
+</section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Notes on the build</h2>
+    <p>Kārearea is named after the New Zealand falcon. Designed and reviewed by James Lovering (<a href="https://falconbi.github.io/articles/">falconbi</a>) and built with Claude, OpenCode, Gemini Antigravity and OpenAI Astra as an advanced research project.</p>
+    <div class="lic">
+      <span>Software: licence to be determined &mdash; still a research project</span>
+      <span>Article: CC BY 4.0 &mdash; attribution required</span>
+      <span>&copy; 2026 falconbi</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
