@@ -35,6 +35,7 @@
       <a href="building-with-ai.html">Building with AI</a>
       <a href="files.html">Files</a>
       <a href="duckdb-sqlite.html">DuckDB &amp; SQLite</a>
+      <a href="lenses.html">Lenses</a>
       <a href="analysis.html">Analysis</a>
       <a href="sheets.html">Sheets</a>
       <a href="excel.html">Excel</a>
@@ -537,7 +538,7 @@
 
   <h3>Governed HTML dashboards and board packs via MCP (<em>Lenses</em>)</h3>
   <p>For a practical guide to connecting an AI assistant, running a build in a change set and reviewing the result, see <a href="building-with-ai.html">Building with AI in Kārearea (draft)</a>.</p>
-  <p>When executives or committees want a bespoke visual board paper or branded dashboard, exporting out of a planning tool can make it harder to preserve live governance. Established platforms also provide dashboard and reporting tools, some with custom HTML capabilities. Kārearea's specific experiment is to let an AI write the custom report while keeping the security model in the host: through Kārearea's MCP server, a user can ask an AI to build a custom HTML report — a <strong>Lens</strong> (<code>lenses/*.yaml</code> + <code>lenses/*.html</code>) — with the host enforcing access:</p>
+  <p>When executives or committees want a bespoke visual board paper or branded dashboard, exporting out of a planning tool can make it harder to preserve live governance. Established platforms also provide dashboard and reporting tools, some with custom HTML capabilities. Kārearea's specific experiment is to let an AI write the custom report while keeping the security model in the host: through Kārearea's MCP server, a user can ask an AI to build a custom HTML report — a <strong>Lens</strong> (<code>lenses/*.yaml</code> + <code>lenses/*.html</code>; see <a href="lenses.html">Lenses in Kārearea</a>) — with the host enforcing access:</p>
   <ul>
     <li>Each Lens runs inside an isolated browser frame where login cookies and session tokens never enter the custom HTML.</li>
     <li>The report can only ask the host page for the specific views listed in its YAML file, and the host runs every request through the normal Kārearea API <strong>as the signed-in user</strong>.</li>

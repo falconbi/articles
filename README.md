@@ -11,6 +11,7 @@ Published via GitHub Pages: **https://falconbi.github.io/articles/**
 - **[Building with AI in Kārearea](https://falconbi.github.io/articles/karearea/building-with-ai.html)** — how an AI assistant builds or changes a model through MCP: a plain brief, isolated Git change set, automatic checks and human review before anything goes live.
 - **[Kārearea files — Draft](https://falconbi.github.io/articles/karearea/files.html)** — what a model folder contains, what “based on readable files” means, and how the files become a DAG, the Model map and a quick read of a model.
 - **[Why Kārearea uses both SQLite and DuckDB](https://falconbi.github.io/articles/karearea/duckdb-sqlite.html)** — the record of planning decisions in SQLite, the calculation engine in DuckDB, how they stay consistent, the publication model and measured results.
+- **[Lenses in Kārearea — and the groundwork from TM1_IDE](https://falconbi.github.io/articles/karearea/lenses.html)** — what Lenses are, how the sandbox, bridge, kit and patterns work, and what was reused and adapted from TM1_IDE.
 
 ### Cost Apportionment & Reciprocal Allocation
 - **[Reciprocal apportionment — when cost flows both ways](https://falconbi.github.io/articles/reciprocal-apportionment.html)** — deep dive into mutual service departments, the three allocation methods (direct / step-down / reciprocal), Leontief origins, worked example, and how modern planning systems handle the circular problem.

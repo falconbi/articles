@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lenses in Kārearea — and the groundwork from TM1_IDE</title>
+<meta name="description" content="What Lenses are in Kārearea, how the sandbox, bridge, kit and patterns work, and what was reused and adapted from TM1_IDE.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../falconbi.css">
+<link rel="stylesheet" href="article.css">
+</head>
+
+<body>
+
+<header class="topbar">
+  <a href="../index.html" class="brand">
+    <img src="../favicon.png" class="brand-eagle" alt="FalconBI">
+    <span class="brand-word">falcon<b>bi</b></span>
+  </a>
+  <div class="topbar-right">
+    <span class="topbar-kicker">Kārearea &nbsp;&middot;&nbsp; Lenses</span>
+    <a href="../index.html">&larr; articles</a>
+  </div>
+</header>
+
+  <nav class="section-nav" aria-label="Kārearea section">
+    <div class="wrap">
+      <span class="sec-label">Kārearea</span>
+      <a href="summary.html">Summary</a>
+      <a href="index.html">Overview</a>
+      <a href="building-with-ai.html">Building with AI</a>
+      <a href="files.html">Files</a>
+      <a href="duckdb-sqlite.html">DuckDB &amp; SQLite</a>
+      <a href="lenses.html" aria-current="page">Lenses</a>
+      <a href="analysis.html">Analysis</a>
+      <a href="sheets.html">Sheets</a>
+      <a href="excel.html">Excel</a>
+      <a href="security.html">Security</a>
+      <a href="install.html">Install</a>
+    </div>
+  </nav>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">Kārearea &nbsp;&middot;&nbsp; Lenses</p>
+    <h1 class="title">Lenses in Kārearea &mdash; and the groundwork from <span class="accent">TM1_IDE</span></h1>
+    <p class="standfirst">A Lens is a designed HTML page that reads live model data through a locked-down bridge. Kārearea adapted the idea, sandbox, kit and patterns from TM1_IDE, then connected them to its own API, security and Git-based review.</p>
+    <div class="meta-row">
+      <span><b>Part of</b> the Kārearea section</span>
+      <span><b>Status</b> Working overview</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <div class="wrap">
+    <h2>On this page</h2>
+    <ol>
+      <li><a href="#s1">What a Lens is</a></li>
+      <li><a href="#s2">How a Lens stays inside its permissions</a></li>
+      <li><a href="#s3">Patterns, kit and review</a></li>
+      <li><a href="#s4">What TM1_IDE laid the groundwork for</a></li>
+      <li><a href="#s5">What was reused, and what changed</a></li>
+      <li><a href="#s6">Where Lenses fit in Kārearea</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+<section id="s1">
+  <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">What a Lens is</h2></div>
+  <p>A Lens is a designed page that belongs to the model. It is generally for reporting rather than daily entry: a board pack, a committee paper, a funder report, a branded dashboard or a printable statement pack. The working apps and tabs remain the place for everyday planning, input and workflow.</p>
+  <p>Each Lens is two files in the model’s <code>lenses/</code> folder: a small YAML declaration and an HTML page. The declaration names the Lens, its pattern, which roles should see it in the menu, which views or tables it may read, what it may write, and which apps or Lenses it may open. The HTML holds the page itself.</p>
+<pre><code>lens: budget_overview
+label: Budget overview
+description: This year's operating budget at a glance, by cost centre.
+pattern: custom
+roles: [finance, admin]
+reads: [opex_by_cc, salaries_by_cc]
+writes: []
+opens: [budget_entry]</code></pre>
+  <p>An AI writes both files in a change set; a person reviews the files and a live preview before approval. There is no in-browser Lens editor. Because a Lens is model content in Git, it is versioned, diffed, reviewed and rolled back like any other change to the model.</p>
+</section>
+
+<section id="s2">
+  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">How a Lens stays inside its permissions</h2></div>
+  <p>A Lens is untrusted page code until the host says otherwise. Kārearea runs it in an <code>iframe</code> with <code>sandbox="allow-scripts allow-modals"</code>: scripts may run, and <code>allow-modals</code> lets a printable Lens call <code>window.print()</code>, but the frame has no same-origin access, forms, popups or top-level navigation. A strict Content-Security-Policy inside the frame sets <code>connect-src 'none'</code> and <code>default-src 'none'</code>, allows only inline script and style plus <code>data:</code> images, and keeps the frame off the network.</p>
+  <p>The session cookie and CSRF token never enter the frame. The Lens talks to the host page only through a small <code>postMessage</code> bridge. The host page answers only messages from that exact frame and only for actions the Lens declared in its YAML: read views or tables in <code>reads</code>, write input views or input/mapping tables in <code>writes</code>, or open apps and Lenses in <code>opens</code>. The host then makes the normal Kārearea API call as the signed-in user, so roles, slices, locked versions, audit and context apply exactly as they do in the rest of the app.</p>
+  <p>The loader checks the declaration before the Lens can open: the YAML and HTML must both exist, every role and referenced view, table, app or Lens must be declared, writes must target an input view or an input/mapping table, and pattern settings must match the pattern’s contract. A Lens also disappears from the menu if the user’s role is not listed or the user cannot read everything it declares. In review preview the Lens is read-only, so writes are refused while the reviewer looks at a proposed page.</p>
+</section>
+
+<section id="s3">
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Patterns, kit and review</h2></div>
+  <p>A Lens is normally assembled from a small kit rather than written from a blank page. The kit supplies the theme, header and branding, KPI tiles, tables with totals and sorting, bars, a simple trend chart, an editable form grid, status messages, context and view reading. It follows the user’s light or dark theme and the model’s branding accent and logo.</p>
+  <p>On top of the kit are seven named patterns plus a custom option. Each pattern has a JSON contract describing its settings and an HTML template that uses them:</p>
+  <div class="cards-2">
+    <div class="mini-card">
+      <span class="kicker-sm">Reporting</span>
+      <h4>Dashboard and variance report</h4>
+      <p>KPI tiles with comparisons, a monthly trend, a table of lines, or a variance report comparing an actual, budget or forecast column with another year or version.</p>
+    </div>
+    <div class="mini-card">
+      <span class="kicker-sm">Workflow</span>
+      <h4>Process page and input form</h4>
+      <p>A numbered process page for a guided close or workflow, and a form that writes only to declared input views or tables through the bridge.</p>
+    </div>
+    <div class="mini-card">
+      <span class="kicker-sm">Reference</span>
+      <h4>Assumptions table and detail list</h4>
+      <p>A compact assumptions or rates table, and a searchable list of records read from a declared view or table.</p>
+    </div>
+    <div class="mini-card">
+      <span class="kicker-sm">Navigation</span>
+      <h4>App home</h4>
+      <p>A simple home page that links to the apps or other Lenses it declares in <code>opens</code>.</p>
+    </div>
+  </div>
+  <p>Every setting the template reads is declared in its contract, and every view it refers to must appear in <code>reads</code>; the loader rejects the Lens otherwise. Kārearea tightened that contract after the TM1_IDE review found gaps where template code could read settings the JSON contract did not describe.</p>
+  <p>Review works through the normal change-set flow. The review screen lists the Lenses a change touches, shows the YAML and HTML diff and offers a preview of the changed Lens from the change set, running with live data read-only as the reviewer. Approval and release are handled by Kārearea’s normal browser review, not by the Lens.</p>
+</section>
+
+<section id="s4">
+  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">What TM1_IDE laid the groundwork for</h2></div>
+  <p><a href="https://falconbi.github.io/tm1_ide/">TM1_IDE</a> is the author’s earlier project for IBM Planning Analytics, released under the MIT licence. It developed the original Lens idea for TM1: an AI-written HTML page, a sandboxed frame, a postMessage bridge that kept the TM1 session out of the page, a browser-side lens kit and themes, AI prompts built around reusable patterns, and an editor with live preview and publishing. Its security notes made the central rule explicit: the page is untrusted, the frame has no network and no same-origin access, and the host makes every data call as the signed-in user.</p>
+  <p>Kārearea did not import TM1_IDE at runtime and did not carry across anything that talks to TM1. It copied and adapted the relevant source into its own tree, under the licence terms, so the ideas and code could be maintained as Kārearea code. That is the groundwork: sandbox model, bridge pattern, kit, themes, patterns and the review mindset were already tried in TM1_IDE; Kārearea changed the data layer and the governance around them.</p>
+</section>
+
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">What was reused, and what changed</h2></div>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>From TM1_IDE</th><th>What Kārearea reused</th><th>What changed for Kārearea</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Sandbox and bridge</strong><br><code>lens-bridge</code>, iframe host, security notes</td>
+          <td>The locked-down frame, no token in the page, host-only data calls and a postMessage bridge.</td>
+          <td>The bridge now calls Kārearea’s API instead of TM1/MDX. It adds declared reads, writes and opens; version, context and display preferences; table row writes and deletes; read-only review previews; and <code>allow-modals</code> for print-ready pages.</td>
+        </tr>
+        <tr>
+          <td><strong>Lens kit and themes</strong><br><code>shared/lens-kit/</code>, <code>lens-themes.json</code></td>
+          <td>Theme palettes, row and number helpers, KPI tiles, tables, bars, status and configuration helpers.</td>
+          <td>Rewritten as plain scripts injected into the frame, because the sandbox has no network and cannot load modules. Removed MDX, cubes, cellsets, TM1 process runs, reservations, notes/trace, AG Grid, ECharts, React Flow and Alpine. Added the branding header, editable form grid and trend helper.</td>
+        </tr>
+        <tr>
+          <td><strong>Patterns</strong><br><code>shared/lens-patterns/</code></td>
+          <td>Seven pattern contracts and HTML templates: process page, input form, variance report, dashboard, assumptions table, detail list and app home.</td>
+          <td>Views and tables replace TM1 cubes. Every setting is covered by the JSON contract. Three TM1_IDE patterns were not carried across: disclosure accounts, line-item form and narrative document.</td>
+        </tr>
+        <tr>
+          <td><strong>Authoring and publishing</strong><br>Lens editor, preview, lens store and deploy</td>
+          <td>The AI-writes-HTML-from-a-pattern idea and live preview of a proposed page.</td>
+          <td>No in-browser editor or separate Lens store. A Lens is <code>lenses/&lt;name&gt;.yaml</code> and <code>.html</code> in the model, written in a Git change set, validated by the loader, previewed read-only in review and released through normal approval. Kārearea handles deploy and rollback for Lenses with the rest of the model.</td>
+        </tr>
+        <tr>
+          <td><strong>Per-user data access</strong><br>TM1 security on each bridge call</td>
+          <td>Every read or write runs as the signed-in user, never a shared account.</td>
+          <td>Kārearea applies its own roles, dimension slices, sensitive-table rules, locked versions and audit, plus the shared solution context and version picker.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="s6">
+  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">Where Lenses fit in Kārearea</h2></div>
+  <p>Lenses sit beside the app tabs, not in place of them. Apps are the working interface for planning, input, review and workflow. A Lens is a designed page for reading or for a specific supporting task: a printable board report, an ownership diagram, a mapping maintenance screen, a compact assumptions table. A Lens used as an app tab is reached inside that app and is not repeated in the standalone Lenses menu; a standalone Lens remains in the menu for the roles allowed to see it.</p>
+  <p>Working examples in the sample models include the Group Budget <strong>Statements &amp; Notes</strong> printable pack, the ownership map, the Import Mappings page and the OPEX <strong>Budget overview</strong>. Each is made from the same model files, displays the same numbers and follows the same permissions as the rest of Kārearea. The foundation came from TM1_IDE; the model files, API, security and approval path are Kārearea’s own.</p>
+  <p>For the model file layout, see <a href="files.html">Kārearea files</a>; for the server-side rules behind every call, see <a href="security.html">Security in detail</a>.</p>
+</section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Notes on the build</h2>
+    <p>Kārearea is named after the New Zealand falcon. Designed and reviewed by James Lovering (<a href="https://falconbi.github.io/articles/">falconbi</a>) and built with Claude, OpenCode, Gemini Antigravity and OpenAI Astra as an advanced research project.</p>
+    <div class="lic">
+      <span>Software: licence to be determined &mdash; still a research project</span>
+      <span>Article: CC BY 4.0 &mdash; attribution required</span>
+      <span>&copy; 2026 falconbi</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
