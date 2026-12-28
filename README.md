@@ -7,7 +7,7 @@ Published via GitHub Pages: **https://falconbi.github.io/articles/**
 ## Articles
 
 ### Kārearea
-- **[Kārearea Executive Summary — Draft](https://falconbi.github.io/articles/karearea/summary.html)** — executive overview of Kārearea: readable model files, governed approvals, the self-hosted stack, web interface and optional spreadsheet add-ins.
+- **[Kārearea Executive Summary — Draft](https://falconbi.github.io/articles/karearea/summary.html)** — executive overview of Kārearea: readable model files, sample models and apps, governed approvals, the self-hosted stack, web interface and optional spreadsheet add-ins.
 - **[Building with AI in Kārearea](https://falconbi.github.io/articles/karearea/building-with-ai.html)** — how an AI assistant builds or changes a model through MCP: a plain brief, isolated Git change set, automatic checks and human review before anything goes live.
 - **[Kārearea files — Draft](https://falconbi.github.io/articles/karearea/files.html)** — what a model folder contains, what “based on readable files” means, and how the files become a DAG, the Model map and a quick read of a model.
 

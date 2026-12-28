@@ -59,7 +59,7 @@
   <div class="wrap">
     <p class="eyebrow">Kārearea &nbsp;&middot;&nbsp; Executive Summary &nbsp;&middot;&nbsp; Draft</p>
     <h1 class="title">Draft — <span class="accent">Kārearea</span> Executive Summary</h1>
-    <p class="standfirst">Kārearea is a self-hosted planning and consolidation engine built around plain, readable files in Git. AI can draft changes, automated checks test them, and a person reviews and approves before anything goes live. This summary covers the approach, the stack, the interface and the spreadsheet add-ins.</p>
+    <p class="standfirst">Kārearea is a self-hosted planning and consolidation engine built around plain, readable files in Git. AI can draft changes, automated checks test them, and a person reviews and approves before anything goes live. This summary covers the approach, the sample models, the stack, the interface and the spreadsheet add-ins.</p>
     <div class="hero-pills">
       <span class="pill teal">AI-drafted, human-approved</span>
       <span class="pill green">Readable files in Git</span>
@@ -79,10 +79,11 @@
     <ol>
       <li><a href="#s1">The idea in brief</a></li>
       <li><a href="#s2">How changes are built and governed</a></li>
-      <li><a href="#s3">A small, self-hosted stack</a></li>
-      <li><a href="#s4">The web interface</a></li>
-      <li><a href="#s5">Excel and Google Sheets add-ins</a></li>
-      <li><a href="#s6">The rest of the Kārearea guides</a></li>
+      <li><a href="#s3">Sample models and apps</a></li>
+      <li><a href="#s4">A small, self-hosted stack</a></li>
+      <li><a href="#s5">The web interface</a></li>
+      <li><a href="#s6">Excel and Google Sheets add-ins</a></li>
+      <li><a href="#s7">The rest of the Kārearea guides</a></li>
     </ol>
   </div>
 </nav>
@@ -268,7 +269,36 @@
 
 <!-- ===================== SECTION 03 ===================== -->
 <section id="s3">
-  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">A small, self-hosted stack</h2></div>
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Sample models and apps</h2></div>
+  <p>Kārearea comes with working sample models and apps. They use the same model files, engine, security rules and interface as any other model, and they can be opened, inspected and adapted.</p>
+  <div class="cards-2">
+    <div class="mini-card">
+      <span class="kicker-sm">Financial Consolidation</span>
+      <h4>Harbour Group Budget</h4>
+      <p>A twelve-month group consolidation model: ownership and entities, trial balances, intercompany matching and elimination, journals, foreign exchange translation, deferred tax and fair value adjustments, consolidation worksheets, statements and checks.</p>
+    </div>
+    <div class="mini-card">
+      <span class="kicker-sm">Connected Planning</span>
+      <h4>Northvale Regional Council</h4>
+      <p>A connected council plan linking operating costs, workforce, rates and funding, capital, debt, reserves, cash flow, balance sheet and profit and loss across 120 departments, 500 positions and 233 accounts.</p>
+    </div>
+    <div class="mini-card">
+      <span class="kicker-sm">Detailed Workforce</span>
+      <h4>Positions, people and approvals</h4>
+      <p>A workforce app covering positions and assignments, pay and FTE, hires and leavers, vacancies, salary bands and approval workflows, including guided forms such as Hire someone with draft and approval steps.</p>
+    </div>
+    <div class="mini-card">
+      <span class="kicker-sm">Apportionment Workflows</span>
+      <h4>Reciprocal support-cost sharing</h4>
+      <p>Apportionment sample apps that share support-department costs across the organisation, including a reciprocal allocation workflow and a funding view that reconciles the result.</p>
+    </div>
+  </div>
+  <p>Smaller teaching models cover operating budgets, grants, loans and cash. The sample apps show how a model can use different interfaces: numbered close steps, input grids, record drawers, dashboards, statements, custom report pages and Trace.</p>
+</section>
+
+<!-- ===================== SECTION 04 ===================== -->
+<section id="s4">
+  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">A small, self-hosted stack</h2></div>
   <p>Kārearea runs as <strong>one Docker container</strong> built from standard components: Node.js, React, SQLite, DuckDB and Git. It does not need a cluster of cloud servers or an enterprise database licence, and the data stays in your own environment.</p>
 
   <figure class="fig">
@@ -325,9 +355,9 @@
   <p>Deep dives: <a href="install.html">Install</a> &nbsp;&middot;&nbsp; <a href="security.html">Security</a></p>
 </section>
 
-<!-- ===================== SECTION 04 ===================== -->
-<section id="s4">
-  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">The web interface</h2></div>
+<!-- ===================== SECTION 05 ===================== -->
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">The web interface</h2></div>
   <p>Most people work in ordinary grids, statements and forms rather than in the model files. Kārearea provides a shared web workspace for planning, data entry, reporting and review &mdash; the same interface whether the model is a 120-department council plan or a multi-currency consolidation.</p>
 
   <figure class="fig">
@@ -385,9 +415,9 @@
   <p>Deep dive: <a href="analysis.html">Analysis</a></p>
 </section>
 
-<!-- ===================== SECTION 05 ===================== -->
-<section id="s5">
-  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Excel and Google Sheets add-ins</h2></div>
+<!-- ===================== SECTION 06 ===================== -->
+<section id="s6">
+  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">Excel and Google Sheets add-ins</h2></div>
   <p>The web interface covers grids, statements, variance tables, waterfalls and charts, so everyday planning and reporting do not depend on a spreadsheet.</p>
   <p>Spreadsheet add-ins remain useful for quick side-calculations, ad-hoc comparisons or putting a live table into a board pack. Kārearea therefore provides add-ins for <strong>Microsoft Excel</strong> and <strong>Google Sheets</strong>. They are a window into Kārearea: they pull live results and send input edits back through the same API, security and audit rules. The model logic stays on the server rather than living in a workbook.</p>
 
@@ -436,9 +466,9 @@
   <p>Deep dives: <a href="excel.html">Excel add-in</a> &nbsp;&middot;&nbsp; <a href="sheets.html">Google Sheets add-on</a></p>
 </section>
 
-<!-- ===================== SECTION 06 ===================== -->
-<section id="s6">
-  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">The rest of the Kārearea guides</h2></div>
+<!-- ===================== SECTION 07 ===================== -->
+<section id="s7">
+  <div class="sec-head"><span class="sec-num">07</span><h2 class="sec-title">The rest of the Kārearea guides</h2></div>
   <p>Each topic below has its own guide:</p>
 
   <div class="cards-2">
