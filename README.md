@@ -7,6 +7,7 @@ Published via GitHub Pages: **https://falconbi.github.io/articles/**
 ## Articles
 
 ### Kārearea
+- **[Planning & Consolidation Without the Heavy Machinery — Executive Summary — Draft](https://falconbi.github.io/articles/karearea/summary.html)** — executive overview of Kārearea: AI-built readable files, governed approvals, the lightweight self-hosted stack, modern UI and optional spreadsheet add-ins.
 - **[Building with AI in Kārearea](https://falconbi.github.io/articles/karearea/building-with-ai.html)** — how an AI assistant builds or changes a model through MCP: a plain brief, isolated Git change set, automatic checks and human review before anything goes live.
 - **[Kārearea files — Draft](https://falconbi.github.io/articles/karearea/files.html)** — what a model folder contains, what “based on readable files” means, and how the files become a DAG, the Model map and a quick read of a model.
 
