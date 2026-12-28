@@ -66,6 +66,7 @@
       <li><a href="#s5">Spreadsheets, tokens and the browser boundary</a></li>
       <li><a href="#s6">Audit, approvals and version locks</a></li>
       <li><a href="#s7">When Analysis gains new slice-and-dice features</a></li>
+      <li><a href="#s8">Calculation engine and SQL safety</a></li>
     </ol>
   </div>
 </nav>
@@ -105,6 +106,11 @@
 <section id="s7">
   <div class="sec-head"><span class="sec-num">07</span><h2 class="sec-title">When Analysis gains new slice-and-dice features</h2></div>
 <p>Attribute filters, aliases, alternative hierarchies and saved pivot layouts are display and analysis features, not new security systems. Slices stay defined on the dimension and expand through the canonical hierarchy; choosing a different analysis hierarchy changes grouping and subtotals only, never the allowed members. Small-group complement checks follow the hierarchy actually displayed, so switching hierarchies cannot reveal a hidden group.</p>
+</section>
+
+<section id="s8">
+  <div class="sec-head"><span class="sec-num">08</span><h2 class="sec-title">Calculation engine and SQL safety</h2></div>
+<p>Model steps are drafted by AI or people and reviewed before release, but their SQL is still treated as untrusted executable code. DuckDB opens with external access and extension loading disabled, memory and threads capped, and a time limit per step. Each step is one read-only <code>SELECT</code>; the engine writes the result. Validation refuses a step that reads a table it did not declare in <code>reads</code>, including reads hidden inside CTE or subqueries. A new or edited JavaScript step never runs until a person has read and approved it.</p>
 </section>
 </div>
 </main>

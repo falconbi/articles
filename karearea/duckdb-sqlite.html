@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Draft — Why Kārearea uses both SQLite and DuckDB</title>
-<meta name="description" content="Why Kārearea uses both SQLite and DuckDB: the record of planning decisions in SQLite, the calculation engine in DuckDB, how results stay consistent with accepted inputs, the publication pilot and what has been measured.">
+<title>Why Kārearea uses both SQLite and DuckDB</title>
+<meta name="description" content="Why Kārearea uses both SQLite and DuckDB: the record of planning decisions in SQLite, the calculation engine in DuckDB, how results stay consistent with accepted inputs, the publication model and what has been measured.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,7 +22,7 @@
     <span class="brand-word">falcon<b>bi</b></span>
   </a>
   <div class="topbar-right">
-    <span class="topbar-kicker">Kārearea &nbsp;&middot;&nbsp; SQLite &amp; DuckDB &nbsp;&middot;&nbsp; Draft</span>
+    <span class="topbar-kicker">Kārearea &nbsp;&middot;&nbsp; SQLite &amp; DuckDB</span>
     <a href="../index.html">&larr; articles</a>
   </div>
 </header>
@@ -45,12 +45,12 @@
 
 <header class="masthead">
   <div class="wrap">
-    <p class="eyebrow">Kārearea &nbsp;&middot;&nbsp; SQLite &amp; DuckDB &nbsp;&middot;&nbsp; Draft</p>
-    <h1 class="title">Draft — Why Kārearea uses both <span class="accent">SQLite</span> and <span class="accent">DuckDB</span></h1>
+    <p class="eyebrow">Kārearea &nbsp;&middot;&nbsp; SQLite &amp; DuckDB</p>
+    <h1 class="title">Why Kārearea uses both <span class="accent">SQLite</span> and <span class="accent">DuckDB</span></h1>
     <p class="standfirst">A finance manager changes one salary and clicks Save. Two different kinds of data matter from that moment: the decision she made, which must survive, and the figures that follow, which must be reproducible. Kārearea uses SQLite for the first and DuckDB for the second.</p>
     <div class="meta-row">
       <span><b>Part of</b> the Kārearea section</span>
-      <span><b>Status</b> Draft &mdash; explanatory notes</span>
+      <span><b>Status</b> Working architecture</span>
     </div>
   </div>
 </header>
@@ -62,8 +62,8 @@
       <li><a href="#s1">One salary change, two kinds of data</a></li>
       <li><a href="#s2">Why SQLite: the record of decisions</a></li>
       <li><a href="#s3">Why DuckDB: the calculation engine</a></li>
-      <li><a href="#s4">How the two stay in step</a></li>
-      <li><a href="#s5">The publication pilot</a></li>
+      <li><a href="#s4">The publication model: Planning, Finance and Reporting</a></li>
+      <li><a href="#s5">How the two stay in step</a></li>
       <li><a href="#s6">What has been measured</a></li>
       <li><a href="#s7">Trade-offs and limits</a></li>
     </ol>
@@ -76,7 +76,7 @@
 <section id="s1">
   <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">One salary change, two kinds of data</h2></div>
   <div class="callout note">
-    <p><b>Status note.</b> This draft describes the current architecture on <code>main</code> and the separate three-database publication pilot being developed on a branch.</p>
+    <p><b>Scope note.</b> This article separates the capabilities available now from the three-database publication model being prepared for a forthcoming release. Where a result belongs to that forthcoming model, it is marked as such.</p>
   </div>
   <p>A finance manager changes one employee’s salary in December and clicks Save. She wants to see the revised cost of that position and the impact on her department, then move on to the next employee. Elsewhere, someone may already be looking at the projected operating result. Both people expect the number on screen to be one they can trust.</p>
   <p>Now suppose the server stops halfway through the calculation. When it comes back, did the salary change stick? Does she need to enter it again? Which salary was included in the figures her colleague saw?</p>
@@ -86,7 +86,7 @@
 
 <section id="s2">
   <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">Why SQLite: the record of decisions</h2></div>
-  <p>SQLite is a small, mature relational database stored in a single file. It gives full transactions, indexes, constraints and SQL with no server process to install or administer. Kārearea uses it as the operational store for planning inputs, revisions and audit history, and for workflow state such as versions, approvals and change sets.</p>
+  <p>SQLite is a small, mature relational database stored in a single file. It gives full transactions, indexes, constraints and SQL with no server process to install or administer. Kārearea uses <strong>one shared SQLite database for the whole installation</strong>, holding content for every model in that install: planning inputs, revisions, audit history and workflow state such as versions, approvals and change sets.</p>
   <div class="tablewrap">
     <table>
       <thead>
@@ -100,22 +100,34 @@
       </tbody>
     </table>
   </div>
-  <p>The central rule is that <strong>input goes to SQLite first</strong>. A save is acknowledged only after it commits to SQLite and its audit row is written. In the pilot, a save carrying a unique request key records that receipt in the same SQLite transaction as the input and audit entries. If the server stops before the reply reaches the user, repeating the request with the same key lets Kārearea recognise work already accepted. That is also why the state is straightforward to back up: it is a file in the data folder, not a separate database service with its own backup procedure.</p>
-  <p>SQLite allows one writer at a time per database, so the length of each write matters. Kārearea keeps the heavy calculation outside that transaction: the save commits quickly, and the allocation or roll-up runs afterwards. Writes to one model are ordered through a per-model queue, so a complex calculation does not hold the SQLite writer while it works.</p>
-  <p>SQLite is not the right tool for large multi-level analytical roll-ups across millions of rows, and it is not designed for many independent server processes writing to one file. Kārearea keeps one application process per install and orders writes through that queue. For a larger or multi-node deployment, PostgreSQL is the natural next step; it is a path on the roadmap, not part of the single-container v1.</p>
+  <p>The central rule is that <strong>input goes to SQLite first</strong>. A save is acknowledged only after it commits to SQLite and its audit row is written. In the current implementation, a save carrying a unique request key records that receipt in the same SQLite transaction as the input and audit entries. If the server stops before the reply reaches the user, repeating the request with the same key lets Kārearea recognise work already accepted. That is also why the state is straightforward to back up: it is a file in the data folder, not a separate database service with its own backup procedure.</p>
+  <p>SQLite allows one writer at a time for the installation, so the length of each write matters. Kārearea keeps the heavy calculation outside that transaction: the save commits quickly, and the allocation or roll-up runs afterwards. Writes are ordered so that a complex calculation does not hold the SQLite writer while it works.</p>
+  <p>SQLite is not the right tool for large multi-level analytical roll-ups across millions of rows, and it is not designed for many independent server processes writing to one file. Kārearea keeps one application process per install and orders writes through its queue. A larger or multi-node deployment would need a different transactional store; that is not part of the current single-container design.</p>
 </section>
 
 <section id="s3">
   <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Why DuckDB: the calculation engine</h2></div>
   <p>DuckDB is an analytical SQL database embedded inside the application process. Its storage is column-oriented and its execution engine works in vectors, which suits scanning many records, reading the columns it needs, joining assumptions to assignments and grouping costs by department and month. A planning model does exactly that kind of work.</p>
   <p>Consider what the December salary edit sets in motion. The employee’s cost changes for the remaining months of the plan. Employer contributions may change with it. If the employee works across departments, the model may need to distribute those costs before they reach the financial statements. Those are SQL-shaped operations over many rows.</p>
-  <p>Kārearea builds a DuckDB database for the model containing dimensions and ancestor closure tables, periods and versions, input tables, calculated tables, rolled-up tables, run records and assertion results. The readable model files turn into SQL queries — or small JavaScript steps where SQL handles the maths badly — and the engine runs them in dependency order. Roll-ups and assertions are SQL queries too, not separate report code. The model itself stays in readable YAML and SQL files in Git; DuckDB holds the derived result, and it can be deleted and rebuilt from the model files and the accepted inputs in SQLite.</p>
-  <p>DuckDB is also fast at bulk work. A 7,200-row insert through its staging Appender took 41 ms compared with 2,126 ms for row-by-row inserts in the earlier implementation. Because step SQL is treated as untrusted even after review, DuckDB is opened with external access and extension loading disabled, memory and threads capped, and a time limit per step. A step SQL query is restricted to one read-only <code>SELECT</code>; the engine writes the result.</p>
+  <p>Kārearea builds a DuckDB database for the model containing dimensions and ancestor closure tables, periods and versions, input tables, calculated tables, rolled-up tables and run records. The readable model files turn into SQL queries — or small JavaScript steps where SQL handles the maths badly — and the engine runs them in dependency order. Roll-ups and assertions are SQL queries too, not separate report code. A full calculation runs the model's assertions; some incremental save paths skip that pass for speed, and checks can be run separately. The model itself stays in readable YAML and SQL files in Git; DuckDB holds the derived result, and it can be deleted and rebuilt from the model files and the accepted inputs in SQLite.</p>
+  <p>DuckDB is also fast at bulk work. A 7,200-row insert through its staging Appender took 41 ms compared with 2,126 ms for row-by-row inserts in the earlier implementation. Step SQL is treated as untrusted code and runs under the engine's safety limits; the <a href="security.html">security article</a> explains how that works.</p>
   <p>Could DuckDB handle the original edit too? Yes — one database would mean fewer moving parts. Kārearea uses two because it wants a simple, durable record of accepted decisions that remains available even when a calculation database is discarded and rebuilt. That choice creates an obligation: once the input and its calculated consequences live in different places, the system has to prove which inputs each result includes.</p>
 </section>
 
 <section id="s4">
-  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">How the two stay in step</h2></div>
+  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">The publication model: Planning, Finance and Reporting</h2></div>
+  <p>In the current release, one shared SQLite store serves every model, each model has a planning DuckDB database, and a model can add an asynchronous Finance cache for its downstream statement work. The forthcoming publication model goes further: it separates the model into three DuckDB instances alongside SQLite, so each kind of question is answered from the stage that is ready.</p>
+  <ul>
+    <li><strong>Planning</strong> serves interactive modules. For a normal save, the user gets confirmation after SQLite has recorded the edit and Planning has committed the calculation, so the manager can check revised Workforce figures while the rest of the model continues.</li>
+    <li><strong>Finance</strong> runs the calculations behind the profit and loss, balance sheet and cash flow statements and publishes those together.</li>
+    <li><strong>Reporting</strong> refreshes detailed worksheets from that completed set of results.</li>
+  </ul>
+  <p>Where to draw the boundaries is a modelling question, not a database setting. In one organisation, support costs might be allocated to departments; in another, they might flow into product profitability. If an allocation affects the operating result, Finance has to wait for it. A worksheet that merely explains the allocation can follow later. Kārearea’s dependency graph lets the modeller declare which outputs matter and how calculations relate, so the engine can tell which steps must finish before a statement is ready and which can wait.</p>
+  <p>The graph also helps decide how far an edit travels. A change to one position need not recalculate every employee, but recalculating December alone could be wrong if a tax rule depends on earnings earlier in the year. Where the engine can establish that an intermediate result has not changed, it stops that branch of the calculation. Where it cannot safely narrow the work, it recalculates more broadly.</p>
+</section>
+
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">How the two stay in step</h2></div>
   <p>SQLite and DuckDB cannot share one transaction, so Kārearea keeps them consistent through sequencing and input watermarks. The invariant is simple: every published result corresponds to one identifiable, immutable input state.</p>
     <figure class="fig">
     <svg viewBox="0 0 820 215" role="img" aria-label="Save path: browser and spreadsheet writes go to SQLite with an audit row; a per-model queue and coalescer pass accepted inputs to the derived DuckDB engine; calculated results serve views, Analysis, statements and Lenses.">
@@ -164,28 +176,16 @@
   </figure>
 
   <p>When a person saves a cell, Kārearea checks security and validates the value, then writes it and its audit entry to SQLite in one transaction and records a new input watermark. Saves arriving while a calculation is running wait in the model's queue. When the queue drains, Kārearea passes the pending rows into DuckDB and runs one calculation for the combined changes.</p>
-  <p>Where it can safely narrow the work, it runs only the affected slice: follow the dependency graph from the changed input table, recalculate downstream steps for the touched members and months, update affected roll-ups and rerun assertions. Where a tax calculation or allocation depends on a person’s earlier months or a wider group, it recalculates more broadly. Results publish only when the run completes. If the process crashes or restarts, the SQLite commit is already durable; on start-up Kārearea compares watermarks and brings DuckDB up to date before taking new work. Snapshot versions are kept frozen and are never overwritten by a run.</p>
-  <p>Concurrent reading raises its own question. Suppose someone is looking at payroll expense for revision 41 and, while they are reading, Finance publishes revision 42. If they then drill into the detail, showing the newest rows would not reconcile to the total they clicked. In the pilot, the web app sends the revision with the drill request; if it is no longer current, the user is asked to refresh the source figure. A frozen version similarly waits for its own calculations to agree.</p>
-</section>
-
-<section id="s5">
-  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">The publication pilot</h2></div>
-  <p>On the current main line, each model has its SQLite store and a planning DuckDB database, with an optional asynchronous Finance cache for models that declare async downstream modules. A newer publication pilot, being developed on a branch and not yet merged into main, goes further and uses three DuckDB instances alongside SQLite:</p>
-  <ul>
-    <li><strong>Planning</strong> serves interactive modules. For a normal save, the user gets confirmation after SQLite has recorded the edit and Planning has committed the calculation, so the manager can check revised Workforce figures while the rest of the model continues.</li>
-    <li><strong>Finance</strong> runs the calculations behind the profit and loss, balance sheet and cash flow statements and publishes those together.</li>
-    <li><strong>Reporting</strong> refreshes detailed worksheets from that completed set of results.</li>
-  </ul>
-  <p>Where to draw the boundaries is a modelling question, not a database setting. In one organisation, support costs might be allocated to departments; in another, they might flow into product profitability. If an allocation affects the operating result, Finance has to wait for it. A worksheet that merely explains the allocation can follow later. Kārearea’s dependency graph lets the modeller declare which outputs matter and how calculations relate, so the engine can tell which steps must finish before a statement is ready and which can wait.</p>
-  <p>The graph also helps decide how far an edit travels. A change to one position need not recalculate every employee, but recalculating December alone could be wrong if a tax rule depends on earnings earlier in the year. Where the engine can establish that an intermediate result has not changed, it stops that branch of the calculation. Where it cannot safely narrow the work, it recalculates more broadly.</p>
+  <p>Where it can safely narrow the work, it runs only the affected slice: follow the dependency graph from the changed input table, recalculate downstream steps for the touched members and months, and update affected roll-ups. Incremental saves skip the assertion pass for speed; assertions run on full calculations and when checks are requested. Where a tax calculation or allocation depends on a person’s earlier months or a wider group, it recalculates more broadly. Results publish only when the run completes. If the process crashes or restarts, the SQLite commit is already durable; on start-up Kārearea compares watermarks and brings DuckDB up to date before taking new work. Snapshot versions are kept frozen and are never overwritten by a run.</p>
+  <p>Concurrent reading raises its own question. Suppose someone is looking at payroll expense for revision 41 and, while they are reading, Finance publishes revision 42. If they then drill into the detail, showing the newest rows would not reconcile to the total they clicked. In the forthcoming publication model, the web app sends the revision with the drill request; if it is no longer current, the user is asked to refresh the source figure. A frozen version similarly waits for its own calculations to agree.</p>
 </section>
 
 <section id="s6">
   <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">What has been measured</h2></div>
-  <p>The publication pilot has been tested on sample runs, and the current single-model path has its own scale measurements. They answer different questions and are reported separately.</p>
-  <h3>Publication pilot results</h3>
+  <p>The forthcoming publication model has been tested in early runs, and the current single-model path has its own scale measurements. They answer different questions and are reported separately.</p>
+  <h3>Early publication-model results</h3>
   <p>In an earlier prototype, the same 14 edits were run twice across a council planning model and a group consolidation model. Finance published within five seconds on 27 of the 28 edits, and the first read came back in under half a second on 22. Those were individual scenarios; they do not establish response times under concurrent use.</p>
-  <p>In the integrated pilot, loan and salary changes were compared across 82 Council tables and rollups, and an intercompany profit adjustment across 74 Group Budget tables and rollups. All matched fresh full calculations within the tests’ numeric tolerance. The server was also stopped just after SQLite accepted a Council edit, and again during publication of a Group Budget worksheet. After each restart the accepted change was present, the retry left the audit history intact, and a further save published successfully. Recovery currently takes the time of a full recalculation.</p>
+  <p>In the integrated tests, loan and salary changes were compared across 82 Council tables and rollups, and an intercompany profit adjustment across 74 Group Budget tables and rollups. All matched fresh full calculations within the tests’ numeric tolerance. The server was also stopped just after SQLite accepted a Council edit, and again during publication of a Group Budget worksheet. After each restart the accepted change was present, the retry left the audit history intact, and a further save published successfully. Recovery currently takes the time of a full recalculation.</p>
   <h3>Current single-model scale measurements</h3>
   <div class="tablewrap">
     <table>
@@ -235,13 +235,13 @@
       <p>SQLite and DuckDB cannot share a transaction, so the application owns the hand-off. One writer queue per model can make bursts of saves wait, and neither file is a clustered multi-node database.</p>
     </div>
   </div>
-  <p>The engineering cost is explicit: the hand-off lives in Kārearea’s code, not in chance. The architecture is built for one application process per install; it does not claim to be a distributed database. Where an organisation outgrows SQLite’s write model, PostgreSQL is the planned path. DuckDB can spill to disk under a memory limit and runs with a configured thread count, so memory and time can be bounded.</p>
-  <p>A single general-purpose database could do both jobs. The cost would be a separate database service to install, run, secure and back up, which works against the aim of a single container an administrator can run without a database team. For a larger deployment, a shared PostgreSQL store for the transactional side is the obvious evolution. A traditional multidimensional cube is another option, but it brings its own engine, logic language and often a binary storage model that is hard to diff or inspect. Kārearea keeps the logic in readable SQL and YAML, stores only rows that exist, and uses relational joins through ancestor tables for hierarchy totals.</p>
+  <p>The engineering cost is explicit: the hand-off lives in Kārearea’s code, not in chance. The architecture is built for one application process per install; it does not claim to be a distributed database. DuckDB can spill to disk under a memory limit and runs with a configured thread count, so memory and time can be bounded.</p>
+  <p>A single general-purpose database could do both jobs. The cost would be a separate database service to install, run, secure and back up, which works against the aim of a single container an administrator can run without a database team. A larger, multi-node deployment would need a different transactional store; that is a design question, not a commitment in the current release. A traditional multidimensional cube is another option, but it brings its own engine, logic language and often a binary storage model that is hard to diff or inspect. Kārearea keeps the logic in readable SQL and YAML, stores only rows that exist, and uses relational joins through ancestor tables for hierarchy totals.</p>
   <div class="callout note">
     <p><b>In one sentence.</b> SQLite keeps the accepted decisions and the facts about who changed what; DuckDB turns the readable model files and those inputs into calculated answers. The model itself stays in Git as plain text.</p>
   </div>
   <p>For the modeller, the question stays practical: should this salary increase affect a particular allocation, when does it take effect, and how do we explain the result to a budget holder? Choosing a database for that calculation belongs in the engine. The test of the design comes back to the manager in December: can she see what changed, trust that her work was saved, and follow the cost through to the financial statements?</p>
-  <p>For the model folder itself, see <a href="files.html">Kārearea files</a> (draft). For how the engine uses the graph of steps, see that article’s section on DAGs and the Model map.</p>
+  <p>For the model folder itself, see <a href="files.html">Kārearea files</a>. For how the engine uses the graph of steps, see that article’s section on DAGs and the Model map.</p>
 </section>
 
 </div>

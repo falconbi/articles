@@ -371,7 +371,7 @@ columns:
     <li><strong>Users, sessions, preferences, change sets and audit history</strong> — application state and workflow records.</li>
   </ul>
   <p>That database state is not where the model’s rules live. If the calculated DuckDB tables are deleted, Kārearea rebuilds them from the model folder and the saved inputs. If a business rule changes — a new calculation, a new cost centre, a new check — that is a change to the model files, reviewed like any other change.</p>
-  <p>For why Kārearea uses SQLite for these runtime records and DuckDB for calculation, see <a href="duckdb-sqlite.html">Why Kārearea uses both SQLite and DuckDB</a> (draft). Git sits beside the model folder and records its history. It is the reason a diff can show one changed line in a SQL step, why an approved change set can be merged or rolled back as one action, and why an older version of the logic can be inspected later. The runtime database cannot quietly rewrite that history.</p>
+  <p>For why Kārearea uses SQLite for these runtime records and DuckDB for calculation, see <a href="duckdb-sqlite.html">Why Kārearea uses both SQLite and DuckDB</a>. Git sits beside the model folder and records its history. It is the reason a diff can show one changed line in a SQL step, why an approved change set can be merged or rolled back as one action, and why an older version of the logic can be inspected later. The runtime database cannot quietly rewrite that history.</p>
 </section>
 
 <section id="s8">
